@@ -34,9 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.BuildConfig
@@ -83,7 +82,7 @@ fun SideDrawerHeader() {
             .padding(top = 24.dp, bottom = 8.dp),
     ) {
         Image(
-            bitmap = ImageBitmap.imageResource(id = R.drawable.app_logo_large),
+            painter = painterResource(id = R.drawable.app_logo),
             contentDescription = stringResource(id = R.string.app_name),
             modifier = Modifier
                 .size(88.dp)
