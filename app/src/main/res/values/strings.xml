@@ -306,6 +306,7 @@
     <string name="language_spanish">Spanish</string>
     <string name="language_french">French</string>
     <string name="language_italian">Italian</string>
+    <string name="language_portuguese">Portuguese</string>
 
     <string name="settings_category_ux">Display</string>
     <string name="settings_category_contacts">Contact list</string>
@@ -384,9 +385,9 @@
     <string name="run_in_background">Run in background</string>
     <string name="version">Version</string>
 
-    <string name="secret_contacts_tab_title">Secret Contacts</string>
-    <string name="all_contacts_tab_title">All Contacts</string>
-    <string name="public_contacts_tab_title">Public Contacts</string>
+    <string name="secret_contacts_tab_title">Secret</string>
+    <string name="all_contacts_tab_title">All</string>
+    <string name="public_contacts_tab_title">Public</string>
     <string name="secret_contact_groups_tab_title">Secret Groups</string>
     <string name="public_contact_groups_tab_title">Public Groups</string>
 
@@ -579,4 +580,24 @@
     <string name="release_notes_v122">Added the option to mark secret contacts as blocked to suppress any calls by them.</string>
     <string name="release_notes_v123_1">The configured Google Drive backup folder can now be opened directly from the periodic backup settings.</string>
     <string name="release_notes_v123_2">The periodic backup settings now show the date of the last backup.</string>
+    <string name="settings_category_theme">Theme</string>
+    <string name="dark_background_label">Dark background</string>
+    <string name="accent_color_label">Accent</string>
+    <string name="accent_automatic">Automatic</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_steel_blue">Steel blue</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_turquoise">Turquoise</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_grey">Grey</string>
+    <string name="background_black">Black</string>
+    <string name="background_slate">Slate</string>
+    <string name="background_navy">Navy</string>
+    <string name="background_wine">Wine</string>
+    <string name="background_graphite">Graphite</string>
+    <string name="background_green">Green</string>
+    <string name="background_purple">Purple</string>
+    <string name="quick_action_call">Call</string>
+    <string name="quick_action_sms">SMS</string>
+    <string name="quick_action_email">Email</string>
 </resources>

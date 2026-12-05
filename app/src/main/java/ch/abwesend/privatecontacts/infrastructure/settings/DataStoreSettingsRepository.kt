@@ -21,8 +21,10 @@ import ch.abwesend.privatecontacts.domain.model.contact.ContactType
 import ch.abwesend.privatecontacts.domain.model.contact.accountProviderOrNull
 import ch.abwesend.privatecontacts.domain.model.contact.usernameOrNull
 import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
+import ch.abwesend.privatecontacts.domain.settings.AccentColor
 import ch.abwesend.privatecontacts.domain.settings.AppLanguage
 import ch.abwesend.privatecontacts.domain.settings.AppTheme
+import ch.abwesend.privatecontacts.domain.settings.DarkBackground
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.domain.settings.SettingsRepository
 import ch.abwesend.privatecontacts.domain.settings.SettingsState
@@ -62,6 +64,14 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
     override var appTheme: AppTheme
         get() = currentSettings.appTheme
         set(value) = dataStore.setEnumValue(appThemeEntry, value)
+
+    override var accentColor: AccentColor
+        get() = currentSettings.accentColor
+        set(value) = dataStore.setEnumValue(accentColorEntry, value)
+
+    override var darkBackground: DarkBackground
+        get() = currentSettings.darkBackground
+        set(value) = dataStore.setEnumValue(darkBackgroundEntry, value)
 
     override var appLanguage: AppLanguage
         get() = currentSettings.appLanguage
@@ -219,6 +229,8 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
 
     override fun overrideSettingsWith(settings: ISettingsState) {
         appTheme = settings.appTheme
+        accentColor = settings.accentColor
+        darkBackground = settings.darkBackground
         appLanguage = settings.appLanguage
         orderByFirstName = settings.orderByFirstName
         showContactTypeInList = settings.showContactTypeInList

@@ -44,7 +44,7 @@ private fun SectionTitleLike(
     Text(
         text = stringResource(id = titleRes),
         style = style,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(top = topPadding, bottom = 5.dp)
     )
 }

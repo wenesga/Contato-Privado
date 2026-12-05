@@ -6,11 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.components.dialogs
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +20,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import ch.abwesend.privatecontacts.R
+import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldColors
+import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldShape
 
 @Composable
 fun EditTextDialog(
@@ -37,33 +35,24 @@ fun EditTextDialog(
     var value: String by remember { mutableStateOf(initialValue) }
     val focusRequester = remember { FocusRequester() }
 
-    AlertDialog(
-        title = { Text(stringResource(id = title)) },
-        text = {
-            OutlinedTextField(
-                label = { Text(stringResource(id = label)) },
-                value = value,
-                onValueChange = { newValue -> value = newValue },
-                modifier = Modifier.focusRequester(focusRequester)
-            )
+    BottomCardDialog(
+        title = stringResource(id = title),
+        onDismiss = onCancel,
+        confirmButton = DialogButton(label = stringResource(id = R.string.ok), enabled = saveButtonEnabled) {
+            onSave(value)
         },
-        onDismissRequest = onCancel,
-        confirmButton = {
-            Button(
-                onClick = { onSave(value) },
-                enabled = saveButtonEnabled,
-                content = { Text(stringResource(id = R.string.ok)) },
-            )
-        },
-        dismissButton = {
-            OutlinedButton(onClick = onCancel) {
-                Text(stringResource(id = R.string.cancel))
-            }
-        },
-    )
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+        dismissButton = DialogButton(label = stringResource(id = R.string.cancel), onClick = onCancel),
+    ) {
+        OutlinedTextField(
+            shape = appTextFieldShape,
+            colors = appTextFieldColors(),
+            label = { Text(stringResource(id = label)) },
+            value = value,
+            onValueChange = { newValue -> value = newValue },
+            modifier = Modifier.focusRequester(focusRequester)
+        )
+        LaunchedEffect(Unit) {
+            focusRequester.requestFocus()
+        }
     }
-
-    BackHandler { onCancel() }
 }

@@ -6,13 +6,9 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactgroup
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,9 +16,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.model.contactgroup.IContactGroup
+import ch.abwesend.privatecontacts.view.components.dialogs.BottomCardDialog
+import ch.abwesend.privatecontacts.view.components.dialogs.DialogButton
 import ch.abwesend.privatecontacts.view.components.dialogs.YesNoDialog
 
 @Composable
@@ -48,33 +47,24 @@ fun ContactGroupEditDialog(
         else -> ContactGroupValidity.VALID
     }
 
-    AlertDialog(
-        title = { Text(stringResource(id = title)) },
-        text = { ContactGroupEditComponent(contactGroup, groupValidity) { contactGroup = it } },
-        onDismissRequest = onCancel,
-        confirmButton = {
-            Button(
-                onClick = { if (contactGroup == originalGroup) onCancel() else onSave(contactGroup) },
-                enabled = groupValidity == ContactGroupValidity.VALID,
-            ) {
-                Text(stringResource(id = R.string.save))
-            }
-        },
-        dismissButton = {
-            Row {
-                onDelete?.let {
-                    TextButton(onClick = { showDeleteConfirmation = true }) {
-                        Text(text = stringResource(id = R.string.delete), color = MaterialTheme.colorScheme.error)
-                    }
-                }
-                OutlinedButton(onClick = onCancel) {
-                    Text(stringResource(id = R.string.cancel))
+    BottomCardDialog(
+        title = stringResource(id = title),
+        onDismiss = onCancel,
+        confirmButton = DialogButton(
+            label = stringResource(id = R.string.save),
+            enabled = groupValidity == ContactGroupValidity.VALID,
+        ) { if (contactGroup == originalGroup) onCancel() else onSave(contactGroup) },
+        dismissButton = DialogButton(label = stringResource(id = R.string.cancel), onClick = onCancel),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            ContactGroupEditComponent(contactGroup, groupValidity) { contactGroup = it }
+            onDelete?.let {
+                TextButton(onClick = { showDeleteConfirmation = true }) {
+                    Text(text = stringResource(id = R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             }
-        },
-    )
-
-    BackHandler { onCancel() }
+        }
+    }
 
     onDelete?.takeIf { showDeleteConfirmation }?.let { delete ->
         YesNoDialog(
@@ -84,6 +74,9 @@ fun ContactGroupEditDialog(
                 showDeleteConfirmation = false
                 delete()
             },
+            yesButtonLabel = R.string.delete,
+            noButtonLabel = R.string.cancel,
+            destructive = true,
             onNo = { showDeleteConfirmation = false },
         )
     }

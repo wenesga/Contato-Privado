@@ -8,17 +8,22 @@ package ch.abwesend.privatecontacts.view.screens.contactlist
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -38,27 +43,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.abwesend.privatecontacts.R
-import ch.abwesend.privatecontacts.domain.model.contact.ContactType
+import ch.abwesend.privatecontacts.domain.lib.flow.InactiveResource
 import ch.abwesend.privatecontacts.domain.model.contact.IContactBase
-import ch.abwesend.privatecontacts.domain.model.contact.withAccountInformation
 import ch.abwesend.privatecontacts.view.components.CancelIcon
-import ch.abwesend.privatecontacts.view.theme.appTopAppBarColors
 import ch.abwesend.privatecontacts.view.components.SearchIcon
 import ch.abwesend.privatecontacts.view.components.buttons.BackIconButton
-import ch.abwesend.privatecontacts.view.components.buttons.CancelIconButton
 import ch.abwesend.privatecontacts.view.components.buttons.FilterIconButton
 import ch.abwesend.privatecontacts.view.components.buttons.MenuButton
-import ch.abwesend.privatecontacts.view.components.buttons.MoreActionsIconButton
 import ch.abwesend.privatecontacts.view.components.buttons.RefreshIconButton
 import ch.abwesend.privatecontacts.view.components.buttons.SearchIconButton
-import ch.abwesend.privatecontacts.view.components.contactmenu.ChangeContactTypeMenuItem
-import ch.abwesend.privatecontacts.view.components.contactmenu.DeleteContactMenuItem
-import ch.abwesend.privatecontacts.view.components.contactmenu.ExportContactsMenuItem
 import ch.abwesend.privatecontacts.view.model.ContactListScreenState.BulkMode
 import ch.abwesend.privatecontacts.view.model.ContactListScreenState.Normal
 import ch.abwesend.privatecontacts.view.model.ContactListScreenState.Search
-import ch.abwesend.privatecontacts.view.model.ContactTypeChangeMenuConfig
+import ch.abwesend.privatecontacts.view.theme.appTopAppBarColors
 import ch.abwesend.privatecontacts.view.util.createKeyboardAndFocusManager
 import kotlinx.coroutines.FlowPreview
 
@@ -123,8 +122,8 @@ private fun SearchTopBar(
     changeSearchText: (String) -> Unit,
     resetSearch: () -> Unit
 ) {
-    val backgroundColor = MaterialTheme.colorScheme.primary
-    val contentColor = MaterialTheme.colorScheme.onPrimary
+    val backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val contentColor = MaterialTheme.colorScheme.onSurface
     TopAppBar(
         title = { SearchField(searchText, backgroundColor, contentColor) { changeSearchText(it) } },
         navigationIcon = { BackIconButton { resetSearch() } },
@@ -205,118 +204,28 @@ private fun BulkModeTopBar(
     modifier: Modifier = Modifier,
     disableBulkMode: () -> Unit
 ) {
-    var dropDownMenuExpanded: Boolean by remember { mutableStateOf(false) }
+    val allContacts = viewModel.contacts.collectAsStateWithLifecycle(initialValue = InactiveResource()).value
+    val allSelected = allContacts.valueOrNull?.size == selectedContacts.size
 
     TopAppBar(
         title = { Text(text = stringResource(id = R.string.contact_list_bulk_mode_title, selectedContacts.size)) },
-        navigationIcon = { CancelIconButton { disableBulkMode() } },
+        navigationIcon = { BackIconButton { disableBulkMode() } },
         modifier = modifier,
         colors = appTopAppBarColors(),
         actions = {
-            MoreActionsIconButton { dropDownMenuExpanded = true }
-            BulkModeActionsMenu(
-                viewModel = viewModel,
-                selectedContacts = selectedContacts,
-                expanded = dropDownMenuExpanded
+            IconButton(
+                onClick = { if (allSelected) viewModel.deselectAllContacts() else viewModel.selectAllContacts() }
             ) {
-                dropDownMenuExpanded = false
+                Icon(
+                    imageVector = Icons.Default.SelectAll,
+                    contentDescription = stringResource(
+                        id = if (allSelected) R.string.deselect_all else R.string.select_all
+                    ),
+                )
             }
         }
     )
     BackHandler { disableBulkMode() }
-}
-
-@Composable
-fun BulkModeActionsMenu(
-    viewModel: ContactListViewModel,
-    selectedContacts: Set<IContactBase>,
-    expanded: Boolean,
-    onCloseMenu: () -> Unit,
-) {
-    val hasWritePermission = remember { viewModel.hasContactWritePermission }
-    DropdownMenu(expanded = expanded, onDismissRequest = onCloseMenu) {
-        DropdownMenuItem(
-            text = { Text(stringResource(id = R.string.select_all)) },
-            onClick = { viewModel.selectAllContacts() }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(id = R.string.deselect_all)) },
-            onClick = { viewModel.deselectAllContacts() }
-        )
-        if (selectedContacts.isNotEmpty()) {
-            HorizontalDivider()
-            ContactType.entries.forEach { targetType ->
-                ChangeContactTypeMenuItem(
-                    viewModel = viewModel,
-                    contacts = selectedContacts,
-                    targetType = targetType,
-                    enabled = hasWritePermission || !targetType.androidPermissionRequired,
-                    onCloseMenu = onCloseMenu,
-                )
-            }
-            DeleteMenuItem(viewModel, selectedContacts, onCloseMenu)
-            HorizontalDivider()
-            ExportMenuItem(viewModel, selectedContacts, onCloseMenu)
-        }
-    }
-}
-
-@Composable
-private fun ChangeContactTypeMenuItem(
-    viewModel: ContactListViewModel,
-    contacts: Set<IContactBase>,
-    targetType: ContactType,
-    enabled: Boolean,
-    onCloseMenu: () -> Unit,
-) {
-    if (contacts.any { it.type != targetType }) {
-        val config = ContactTypeChangeMenuConfig.fromTargetType(targetType)
-        val contactsWithAccountInformation = remember(contacts) {
-            contacts.map { it.withAccountInformation() }
-        }.toSet()
-
-        ChangeContactTypeMenuItem(
-            contacts = contactsWithAccountInformation,
-            config = config,
-            enabled = enabled,
-        ) { changeContacts ->
-            if (changeContacts) {
-                viewModel.changeContactType(contactsWithAccountInformation, targetType)
-            }
-            onCloseMenu()
-        }
-    }
-}
-
-@Composable
-private fun DeleteMenuItem(
-    viewModel: ContactListViewModel,
-    selectedContacts: Set<IContactBase>,
-    onCloseMenu: () -> Unit,
-) {
-    DeleteContactMenuItem(numberOfContacts = selectedContacts.size) { delete ->
-        if (delete) {
-            val contactIds = selectedContacts.map { it.id }.toSet()
-            viewModel.deleteContacts(contactIds)
-        }
-        onCloseMenu()
-    }
-}
-
-@Composable
-private fun ExportMenuItem(
-    viewModel: ContactListViewModel,
-    selectedContacts: Set<IContactBase>,
-    onCloseMenu: () -> Unit,
-) {
-    ExportContactsMenuItem(
-        contacts = selectedContacts,
-        onCancel = onCloseMenu,
-        onExportContact = { targetFile, vCardVersion ->
-            viewModel.exportContacts(targetFile, vCardVersion, selectedContacts)
-            onCloseMenu()
-        }
-    )
 }
 
 @Composable
@@ -339,9 +248,16 @@ private fun SearchField(query: String, backgroundColor: Color, contentColor: Col
             unfocusedLeadingIconColor = contentColor,
             focusedTrailingIconColor = contentColor,
             unfocusedTrailingIconColor = contentColor,
-            cursorColor = contentColor,
+            cursorColor = MaterialTheme.colorScheme.primary,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
         ),
-        modifier = Modifier.focusRequester(focusRequester),
+        shape = RoundedCornerShape(12.dp),
+        textStyle = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(end = 8.dp)
+            .focusRequester(focusRequester),
         placeholder = { Text(text = stringResource(id = R.string.search)) },
         leadingIcon = { SearchIcon() },
         trailingIcon = {

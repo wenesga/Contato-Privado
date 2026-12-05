@@ -58,6 +58,8 @@ fun <T> DropDownField(
         modifier = Modifier.fillMaxWidth(),
     ) {
         OutlinedTextField(
+            shape = appTextFieldShape,
+            colors = appTextFieldColors(),
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
             label = { Text(stringResource(id = labelRes)) },
             value = selectedOption?.getLabel().orEmpty(),

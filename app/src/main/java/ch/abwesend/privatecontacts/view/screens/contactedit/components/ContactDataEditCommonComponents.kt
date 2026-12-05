@@ -8,26 +8,24 @@ package ch.abwesend.privatecontacts.view.screens.contactedit.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisallowComposableCalls
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -41,10 +39,11 @@ import ch.abwesend.privatecontacts.domain.model.contactdata.ContactData
 import ch.abwesend.privatecontacts.domain.model.contactdata.ContactDataType
 import ch.abwesend.privatecontacts.domain.model.contactdata.StringBasedContactDataGeneric
 import ch.abwesend.privatecontacts.view.components.inputs.DropDownField
+import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldColors
+import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldShape
 import ch.abwesend.privatecontacts.view.model.StringDropDownOption
 import ch.abwesend.privatecontacts.view.model.config.TextFieldConfig
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactEditCommonComponents.ContactCategory
-import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactEditCommonComponents.secondaryIconModifier
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactEditCommonComponents.textFieldModifier
 import ch.abwesend.privatecontacts.view.util.addOrReplace
 import ch.abwesend.privatecontacts.view.util.bringIntoViewDelayed
@@ -88,7 +87,7 @@ object ContactDataEditCommonComponents {
         ContactCategory(
             categoryTitle = categoryTitle,
             icon = icon,
-            initiallyExpanded = initiallyExpanded,
+            initiallyExpanded = initiallyExpanded || dataEntriesToDisplay.size > 1,
         ) {
             Column {
                 dataEntriesToDisplay.forEachIndexed { displayIndex, contactData ->
@@ -101,7 +100,10 @@ object ContactDataEditCommonComponents {
                         onChanged = onEntryChanged,
                     )
                     if (displayIndex < dataEntriesToDisplay.size - 1) {
-                        Spacer(modifier = Modifier.height(10.dp))
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            modifier = Modifier.padding(vertical = 12.dp),
+                        )
                     }
                 }
             }
@@ -122,54 +124,39 @@ object ContactDataEditCommonComponents {
         val viewRequester = remember { BringIntoViewRequester() }
         val scope = rememberCoroutineScope()
 
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.bringIntoViewRequester(viewRequester)
-            ) {
-                OutlinedTextField(
-                    label = { Text(stringResource(id = label)) },
-                    value = contactData.value,
-                    singleLine = valueFieldConfig.singleLine,
-                    maxLines = valueFieldConfig.maxLines,
-                    onValueChange = { onChanged(contactData.changeValue(it)) },
-                    modifier = textFieldModifier
-                        .weight(1.0f)
-                        .onFocusChanged {
-                            if (it.isFocused) {
-                                scope.launch {
-                                    viewRequester.bringIntoViewDelayed()
-                                }
+        val removeButton: @Composable () -> Unit = {
+            IconButton(onClick = { onChanged(contactData.delete()) }) {
+                Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(id = R.string.remove))
+            }
+        }
+
+        Column(modifier = Modifier.bringIntoViewRequester(viewRequester)) {
+            OutlinedTextField(
+                shape = appTextFieldShape,
+                colors = appTextFieldColors(),
+                label = { Text(stringResource(id = label)) },
+                value = contactData.value,
+                singleLine = valueFieldConfig.singleLine,
+                maxLines = valueFieldConfig.maxLines,
+                onValueChange = { onChanged(contactData.changeValue(it)) },
+                trailingIcon = removeButton.takeIf { !isLastElement },
+                modifier = textFieldModifier
+                    .onFocusChanged {
+                        if (it.isFocused) {
+                            scope.launch {
+                                viewRequester.bringIntoViewDelayed()
                             }
                         }
-                        .heightIn(min = valueFieldConfig.minHeight),
-                    keyboardOptions = valueFieldConfig.keyboardOptions,
-                    keyboardActions = KeyboardActions(onDone = {
-                        manager.closeKeyboardAndClearFocus()
-                    }),
-                )
-
-                Box(modifier = secondaryIconModifier) {
-                    if (!isLastElement) {
-                        IconButton(onClick = { onChanged(contactData.delete()) }) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                modifier = secondaryIconModifier,
-                                contentDescription = stringResource(id = R.string.remove)
-                            )
-                        }
                     }
-                }
-            }
+                    .heightIn(min = valueFieldConfig.minHeight),
+                keyboardOptions = valueFieldConfig.keyboardOptions,
+                keyboardActions = KeyboardActions(onDone = {
+                    manager.closeKeyboardAndClearFocus()
+                }),
+            )
 
-            Row {
-                Box(modifier = Modifier.weight(1.0f)) {
-                    ContactDataTypeDropDown(data = contactData, waitForCustomType) { newType ->
-                        onChanged(contactData.changeType(newType))
-                    }
-                }
-                //necessary so that both dropdown and input have the same width
-                Spacer(modifier = secondaryIconModifier)
+            ContactDataTypeDropDown(data = contactData, waitForCustomType) { newType ->
+                onChanged(contactData.changeType(newType))
             }
         }
     }

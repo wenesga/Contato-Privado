@@ -6,28 +6,22 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactlist
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DrawerValue
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.ui.graphics.Color
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberDrawerState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,9 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.lib.flow.ErrorResource
@@ -53,6 +45,8 @@ import ch.abwesend.privatecontacts.domain.model.result.generic.SuccessResult
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.view.components.FullScreenError
 import ch.abwesend.privatecontacts.view.components.LoadingIndicatorFullScreen
+import ch.abwesend.privatecontacts.view.components.SegmentedOption
+import ch.abwesend.privatecontacts.view.components.SegmentedSelector
 import ch.abwesend.privatecontacts.view.components.contactmenu.ChangeContactTypeErrorDialog
 import ch.abwesend.privatecontacts.view.components.contactmenu.ChangeContactTypeLoadingDialog
 import ch.abwesend.privatecontacts.view.components.contactmenu.DeleteContactsLoadingDialog
@@ -76,8 +70,6 @@ import kotlin.contracts.ExperimentalContracts
 @FlowPreview
 @ExperimentalContracts
 object ContactListScreen {
-    private const val ALPHABETIC_SCROLLBAR_WIDTH_DP = 24
-
     @Composable
     fun Screen(screenContext: IContactListScreenContext) {
         val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -98,20 +90,40 @@ object ContactListScreen {
                     drawerState = drawerState,
                 )
             },
-            floatingActionButton = { AddContactButton(screenContext) }
+            floatingActionButton = {
+                if (viewModel.screenState.value !is ContactListScreenState.BulkMode) {
+                    AddContactButton(screenContext)
+                }
+            }
         ) { padding ->
+            val bulkMode = viewModel.screenState.value as? ContactListScreenState.BulkMode
+
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(padding)
             ) {
-                if (settings.invertTopAndBottomBars) {
-                    Surface(modifier = Modifier.weight(1.0f)) { // let the tabs get their space first
-                        ContactListContent(screenContext)
+                val tabs: @Composable () -> Unit = {
+                    AnimatedVisibility(visible = bulkMode == null) {
+                        TabBox(viewModel, settings, permissionProvider)
                     }
-                    TabBox(viewModel, settings, permissionProvider)
-                } else {
-                    TabBox(viewModel, settings, permissionProvider)
+                }
+
+                if (!settings.invertTopAndBottomBars) {
+                    tabs()
+                }
+                Box(
+                    contentAlignment = Alignment.TopCenter,
+                    modifier = Modifier
+                        .weight(1.0f) // let the tabs and the actions get their space first
+                        .fillMaxWidth()
+                ) {
                     ContactListContent(screenContext)
+                }
+                AnimatedVisibility(visible = bulkMode != null) {
+                    ContactSelectionBar(viewModel, bulkMode?.selectedContacts.orEmpty())
+                }
+                if (settings.invertTopAndBottomBars) {
+                    tabs()
                 }
             }
         }
@@ -138,63 +150,31 @@ object ContactListScreen {
 
     @Composable
     private fun TabBox(viewModel: ContactListViewModel, settings: ISettingsState, permissions: IPermissionProvider) {
-        val androidContactsEnabled = settings.showAndroidContacts
+        if (settings.showAndroidContacts) {
+            var tabRequiringPermission: ContactListTab? by remember { mutableStateOf(null) }
+            val options = ContactListTab.valuesSorted
+                .filter { it.isVisible(settings) }
+                .map { SegmentedOption(value = it, label = stringResource(id = it.label), icon = it.icon) }
 
-        if (androidContactsEnabled) {
-            val selectedTab = viewModel.selectedTab.value
-
-            SecondaryTabRow(selectedTabIndex = selectedTab.index, containerColor = MaterialTheme.colorScheme.surface) {
-                ContactListTab.valuesSorted.forEach { tab ->
-                    if (tab.isVisible(settings)) {
-                        Tab(tab = tab, selectedTab = selectedTab, viewModel = viewModel, permissionProvider = permissions)
+            SegmentedSelector(
+                options = options,
+                selected = viewModel.selectedTab.value,
+                onSelected = { tab ->
+                    if (tab.requiresPermission) {
+                        tabRequiringPermission = tab
+                    } else {
+                        viewModel.selectTab(tab)
                     }
-                }
-            }
-        }
-    }
+                },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
 
-    @Composable
-    private fun Tab(
-        tab: ContactListTab,
-        selectedTab: ContactListTab,
-        viewModel: ContactListViewModel,
-        permissionProvider: IPermissionProvider,
-    ) {
-        var requestPermissions: Boolean by remember { mutableStateOf(false) }
-
-        Tab(
-            selected = selectedTab == tab,
-            selectedContentColor = MaterialTheme.colorScheme.primary,
-            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            onClick = {
-                if (tab.requiresPermission) {
-                    requestPermissions = true
-                } else {
-                    viewModel.selectTab(tab)
-                }
-            },
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(vertical = 20.dp),
-            ) {
-                Icon(imageVector = tab.icon, contentDescription = stringResource(id = tab.label))
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = stringResource(id = tab.label),
-                    textAlign = TextAlign.Center,
-                    fontSize = 12.sp,
-                    lineHeight = 13.sp,
-                )
-            }
-        }
-
-        if (requestPermissions) {
-            permissionProvider.contactPermissionHelper.requestAndroidContactPermissions {
-                requestPermissions = false
-                if (it.usable) {
-                    viewModel.selectTab(tab)
+            tabRequiringPermission?.let { tab ->
+                permissions.contactPermissionHelper.requestAndroidContactPermissions {
+                    tabRequiringPermission = null
+                    if (it.usable) {
+                        viewModel.selectTab(tab)
+                    }
                 }
             }
         }
@@ -204,11 +184,11 @@ object ContactListScreen {
     private fun AddContactButton(screenContext: IContactListScreenContext) {
         val verticalOffset = if (screenContext.settings.invertTopAndBottomBars) -45 else 0 // space for tab-headers
         FloatingActionButton(
-            modifier = Modifier.offset(x = -ALPHABETIC_SCROLLBAR_WIDTH_DP.dp, y = verticalOffset.dp),
+            modifier = Modifier.offset(y = verticalOffset.dp),
             onClick = { createContact(screenContext) },
-            containerColor = MaterialTheme.colorScheme.secondary,
-            contentColor = Color.White,
-            shape = CircleShape,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            shape = RoundedCornerShape(8.dp),
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
@@ -235,7 +215,6 @@ object ContactListScreen {
                 contacts = contacts,
                 selectedContacts = selectedContacts,
                 scrollingState = viewModel.scrollingState,
-                alphabeticScrollbarWidth = ALPHABETIC_SCROLLBAR_WIDTH_DP.dp,
                 showTypeIcons = showTypeIcons,
                 onContactClicked = { contact -> selectContact(screenContext, contact, bulkMode) },
                 onContactLongClicked = { contact -> longClickContact(screenContext, contact) }

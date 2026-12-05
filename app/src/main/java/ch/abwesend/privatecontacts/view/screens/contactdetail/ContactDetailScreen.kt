@@ -14,15 +14,15 @@ import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.ContactDetailInitializationWorkaround
@@ -63,12 +62,12 @@ import ch.abwesend.privatecontacts.view.model.config.ButtonConfig
 import ch.abwesend.privatecontacts.view.model.screencontext.IContactDetailScreenContext
 import ch.abwesend.privatecontacts.view.routing.Screen
 import ch.abwesend.privatecontacts.view.screens.BaseScreen
+import ch.abwesend.privatecontacts.view.theme.appTopAppBarColors
 import ch.abwesend.privatecontacts.view.util.collectWithEffect
 import ch.abwesend.privatecontacts.view.util.composeIfError
 import ch.abwesend.privatecontacts.view.util.composeIfInactive
 import ch.abwesend.privatecontacts.view.util.composeIfLoading
 import ch.abwesend.privatecontacts.view.util.composeIfReady
-import ch.abwesend.privatecontacts.view.theme.appTopAppBarColors
 import kotlinx.coroutines.FlowPreview
 import kotlin.contracts.ExperimentalContracts
 
@@ -192,11 +191,9 @@ object ContactDetailScreen {
 
         TopAppBar(
             title = {
-                Text(
-                    text = contact?.displayName ?: stringResource(id = title),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (contact == null) {
+                    Text(text = stringResource(id = title))
+                }
             },
             navigationIcon = {
                 BackIconButton { screenContext.navigateUp() }
@@ -288,6 +285,7 @@ object ContactDetailScreen {
                 YesNoDialog(
                     R.string.delete_contact_image_confirmation_title,
                     R.string.delete_contact_image_confirmation_text,
+                    destructive = true,
                     onYes = {
                         viewModel.removeContactImage(contact)
                         showConfirmationDialog = false

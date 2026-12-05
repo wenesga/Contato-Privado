@@ -6,13 +6,10 @@
 
 package ch.abwesend.privatecontacts.view.components.dialogs
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,62 +51,51 @@ fun PasswordInputDialog(
         value.isNotEmpty()
     }
 
-    BackHandler { onCancel() }
-    LaunchedEffect(Unit) { passwordFocusRequester.requestFocus() }
-
-    AlertDialog(
-        title = { Text(stringResource(id = title)) },
-        text = {
-            Column {
+    BottomCardDialog(
+        title = stringResource(id = title),
+        onDismiss = onCancel,
+        confirmButton = DialogButton(label = stringResource(id = R.string.ok), enabled = isConfirmButtonEnabled) {
+            onConfirm(value)
+        },
+        dismissButton = DialogButton(label = stringResource(id = R.string.cancel), onClick = onCancel),
+    ) {
+        Column {
+            LaunchedEffect(Unit) { passwordFocusRequester.requestFocus() }
+            PasswordField(
+                value = value,
+                onValueChange = { value = it },
+                label = label,
+                modifier = Modifier.focusRequester(passwordFocusRequester),
+                onKeyboardDone = {
+                    if (value.isNotEmpty() && confirmationRequired) {
+                        confirmationFocusRequester.requestFocus()
+                    } else if (value.isNotEmpty()) {
+                        onConfirm(value)
+                    }
+                },
+            )
+            if (confirmationRequired) {
+                Spacer(modifier = Modifier.height(10.dp))
                 PasswordField(
-                    value = value,
-                    onValueChange = { value = it },
-                    label = label,
-                    modifier = Modifier.focusRequester(passwordFocusRequester),
+                    value = confirmationValue,
+                    onValueChange = { confirmationValue = it },
+                    label = R.string.backup_encryption_password_confirmation_label,
+                    modifier = Modifier.focusRequester(confirmationFocusRequester),
                     onKeyboardDone = {
-                        if (value.isNotEmpty() && confirmationRequired) {
-                            confirmationFocusRequester.requestFocus()
-                        } else if (value.isNotEmpty()) {
+                        if (isConfirmButtonEnabled) {
                             onConfirm(value)
                         }
                     },
                 )
-                if (confirmationRequired) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    PasswordField(
-                        value = confirmationValue,
-                        onValueChange = { confirmationValue = it },
-                        label = R.string.backup_encryption_password_confirmation_label,
-                        modifier = Modifier.focusRequester(confirmationFocusRequester),
-                        onKeyboardDone = {
-                            if (isConfirmButtonEnabled) {
-                                onConfirm(value)
-                            }
-                        },
+                if (passwordsNotMatching) {
+                    Spacer(modifier = Modifier.height(5.dp))
+                    Text(
+                        text = stringResource(id = R.string.password_confirmation_mismatch_error),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.labelSmall,
                     )
-                    if (passwordsNotMatching) {
-                        Spacer(modifier = Modifier.height(5.dp))
-                        Text(
-                            text = stringResource(id = R.string.password_confirmation_mismatch_error),
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
                 }
             }
-        },
-        onDismissRequest = onCancel,
-        confirmButton = {
-            Button(
-                onClick = { onConfirm(value) },
-                enabled = isConfirmButtonEnabled,
-                content = { Text(stringResource(id = R.string.ok)) },
-            )
-        },
-        dismissButton = {
-            Button(onClick = onCancel) {
-                Text(stringResource(id = R.string.cancel))
-            }
-        },
-    )
+        }
+    }
 }

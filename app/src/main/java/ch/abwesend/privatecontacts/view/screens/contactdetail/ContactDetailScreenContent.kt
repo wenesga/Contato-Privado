@@ -7,46 +7,30 @@
 package ch.abwesend.privatecontacts.view.screens.contactdetail
 
 import android.content.Context
-import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.automirrored.filled.SpeakerNotes
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.lib.logging.logger
 import ch.abwesend.privatecontacts.domain.model.contact.IContact
@@ -61,16 +45,15 @@ import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.YesNoDialog
 import ch.abwesend.privatecontacts.view.model.config.IconButtonConfigGeneric
-import ch.abwesend.privatecontacts.view.model.config.IconConfig
 import ch.abwesend.privatecontacts.view.model.whatsapp.WhatsAppNavigationResult
-import ch.abwesend.privatecontacts.view.screens.contactdetail.components.ContactDetailCommonComponents.ContactCategoryWithHeader
 import ch.abwesend.privatecontacts.view.screens.contactdetail.components.ContactDetailCommonComponents.ContactDataCategory
-import ch.abwesend.privatecontacts.view.screens.contactdetail.components.ContactDetailCommonComponents.labelColor
-import ch.abwesend.privatecontacts.view.theme.AppColors
-import ch.abwesend.privatecontacts.view.util.color
-import ch.abwesend.privatecontacts.view.util.getFullBitmapImage
+import ch.abwesend.privatecontacts.view.screens.contactdetail.components.ContactDetailCommonComponents.ContactDataRow
+import ch.abwesend.privatecontacts.view.screens.contactdetail.components.ContactDetailCommonComponents.ContactSection
+import ch.abwesend.privatecontacts.view.screens.contactdetail.components.ContactDetailCommonComponents.ContactSectionDivider
+import ch.abwesend.privatecontacts.view.screens.contactdetail.components.ContactDetailHeader
+import ch.abwesend.privatecontacts.view.screens.contactdetail.components.ContactQuickAction
+import ch.abwesend.privatecontacts.view.util.contactDataForDisplay
 import ch.abwesend.privatecontacts.view.util.joinFilteredGroupsToString
-import ch.abwesend.privatecontacts.view.util.longClickForCopyToClipboard
 import ch.abwesend.privatecontacts.view.util.navigateToBrowser
 import ch.abwesend.privatecontacts.view.util.navigateToDial
 import ch.abwesend.privatecontacts.view.util.navigateToEmailClient
@@ -80,7 +63,6 @@ import ch.abwesend.privatecontacts.view.util.navigateToSms
 import ch.abwesend.privatecontacts.view.util.tryNavigateToWhatsApp
 
 const val UTF_8 = "utf-8"
-const val IMAGE_MAX_SIZE_DP = 750
 
 @ExperimentalFoundationApi
 object ContactDetailScreenContent {
@@ -88,7 +70,7 @@ object ContactDetailScreenContent {
     fun ScreenContent(contact: IContact, settings: ISettingsState, modifier: Modifier = Modifier) {
         val scrollState = rememberScrollState()
         Column(modifier = modifier.verticalScroll(state = scrollState)) {
-            PersonalInformation(contact = contact)
+            Header(contact = contact)
             PhoneNumbers(contact = contact, settings = settings)
             EmailAddresses(contact = contact)
             PhysicalAddresses(contact = contact)
@@ -98,93 +80,57 @@ object ContactDetailScreenContent {
             Relationships(contact = contact)
             ContactGroups(contact = contact)
             Notes(contact = contact)
-            CallBlocking(contact = contact)
+            PersonalInformation(contact = contact)
+            Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+
+    @Composable
+    private fun Header(contact: IContact) {
+        val context = LocalContext.current
+        val phoneNumber = contact.contactDataForDisplay(addEmptyElement = false) { PhoneNumber.createEmpty(it) }
+            .firstOrNull()
+        val email = contact.contactDataForDisplay(addEmptyElement = false) { EmailAddress.createEmpty(it) }
+            .firstOrNull()
+
+        val phoneActions = phoneNumber?.let { number ->
+            listOf(
+                ContactQuickAction(R.string.quick_action_call, Icons.Default.Call) { number.navigateToDial(context) },
+                ContactQuickAction(R.string.quick_action_sms, Icons.AutoMirrored.Default.Chat) {
+                    number.navigateToSms(context)
+                },
+            )
+        }.orEmpty()
+        val emailAction = email?.let { address ->
+            ContactQuickAction(R.string.quick_action_email, Icons.Default.Email) {
+                address.navigateToEmailClient(context)
+            }
+        }
+
+        ContactDetailHeader(contact = contact, quickActions = phoneActions + listOfNotNull(emailAction))
     }
 
     @Composable
     private fun PersonalInformation(contact: IContact) {
-        ContactCategoryWithHeader(
-            categoryTitle = R.string.personal_information,
-            icon = Icons.Default.Person,
-            alignContentWithTitle = true,
-            modifier = Modifier.longClickForCopyToClipboard(contact.displayName)
-        ) {
-            Row(
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column {
-                    if (contact.firstName.isNotEmpty()) {
-                        PersonalInformationRow(label = R.string.first_name_colon, value = contact.firstName)
-                    }
-                    if (contact.lastName.isNotEmpty()) {
-                        PersonalInformationRow(label = R.string.last_name_colon, value = contact.lastName)
-                    }
-                    if (contact.nickname.isNotEmpty()) {
-                        PersonalInformationRow(label = R.string.nickname_colon, value = contact.nickname)
-                    }
-                    if (contact.middleName.isNotEmpty()) {
-                        PersonalInformationRow(label = R.string.middle_name_colon, value = contact.middleName)
-                    }
-                    if (contact.namePrefix.isNotEmpty()) {
-                        PersonalInformationRow(label = R.string.name_prefix_colon, value = contact.namePrefix)
-                    }
-                    if (contact.nameSuffix.isNotEmpty()) {
-                        PersonalInformationRow(label = R.string.name_suffix_colon, value = contact.nameSuffix)
-                    }
+        val entries = listOf(
+            R.string.first_name to contact.firstName,
+            R.string.last_name to contact.lastName,
+            R.string.nickname to contact.nickname,
+            R.string.middle_name to contact.middleName,
+            R.string.name_prefix to contact.namePrefix,
+            R.string.name_suffix to contact.nameSuffix,
+        ).filter { (_, value) -> value.isNotEmpty() }
 
-                    PersonalInformationRow(
-                        label = R.string.visibility_colon,
-                        value = stringResource(id = contact.type.label),
-                        valueFontColor = contact.type.color
-                    )
-                }
-                ContactImage(contact = contact)
-            }
-        }
-    }
-
-    @OptIn(ExperimentalLayoutApi::class)
-    @Composable
-    private fun PersonalInformationRow(
-        @StringRes label: Int,
-        value: String,
-        valueFontColor: Color = Color.Unspecified
-    ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(text = stringResource(id = label), color = labelColor())
-            Text(text = value, color = valueFontColor)
-        }
-    }
-
-    @Composable
-    private fun RowScope.ContactImage(contact: IContact) {
-        if (!contact.image.isEmpty) {
-            contact.getFullBitmapImage(IMAGE_MAX_SIZE_DP)?.let {
-                var showFullScreenImage: Boolean by remember { mutableStateOf(false) }
-
-                Surface(
-                    modifier = Modifier
-                        .padding(start = 5.dp)
-                        .clip(RoundedCornerShape(5.dp))
-                        .weight(1F)
-                        .clickable { showFullScreenImage = true }
-                ) { ContactImage(it) }
-
-                if (showFullScreenImage) {
-                    Dialog(
-                        onDismissRequest = { showFullScreenImage = false },
-                        content = { ContactImage(it) }
-                    )
+        if (entries.isNotEmpty()) {
+            ContactSection(title = R.string.personal_information) {
+                entries.forEachIndexed { index, (label, value) ->
+                    if (index > 0) {
+                        ContactSectionDivider()
+                    }
+                    ContactDataRow(primaryText = value, secondaryText = stringResource(id = label), textToCopy = value)
                 }
             }
         }
-    }
-
-    @Composable
-    private fun ContactImage(bitmap: Bitmap) {
-        Image(bitmap = bitmap.asImageBitmap(), contentDescription = stringResource(id = R.string.image))
     }
 
     @Composable
@@ -201,7 +147,7 @@ object ContactDetailScreenContent {
 
         ContactDataCategory(
             contact = contact,
-            iconConfig = IconConfig(label = PhoneNumber.labelSingular, icon = PhoneNumber.icon),
+            title = PhoneNumber.labelSingular,
             secondaryActionConfigs = secondaryActionConfigs,
             factory = { PhoneNumber.createEmpty(it) },
         ) { phoneNumber -> phoneNumber.navigateToDial(context) }
@@ -259,7 +205,7 @@ object ContactDetailScreenContent {
 
         ContactDataCategory(
             contact = contact,
-            iconConfig = IconConfig(label = EmailAddress.labelSingular, icon = EmailAddress.icon),
+            title = EmailAddress.labelSingular,
             factory = { EmailAddress.createEmpty(it) },
         ) { email -> email.navigateToEmailClient(context) }
     }
@@ -270,7 +216,7 @@ object ContactDetailScreenContent {
 
         ContactDataCategory(
             contact = contact,
-            iconConfig = IconConfig(label = PhysicalAddress.labelSingular, icon = PhysicalAddress.icon),
+            title = PhysicalAddress.labelSingular,
             factory = { PhysicalAddress.createEmpty(it) },
         ) { location -> location.navigateToLocation(context) }
     }
@@ -281,7 +227,7 @@ object ContactDetailScreenContent {
 
         ContactDataCategory(
             contact = contact,
-            iconConfig = IconConfig(label = Website.labelSingular, icon = Website.icon),
+            title = Website.labelSingular,
             factory = { Website.createEmpty(it) },
         ) { website -> website.navigateToBrowser(context) }
     }
@@ -292,7 +238,7 @@ object ContactDetailScreenContent {
 
         ContactDataCategory(
             contact = contact,
-            iconConfig = IconConfig(label = Company.labelSingular, icon = Company.icon),
+            title = Company.labelSingular,
             factory = { Company.createEmpty(it) },
         ) { company -> company.navigateToOnlineSearch(context) }
     }
@@ -301,7 +247,7 @@ object ContactDetailScreenContent {
     private fun EventDates(contact: IContact) {
         ContactDataCategory(
             contact = contact,
-            iconConfig = IconConfig(label = EventDate.labelSingular, icon = EventDate.icon),
+            title = EventDate.labelSingular,
             factory = { EventDate.createEmpty(it) },
         ) {}
     }
@@ -310,7 +256,7 @@ object ContactDetailScreenContent {
     private fun Relationships(contact: IContact) {
         ContactDataCategory(
             contact = contact,
-            iconConfig = IconConfig(label = Relationship.labelSingular, icon = Relationship.icon),
+            title = Relationship.labelSingular,
             factory = { Relationship.createEmpty(it) },
         ) {}
     }
@@ -319,41 +265,21 @@ object ContactDetailScreenContent {
     private fun ContactGroups(contact: IContact) {
         if (contact.contactGroups.isNotEmpty()) {
             val groups = remember(contact) { contact.joinFilteredGroupsToString() }
-            ContactCategoryWithHeader(
-                categoryTitle = R.string.contact_groups,
-                icon = Icons.Default.Groups,
-                alignContentWithTitle = true,
-                modifier = Modifier.longClickForCopyToClipboard(groups),
-            ) {
-                Text(text = groups)
-            }
+            TextSection(title = R.string.contact_groups, text = groups)
         }
     }
 
     @Composable
     private fun Notes(contact: IContact) {
         if (contact.notes.isNotEmpty()) {
-            ContactCategoryWithHeader(
-                categoryTitle = R.string.notes,
-                icon = Icons.AutoMirrored.Default.SpeakerNotes,
-                alignContentWithTitle = false,
-                modifier = Modifier.longClickForCopyToClipboard(contact.notes),
-            ) {
-                Text(text = contact.notes)
-            }
+            TextSection(title = R.string.notes, text = contact.notes)
         }
     }
 
     @Composable
-    private fun CallBlocking(contact: IContact) {
-        if (contact.isBlocked) {
-            ContactCategoryWithHeader(
-                categoryTitle = R.string.call_blocking,
-                icon = Icons.Default.Block,
-                alignContentWithTitle = true,
-            ) {
-                Text(text = stringResource(id = R.string.contact_blocked), color = AppColors.dangerRed)
-            }
+    private fun TextSection(@StringRes title: Int, text: String) {
+        ContactSection(title = title) {
+            ContactDataRow(primaryText = text, textToCopy = text)
         }
     }
 }

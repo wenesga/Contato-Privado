@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
-
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -128,13 +127,25 @@ class MainActivity : AppCompatActivity() {
             val settings by Settings.observeAsNullableState()
             val isDarkTheme = isDarkTheme(settings)
 
-            PrivateContactsTheme(isDarkTheme) {
+            LaunchedEffect(isDarkTheme) { applySystemBarStyle(isDarkTheme) }
+
+            PrivateContactsTheme(
+                darkTheme = isDarkTheme,
+                accentColor = (settings ?: SettingsState.defaultSettings).accentColor,
+                darkBackground = (settings ?: SettingsState.defaultSettings).darkBackground,
+            ) {
                 settings?.let {
                     AppPreInitialization(it)
                     MainContent(initializationState, viewModel, it) { viewModel.goToNextState() }
                 } ?: InitialLoadingView()
             }
         }
+    }
+
+    /** the system-bar icons need to follow the theme of the app, not the one of the system */
+    private fun applySystemBarStyle(isDarkTheme: Boolean) {
+        val style = SystemBarStyle.auto(lightScrim = TRANSPARENT, darkScrim = TRANSPARENT) { isDarkTheme }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     override fun onNewIntent(intent: Intent) {

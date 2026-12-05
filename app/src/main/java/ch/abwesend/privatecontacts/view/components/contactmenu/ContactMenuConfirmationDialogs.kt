@@ -14,6 +14,7 @@ import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.model.contact.IContactBase
 import ch.abwesend.privatecontacts.domain.model.contact.IContactBaseWithAccountInformation
 import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
+import ch.abwesend.privatecontacts.view.components.dialogs.DialogText
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.YesNoDialog
 import ch.abwesend.privatecontacts.view.components.inputs.VCardVersionField
@@ -66,7 +67,10 @@ fun DeleteContactConfirmationDialog(
 
         YesNoDialog(
             title = titleRes,
-            text = { Text(text = text) },
+            text = { DialogText(text = text) },
+            yesButtonLabel = R.string.delete,
+            noButtonLabel = R.string.cancel,
+            destructive = true,
             onYes = { hideDialog(true) },
             onNo = { hideDialog(false) },
         )

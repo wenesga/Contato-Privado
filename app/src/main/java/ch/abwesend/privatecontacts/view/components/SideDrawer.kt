@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,7 +26,6 @@ import androidx.compose.material3.DrawerState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -39,7 +38,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.BuildConfig
 import ch.abwesend.privatecontacts.R
@@ -65,7 +63,10 @@ fun SideDrawerContent(selectedScreen: Screen, drawerState: DrawerState, navigate
     ) {
         SideDrawerHeader()
 
-        HorizontalDivider(modifier = Modifier.padding(bottom = 20.dp))
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant,
+            modifier = Modifier.padding(vertical = 12.dp),
+        )
 
         SideDrawerElements(selectedScreen, clickListener)
 
@@ -79,19 +80,18 @@ fun SideDrawerHeader() {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(top = 24.dp, bottom = 8.dp),
     ) {
         Image(
             bitmap = ImageBitmap.imageResource(id = R.drawable.app_logo_large),
             contentDescription = stringResource(id = R.string.app_name),
             modifier = Modifier
-                .widthIn(max = 500.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .size(88.dp)
+                .clip(RoundedCornerShape(24.dp))
         )
         Text(
             text = stringResource(id = R.string.app_name),
-            modifier = Modifier.padding(top = 10.dp),
-            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(top = 12.dp),
             style = MaterialTheme.typography.titleLarge
         )
     }
@@ -105,13 +105,17 @@ fun SideDrawerFooter() {
         modifier = Modifier.fillMaxHeight()
     ) {
         Row(
-            horizontalArrangement = Arrangement.End,
+            horizontalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp)
+                .padding(16.dp)
         ) {
             val versionText = "${stringResource(id = R.string.version)} $version"
-            Text(text = versionText)
+            Text(
+                text = versionText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -119,8 +123,10 @@ fun SideDrawerFooter() {
 @Composable
 fun SideDrawerElements(selectedScreen: Screen, clickListener: (Screen) -> Unit) {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth()
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
     ) {
         Screen.sideDrawerScreens.forEach { screen ->
             SideDrawerElement(
@@ -140,44 +146,36 @@ private fun SideDrawerElement(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    val color =
-        if (isSelected) MaterialTheme.colorScheme.primary
+    val background =
+        if (isSelected) MaterialTheme.colorScheme.primaryContainer
         else Color.Transparent
+    val contentColor =
+        if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+        else MaterialTheme.colorScheme.onSurface
 
-    val fontColor =
-        if (isSelected) MaterialTheme.colorScheme.onPrimary
-        else MaterialTheme.colorScheme.onBackground
-
-    val fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-
-    Surface(
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .padding(end = 10.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(color = background)
             .clickable { onClick() }
+            .height(52.dp)
+            .padding(horizontal = 16.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (isSelected) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(id = titleRes),
+            style = MaterialTheme.typography.titleMedium,
+            color = contentColor,
             modifier = Modifier
-                .clip(RoundedCornerShape(topEnd = 5.dp, bottomEnd = 5.dp))
-                .background(color = color)
-                .fillMaxWidth()
-                .height(50.dp)
-                .padding(horizontal = 10.dp)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = stringResource(id = titleRes),
-                tint = fontColor,
-            )
-            Text(
-                text = stringResource(id = titleRes),
-                color = fontColor,
-                fontWeight = fontWeight,
-                modifier = Modifier
-                    .padding(start = 20.dp)
-                    .weight(1.0f)
-            )
-        }
+                .padding(start = 16.dp)
+                .weight(1.0f)
+        )
     }
 }
 

@@ -7,18 +7,26 @@
 package ch.abwesend.privatecontacts.view.screens.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,57 +37,63 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.domain.util.doIf
-import ch.abwesend.privatecontacts.view.components.EditIcon
-import ch.abwesend.privatecontacts.view.components.ExpandableCard
 import ch.abwesend.privatecontacts.view.components.buttons.InfoIconButton
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialogTexts
 import ch.abwesend.privatecontacts.view.components.inputs.DropDownComponent
-import ch.abwesend.privatecontacts.view.components.text.SectionSubtitle
 import ch.abwesend.privatecontacts.view.model.DropDownOption
 import ch.abwesend.privatecontacts.view.util.disabledContentColor
 import ch.abwesend.privatecontacts.view.util.normalContentColor
 
 object SettingsComponents {
     @Composable
-    fun SettingsCategorySpacer() = Spacer(modifier = Modifier.height(10.dp))
+    fun SettingsCategorySpacer() = Spacer(modifier = Modifier.height(20.dp))
 
     @Composable
-    fun SettingsEntryDivider() = HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp))
+    fun SettingsEntryDivider() = HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
+    /** for content which is not a standard settings-entry */
+    @Composable
+    fun SettingsPadding(content: @Composable ColumnScope.() -> Unit) =
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp), content = content)
+
+    /** the title stands above the card containing the entries */
     @Composable
     fun SettingsCategory(
         @StringRes titleRes: Int,
         @StringRes infoPopupText: Int? = null,
         hideInfoPopup: Boolean = false,
-        initiallyExpanded: Boolean = false,
-        content: @Composable () -> Unit,
+        content: @Composable ColumnScope.() -> Unit,
     ) {
         var showInfoPopup: Boolean by remember { mutableStateOf(false) }
-        var expanded: Boolean by remember { mutableStateOf(initiallyExpanded) }
 
-        ExpandableCard(
-            expanded = expanded,
-            onToggleExpanded = { expanded = it },
-            header = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    SectionSubtitle(titleRes = titleRes, addTopPadding = false)
-                    infoPopupText?.takeIf { !hideInfoPopup }?.let {
-                        InfoIconButton { showInfoPopup = true }
-                    }
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, bottom = 8.dp),
+            ) {
+                Text(
+                    text = stringResource(id = titleRes),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                infoPopupText?.takeIf { !hideInfoPopup }?.let {
+                    InfoIconButton { showInfoPopup = true }
                 }
             }
-        ) {
-            Column(modifier = Modifier.padding(top = 10.dp)) {
-                content()
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shadowElevation = 3.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateContentSize(animationSpec = tween(durationMillis = 320)),
+            ) {
+                Column(content = content)
             }
         }
 
@@ -108,7 +122,8 @@ object SettingsComponents {
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
                 .fillMaxWidth()
-                .doIf(enabled) { it.clickable { onValueChanged(!value) } },
+                .doIf(enabled) { it.clickable { onValueChanged(!value) } }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 SettingsLabel(labelRes = label, textColor = textColor)
@@ -119,7 +134,7 @@ object SettingsComponents {
                 InfoIconButton { showInfoDialog = true }
             }
 
-            Checkbox(
+            Switch(
                 checked = value,
                 enabled = enabled,
                 onCheckedChange = onValueChanged,
@@ -139,7 +154,6 @@ object SettingsComponents {
         value: T,
         options: List<DropDownOption<T>>,
         enabled: Boolean = true,
-        labelAndValueHorizontal: Boolean = true,
         trailingContent: (@Composable () -> Unit)? = null,
         onValueChanged: (T) -> Unit,
     ) {
@@ -154,34 +168,29 @@ object SettingsComponents {
             ) {
                 Column(
                     modifier = modifier
-                        .heightIn(min = 45.dp)
-                        .padding(top = 10.dp, bottom = 10.dp)
+                        .heightIn(min = 56.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
                         .weight(1f)
                 ) {
-                    if (labelAndValueHorizontal) {
-                        Row(
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            SettingsLabel(labelRes = label, textColor = textColor)
-                            selectedOption?.let {
-                                Text(it.getLabel(), color = textColor, modifier = Modifier.padding(start = 10.dp))
-                            }
-                        }
-                    } else {
-                        Column {
-                            SettingsLabel(labelRes = label, textColor = textColor)
-                            selectedOption?.let {
-                                Text(it.getLabel(), color = textColor)
-                            }
-                        }
+                    SettingsLabel(labelRes = label, textColor = textColor)
+                    selectedOption?.let {
+                        Text(
+                            text = it.getLabel(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (enabled) MaterialTheme.colorScheme.primary else textColor,
+                        )
                     }
-                    Spacer(modifier = Modifier.height(5.dp))
+                    Spacer(modifier = Modifier.height(2.dp))
                     description?.let { SettingsDescription(descriptionRes = it, textColor = textColor) }
                 }
                 trailingContent?.invoke()
                 if (enabled) {
-                    EditIcon(modifier = Modifier.padding(horizontal = 10.dp))
+                    Icon(
+                        imageVector = Icons.Default.ExpandMore,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(end = 16.dp),
+                    )
                 }
             }
         }
@@ -195,7 +204,6 @@ object SettingsComponents {
     ) {
         Text(
             text = stringResource(id = labelRes),
-            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.bodyLarge,
             modifier = modifier,
             color = textColor,
@@ -210,9 +218,8 @@ object SettingsComponents {
     ) {
         Text(
             text = stringResource(id = descriptionRes),
-            fontStyle = FontStyle.Italic,
             style = MaterialTheme.typography.bodyMedium,
-            color = textColor,
+            color = if (textColor == normalContentColor()) MaterialTheme.colorScheme.onSurfaceVariant else textColor,
             modifier = modifier,
         )
     }

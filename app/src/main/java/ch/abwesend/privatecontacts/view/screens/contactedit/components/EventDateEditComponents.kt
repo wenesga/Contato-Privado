@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +35,7 @@ import ch.abwesend.privatecontacts.domain.model.contactdata.ContactData
 import ch.abwesend.privatecontacts.domain.model.contactdata.EventDate
 import ch.abwesend.privatecontacts.view.components.AddIcon
 import ch.abwesend.privatecontacts.view.components.EditIcon
+import ch.abwesend.privatecontacts.view.components.buttons.SecondaryButton
 import ch.abwesend.privatecontacts.view.components.dialogs.SaveCancelDialog
 import ch.abwesend.privatecontacts.view.components.inputs.DropDownField
 import ch.abwesend.privatecontacts.view.model.StringDropDownOption
@@ -81,7 +81,7 @@ object EventDateEditComponents {
         ContactCategory(
             categoryTitle = EventDate.labelPlural,
             icon = EventDate.icon,
-            initiallyExpanded = false,
+            initiallyExpanded = dataEntriesToDisplay.isNotEmpty(),
         ) {
             Column {
                 dataEntriesToDisplay.forEach { eventDate ->
@@ -96,12 +96,13 @@ object EventDateEditComponents {
                     Spacer(modifier = Modifier.height(5.dp))
                 }
 
-                TextButton(
+                SecondaryButton(
                     onClick = { editingEntry = EventDate.createEmpty(dataEntriesToDisplay.size) },
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
                     content = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             AddIcon()
-                            Spacer(modifier = Modifier.width(20.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(text = stringResource(R.string.add_event_date))
                         }
                     },

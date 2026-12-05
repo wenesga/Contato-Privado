@@ -80,6 +80,8 @@ private fun FilePickerFields(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
+            shape = appTextFieldShape,
+            colors = appTextFieldColors(),
             label = { Text(text = stringResource(id = labelRes)) },
             value = selectedFilePath,
             enabled = false,

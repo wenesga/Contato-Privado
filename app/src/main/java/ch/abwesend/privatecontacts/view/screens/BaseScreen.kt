@@ -100,7 +100,7 @@ fun BaseScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height((navBarHeight - imeHeight).coerceAtLeast(0.dp))
-                                .background(MaterialTheme.colorScheme.primary)
+                                .background(MaterialTheme.colorScheme.surface)
                         )
                     }
                 }

@@ -17,14 +17,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,8 +46,7 @@ import ch.abwesend.privatecontacts.domain.model.result.ContactSaveResult.Validat
 import ch.abwesend.privatecontacts.domain.model.result.ContactValidationError
 import ch.abwesend.privatecontacts.domain.util.Constants
 import ch.abwesend.privatecontacts.view.components.FullScreenError
-import ch.abwesend.privatecontacts.view.components.buttons.CancelIconButton
-import ch.abwesend.privatecontacts.view.components.buttons.SaveIconButton
+import ch.abwesend.privatecontacts.view.components.buttons.BackIconButton
 import ch.abwesend.privatecontacts.view.components.buttons.SecondaryButton
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.YesNoDialog
@@ -155,7 +154,7 @@ object ContactEditScreen {
                 .fillMaxWidth()
                 .padding(15.dp),
         ) {
-            OutlinedButton(
+            SecondaryButton(
                 onClick = { onDiscard(screenContext, showDiscardDialog) },
                 modifier = buttonModifier.weight(1F),
             ) {
@@ -164,6 +163,7 @@ object ContactEditScreen {
             Spacer(modifier = Modifier.width(10.dp))
             Button(
                 onClick = { onSave(screenContext.contactEditViewModel, contact) },
+                shape = RoundedCornerShape(8.dp),
                 modifier = buttonModifier.weight(1F),
             ) {
                 Text(text = stringResource(id = R.string.save))
@@ -184,10 +184,17 @@ object ContactEditScreen {
         TopAppBar(
             title = { Text(text = stringResource(id = title)) },
             navigationIcon = {
-                CancelIconButton { onDiscard(screenContext, showDiscardConfirmationDialog) }
+                BackIconButton { onDiscard(screenContext, showDiscardConfirmationDialog) }
             },
             actions = {
-                SaveIconButton { onSave(screenContext.contactEditViewModel, contact) }
+                SecondaryButton(
+                    onClick = { onSave(screenContext.contactEditViewModel, contact) },
+                    modifier = Modifier
+                        .padding(end = 12.dp)
+                        .height(40.dp),
+                ) {
+                    Text(text = stringResource(id = R.string.save))
+                }
             },
             colors = appTopAppBarColors(),
         )

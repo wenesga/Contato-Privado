@@ -11,50 +11,64 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-val primaryOnLight = Color(0xFF3F51B5)
-val primaryOnDark = Color(0xFFC5CAE9)
-val primaryVariant = Color(0xFF303F9F)
-val secondary = Color(0xFFFF5252)
+val primaryOnLight = Color(0xFF1D56A5)
+val primaryOnDark = Color(0xFF9DC0F1)
 
 internal val LightColorScheme = lightColorScheme(
     primary = primaryOnLight,
-    primaryContainer = primaryVariant,
-    secondary = secondary,
-    background = Color.White,
-    surface = Color.White,
-    surfaceVariant = Color(0xFFF5F5F5),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD1E2FA),
+    onPrimaryContainer = Color(0xFF0B203D),
+    secondary = primaryOnLight,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFD1E2FA),
+    onSecondaryContainer = Color(0xFF0B203D),
+    background = Color(0xFFF3F4F7),
+    onBackground = Color(0xFF1B1D21),
+    surface = Color(0xFFF3F4F7),
+    onSurface = Color(0xFF1B1D21),
+    surfaceVariant = Color(0xFFE9EBF0),
+    onSurfaceVariant = Color(0xFF5C616B),
+    outlineVariant = Color(0xFFE3E5EA),
     surfaceTint = Color.Transparent,
-    onSurfaceVariant = Color(0xFF757575),
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF5F5F5),
+    surfaceContainerLowest = Color(0xFFE5E7EC),
+    surfaceContainerLow = Color.White,
     surfaceContainer = Color.White,
-    surfaceContainerHigh = Color(0xFFEBEBEB),
-    surfaceContainerHighest = Color(0xFFE5E5E5),
-    onSurface = Color(0xFF212121),
+    surfaceContainerHigh = Color.White,
+    surfaceContainerHighest = Color(0xFFE9EBF0),
 )
 
 internal val DarkColorScheme = darkColorScheme(
     primary = primaryOnDark,
-    primaryContainer = primaryVariant,
-    secondary = secondary,
-    surfaceVariant = Color(0xFF303030),
-    surfaceContainerLowest = Color(0xFF1A1A1A),
-    surfaceContainerLow = Color(0xFF222222),
-    surfaceContainer = Color(0xFF2A2A2A),
-    surfaceContainerHigh = Color(0xFF323232),
-    surfaceContainerHighest = Color(0xFF3A3A3A),
-    onSurface = Color(0xFFEEEEEE),
+    onPrimary = Color(0xFF0C1C31),
+    primaryContainer = Color(0xFF243D60),
+    onPrimaryContainer = Color(0xFFD6E3F5),
+    secondary = primaryOnDark,
+    onSecondary = Color(0xFF0C1C31),
+    secondaryContainer = Color(0xFF243D60),
+    onSecondaryContainer = Color(0xFFD6E3F5),
+    background = Color(0xFF171A26),
+    onBackground = Color(0xFFE8E9EE),
+    surface = Color(0xFF171A26),
+    onSurface = Color(0xFFE8E9EE),
+    surfaceVariant = Color(0xFF31333E),
+    onSurfaceVariant = Color(0xFFB4B7C2),
+    outlineVariant = Color(0xFF3A3C47),
+    surfaceTint = Color.Transparent,
+    surfaceContainerLowest = Color(0xFF10121B),
+    surfaceContainerLow = Color(0xFF20232F),
+    surfaceContainer = Color(0xFF272A35),
+    surfaceContainerHigh = Color(0xFF272A35),
+    surfaceContainerHighest = Color(0xFF3A3C47),
 )
 
 val ColorScheme.selectedElement: Color
-    get() = if (this === LightColorScheme) AppColors.selectedItemOnLight else AppColors.selectedItemOnDark
+    get() = primaryContainer
 
 object AppColors {
-    val greyText = Color(0xFF525252)
+    val greyText = Color(0xFF7A7F8A)
     val greyBackground = Color(0xFFBBBBBB)
-    val selectedItemOnLight = Color(0xFFADD8E6)
-    val selectedItemOnDark = Color(0xFF303F9F)
-    val goodGreen = Color(0xFF006633)
-    val dangerRed = Color(0xFF8b0000)
+    val goodGreen = Color(0xFF257E5E)
+    val dangerRed = Color(0xFFC0392B)
     val transparent = Color.Transparent
 }

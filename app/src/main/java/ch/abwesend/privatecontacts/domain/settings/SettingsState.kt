@@ -19,6 +19,8 @@ import java.time.LocalDate
 interface ISettingsState {
     // UX
     val appTheme: AppTheme
+    val accentColor: AccentColor
+    val darkBackground: DarkBackground
     val appLanguage: AppLanguage
 
     val orderByFirstName: Boolean
@@ -107,6 +109,8 @@ interface ISettingsState {
 
 data class SettingsState(
     override val appTheme: AppTheme,
+    override val accentColor: AccentColor,
+    override val darkBackground: DarkBackground,
     override val appLanguage: AppLanguage,
 
     override val orderByFirstName: Boolean,
@@ -160,6 +164,8 @@ data class SettingsState(
     companion object {
         val defaultSettings: ISettingsState = SettingsState(
             appTheme = AppTheme.SYSTEM_SETTINGS,
+            accentColor = AccentColor.BLUE,
+            darkBackground = DarkBackground.NAVY,
             appLanguage = AppLanguage.SYSTEM_DEFAULT,
             orderByFirstName = true,
             showContactTypeInList = true,

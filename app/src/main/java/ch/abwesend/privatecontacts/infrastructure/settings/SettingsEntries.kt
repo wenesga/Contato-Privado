@@ -23,6 +23,14 @@ internal val appThemeEntry = EnumSettingsEntry(
     key = stringPreferencesKey("appTheme"),
     defaultValue = defaultSettings.appTheme
 )
+internal val accentColorEntry = EnumSettingsEntry(
+    key = stringPreferencesKey("accentColor"),
+    defaultValue = defaultSettings.accentColor
+)
+internal val darkBackgroundEntry = EnumSettingsEntry(
+    key = stringPreferencesKey("darkBackground"),
+    defaultValue = defaultSettings.darkBackground
+)
 internal val appLanguageEntry = EnumSettingsEntry(
     key = stringPreferencesKey("appLanguage"),
     defaultValue = defaultSettings.appLanguage

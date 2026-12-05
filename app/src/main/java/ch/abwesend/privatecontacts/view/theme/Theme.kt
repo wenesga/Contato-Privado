@@ -11,19 +11,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import ch.abwesend.privatecontacts.domain.settings.AccentColor
+import ch.abwesend.privatecontacts.domain.settings.DarkBackground
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun appTopAppBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(
-    containerColor = MaterialTheme.colorScheme.primary,
-    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-    actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
+    containerColor = MaterialTheme.colorScheme.surface,
+    scrolledContainerColor = MaterialTheme.colorScheme.surface,
+    titleContentColor = MaterialTheme.colorScheme.onSurface,
+    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+    actionIconContentColor = MaterialTheme.colorScheme.onSurface,
 )
 
 @Composable
-fun PrivateContactsTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+fun PrivateContactsTheme(
+    darkTheme: Boolean,
+    accentColor: AccentColor,
+    darkBackground: DarkBackground,
+    content: @Composable () -> Unit,
+) {
+    val accent = accentColor.tones(LocalContext.current, darkTheme)
+    val baseScheme = if (darkTheme) DarkColorScheme.withDarkBackground(darkBackground) else LightColorScheme
+    val colorScheme = baseScheme.withAccent(accent)
 
     MaterialTheme(
         colorScheme = colorScheme,

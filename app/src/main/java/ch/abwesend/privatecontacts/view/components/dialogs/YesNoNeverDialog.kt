@@ -6,14 +6,11 @@
 
 package ch.abwesend.privatecontacts.view.components.dialogs
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,30 +32,20 @@ fun YesNoNeverDialog(
 ) {
     var doNotShowAgainState by remember { mutableStateOf(false) }
 
-    AlertDialog(
-        title = { Text(stringResource(id = title)) },
-        text = {
-            Column {
-                Text(stringResource(id = text))
-                secondaryTextBlock?.let {
-                    Text(modifier = Modifier.padding(top = 10.dp), text = stringResource(id = it))
-                }
-                DoNotShowAgainCheckbox(checked = doNotShowAgainState) {
-                    doNotShowAgainState = it
-                }
+    BottomCardDialog(
+        title = stringResource(id = title),
+        onDismiss = { onNo(doNotShowAgainState) },
+        confirmButton = DialogButton(label = stringResource(id = R.string.yes), onClick = onYes),
+        dismissButton = DialogButton(label = stringResource(id = R.string.no)) { onNo(doNotShowAgainState) },
+    ) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            DialogText(text = stringResource(id = text))
+            secondaryTextBlock?.let {
+                DialogText(text = stringResource(id = it), modifier = Modifier.padding(top = 10.dp))
             }
-        },
-        onDismissRequest = { onNo(doNotShowAgainState) },
-        confirmButton = {
-            Button(onClick = onYes) {
-                Text(stringResource(id = R.string.yes))
+            DoNotShowAgainCheckbox(checked = doNotShowAgainState) {
+                doNotShowAgainState = it
             }
-        },
-        dismissButton = {
-            OutlinedButton(onClick = { onNo(doNotShowAgainState) }) {
-                Text(stringResource(id = R.string.no))
-            }
-        },
-    )
-    BackHandler { onNo(doNotShowAgainState) }
+        }
+    }
 }

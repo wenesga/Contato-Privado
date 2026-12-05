@@ -7,78 +7,117 @@
 package ch.abwesend.privatecontacts.view.screens.contactedit.components
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import ch.abwesend.privatecontacts.view.components.ExpandableCard
-import ch.abwesend.privatecontacts.view.theme.AppColors
+import ch.abwesend.privatecontacts.R
+import ch.abwesend.privatecontacts.view.components.CustomCard
 
 object ContactEditCommonComponents {
-    private val primaryIconModifier = Modifier.width(60.dp)
-    private val iconHorizontalPadding = 20.dp
+    private const val ANIMATION_MILLIS = 320
 
-    val secondaryIconModifier = Modifier.width(40.dp)
-    val textFieldModifier = Modifier.padding(bottom = 2.dp)
+    val textFieldModifier = Modifier
+        .fillMaxWidth()
+        .padding(bottom = 6.dp)
 
+    /** Expanded: title above a card with the fields. Collapsed: a single row to open the section */
     @Composable
     fun ContactCategory(
         @StringRes categoryTitle: Int,
         icon: ImageVector,
         modifier: Modifier = Modifier,
         initiallyExpanded: Boolean = true,
-        alignContentWithTitle: Boolean = true,
         content: @Composable () -> Unit
     ) {
         var expanded by remember { mutableStateOf(initiallyExpanded) }
 
-        ExpandableCard(
-            expanded = expanded,
-            modifier = modifier,
-            onToggleExpanded = { expanded = it },
-            header = { ContactCategoryHeader(title = categoryTitle, icon = icon) }
+        Column(
+            modifier = modifier.animateContentSize(
+                animationSpec = tween(durationMillis = ANIMATION_MILLIS, easing = FastOutSlowInEasing)
+            )
         ) {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                if (alignContentWithTitle) {
-                    Spacer(modifier = primaryIconModifier.padding(end = iconHorizontalPadding))
-                } else {
-                    Spacer(modifier = Modifier.padding(end = 5.dp))
+            if (expanded) {
+                SectionHeader(title = categoryTitle) { expanded = false }
+                CustomCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        content()
+                    }
                 }
-                Surface(modifier = Modifier.padding(end = 5.dp)) {
-                    content()
-                }
+            } else {
+                CollapsedSection(title = categoryTitle, icon = icon) { expanded = true }
             }
         }
     }
 
     @Composable
-    fun ContactCategoryHeader(
-        @StringRes title: Int,
-        icon: ImageVector,
-    ) {
-        Row {
-            Icon(
-                imageVector = icon,
-                contentDescription = stringResource(id = title),
-                modifier = primaryIconModifier.padding(end = iconHorizontalPadding),
-                tint = AppColors.greyText
+    private fun SectionHeader(@StringRes title: Int, onCollapse: () -> Unit) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(top = 12.dp)
+                .fillMaxWidth()
+                .clickable { onCollapse() }
+                .padding(horizontal = 24.dp, vertical = 4.dp),
+        ) {
+            Text(
+                text = stringResource(id = title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1.0f),
             )
-            Column(modifier = Modifier.weight(1.0f)) {
-                Text(text = stringResource(id = title))
+            Icon(
+                imageVector = Icons.Default.ExpandLess,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+
+    @Composable
+    private fun CollapsedSection(@StringRes title: Int, icon: ImageVector, onExpand: () -> Unit) {
+        CustomCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onExpand() }
+                    .heightIn(min = 56.dp)
+                    .padding(horizontal = 16.dp),
+            ) {
+                Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = stringResource(id = title),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .weight(1.0f)
+                        .padding(start = 16.dp),
+                )
+                Icon(
+                    imageVector = Icons.Default.ExpandMore,
+                    contentDescription = stringResource(id = R.string.expand),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -34,8 +35,8 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,11 +75,14 @@ import ch.abwesend.privatecontacts.view.components.AddIcon
 import ch.abwesend.privatecontacts.view.components.LoadingIndicatorFullScreen
 import ch.abwesend.privatecontacts.view.components.buttons.EditIconButton
 import ch.abwesend.privatecontacts.view.components.buttons.InfoIconButton
+import ch.abwesend.privatecontacts.view.components.buttons.SecondaryButton
 import ch.abwesend.privatecontacts.view.components.dialogs.EditTextDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.SaveCancelDialog
 import ch.abwesend.privatecontacts.view.components.inputs.AccountSelectionDropDownField
 import ch.abwesend.privatecontacts.view.components.inputs.ContactTypeField
+import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldColors
+import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldShape
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDataEditComponents.Companies
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDataEditComponents.EmailAddresses
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDataEditComponents.EventDates
@@ -187,7 +191,7 @@ object ContactEditScreenContent {
             Groups(contact, onChanged, allContactGroups, viewModel::createContactGroup)
             CallBlocking(contact, settings, onChanged)
             Notes(contact, onChanged)
-
+            Spacer(modifier = Modifier.height(24.dp))
 
             ContactDataTypeCustomValueDialog(
                 visible = contactDataWaitingForCustomType != null,
@@ -211,6 +215,8 @@ object ContactEditScreenContent {
         ) {
             Column {
                 OutlinedTextField(
+                    shape = appTextFieldShape,
+                    colors = appTextFieldColors(),
                     label = { Text(stringResource(id = R.string.first_name)) },
                     value = contact.firstName,
                     onValueChange = { newValue ->
@@ -226,6 +232,8 @@ object ContactEditScreenContent {
                     modifier = textFieldModifier,
                 )
                 OutlinedTextField(
+                    shape = appTextFieldShape,
+                    colors = appTextFieldColors(),
                     label = { Text(stringResource(id = R.string.last_name)) },
                     value = contact.lastName,
                     onValueChange = { newValue ->
@@ -255,13 +263,16 @@ object ContactEditScreenContent {
         ContactCategory(
             categoryTitle = R.string.additional_information,
             icon = Icons.Default.PersonAdd,
-            initiallyExpanded = false,
+            initiallyExpanded = listOf(contact.nickname, contact.middleName, contact.namePrefix, contact.nameSuffix)
+                .any { it.isNotEmpty() },
         ) {
             Column {
                 when (contact.type) {
                     ContactType.PUBLIC -> Unit // cannot edit nickname on public contacts (bug in ContactStore library)
                     ContactType.SECRET -> {
                         OutlinedTextField(
+                            shape = appTextFieldShape,
+                            colors = appTextFieldColors(),
                             label = { Text(stringResource(id = R.string.nickname)) },
                             value = contact.nickname,
                             onValueChange = { newValue ->
@@ -280,6 +291,8 @@ object ContactEditScreenContent {
                 }
 
                 OutlinedTextField(
+                    shape = appTextFieldShape,
+                    colors = appTextFieldColors(),
                     label = { Text(stringResource(id = R.string.middle_name)) },
                     value = contact.middleName,
                     onValueChange = { newValue ->
@@ -296,6 +309,8 @@ object ContactEditScreenContent {
                     ),
                 )
                 OutlinedTextField(
+                    shape = appTextFieldShape,
+                    colors = appTextFieldColors(),
                     label = { Text(stringResource(id = R.string.name_prefix)) },
                     value = contact.namePrefix,
                     onValueChange = { newValue ->
@@ -312,6 +327,8 @@ object ContactEditScreenContent {
                     ),
                 )
                 OutlinedTextField(
+                    shape = appTextFieldShape,
+                    colors = appTextFieldColors(),
                     label = { Text(stringResource(id = R.string.name_suffix)) },
                     value = contact.nameSuffix,
                     onValueChange = { newValue ->
@@ -337,7 +354,6 @@ object ContactEditScreenContent {
             categoryTitle = R.string.visibility,
             icon = Icons.Default.Visibility,
             initiallyExpanded = contact.isNew,
-            alignContentWithTitle = true,
         ) {
             Column {
                 ContactTypeField(contact, onChanged)
@@ -362,21 +378,20 @@ object ContactEditScreenContent {
             categoryTitle = R.string.call_blocking,
             icon = Icons.Default.Block,
             initiallyExpanded = contact.isBlocked,
-            alignContentWithTitle = false,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(
+                Text(
+                    text = stringResource(id = R.string.block_contact),
+                    modifier = Modifier.weight(1f),
+                )
+                InfoIconButton { showInfoDialog = true }
+                Switch(
                     checked = contact.isBlocked,
                     onCheckedChange = { newValue ->
                         contact.isBlocked = newValue
                         onChanged(contact)
                     },
                 )
-                Text(
-                    text = stringResource(id = R.string.block_contact),
-                    modifier = Modifier.weight(1f),
-                )
-                InfoIconButton { showInfoDialog = true }
             }
         }
 
@@ -451,8 +466,7 @@ object ContactEditScreenContent {
         ContactCategory(
             categoryTitle = R.string.contact_groups,
             icon = Icons.Default.Groups,
-            initiallyExpanded = false,
-            alignContentWithTitle = false,
+            initiallyExpanded = contact.contactGroups.isNotEmpty(),
         ) {
             val emptyText = stringResource(id = R.string.no_contact_groups_set)
             val hasNoGroups = remember(contact) { contact.contactGroups.isEmpty() }
@@ -542,12 +556,13 @@ object ContactEditScreenContent {
     ) {
         var showDialog by remember { mutableStateOf(false) }
 
-        TextButton(
+        SecondaryButton(
             onClick = { showDialog = true },
+            modifier = Modifier.fillMaxWidth().height(48.dp),
             content = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AddIcon()
-                    Spacer(modifier = Modifier.width(20.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(text = stringResource(R.string.create_contact_group))
                 }
             },
@@ -622,9 +637,10 @@ object ContactEditScreenContent {
             categoryTitle = R.string.notes,
             icon = Icons.AutoMirrored.Default.SpeakerNotes,
             modifier = Modifier.bringIntoViewRequester(viewRequester),
-            alignContentWithTitle = false,
         ) {
             OutlinedTextField(
+                shape = appTextFieldShape,
+                colors = appTextFieldColors(),
                 label = { Text(stringResource(id = R.string.notes)) },
                 value = contact.notes,
                 onValueChange = { newValue ->

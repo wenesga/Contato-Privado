@@ -7,11 +7,11 @@
 package ch.abwesend.privatecontacts.view.components.inputs
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,7 +44,7 @@ fun ContactTypeField(
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Surface(modifier = Modifier.weight(1.0f)) {
+        Box(modifier = Modifier.weight(1.0f)) {
             DropDownField(
                 labelRes = labelRes,
                 selectedOption = selectedOption,

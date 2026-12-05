@@ -23,6 +23,8 @@ interface SettingsRepository : ISettingsState {
 
     // UX
     override var appTheme: AppTheme
+    override var accentColor: AccentColor
+    override var darkBackground: DarkBackground
     override var appLanguage: AppLanguage
 
     override var orderByFirstName: Boolean

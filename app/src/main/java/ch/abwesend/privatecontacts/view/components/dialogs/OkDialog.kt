@@ -6,14 +6,10 @@
 
 package ch.abwesend.privatecontacts.view.components.dialogs
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,18 +39,16 @@ fun OkDialog(
     @StringRes okButtonLabel: Int = R.string.ok,
     onClose: () -> Unit,
 ) {
-    AlertDialog(
-        title = { Text(stringResource(id = title)) },
-        text = { Text(stringResource(id = text)) },
-        onDismissRequest = onClose,
-        confirmButton = {
-            Button(onClick = onClose) {
-                Text(stringResource(id = okButtonLabel))
-            }
-        },
-    )
-
-    BackHandler { onClose() }
+    BottomCardDialog(
+        title = stringResource(id = title),
+        onDismiss = onClose,
+        confirmButton = DialogButton(label = stringResource(id = okButtonLabel), onClick = onClose),
+    ) {
+        DialogText(
+            text = stringResource(id = text),
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+        )
+    }
 }
 
 @Composable
@@ -64,18 +58,12 @@ fun OkDialog(
     @StringRes okButtonLabel: Int = R.string.ok,
     content: @Composable () -> Unit,
 ) {
-    AlertDialog(
-        title = { Text(stringResource(id = title)) },
-        text = content,
-        onDismissRequest = onClose,
-        confirmButton = {
-            Button(onClick = onClose) {
-                Text(stringResource(id = okButtonLabel))
-            }
-        },
+    BottomCardDialog(
+        title = stringResource(id = title),
+        onDismiss = onClose,
+        confirmButton = DialogButton(label = stringResource(id = okButtonLabel), onClick = onClose),
+        content = content,
     )
-
-    BackHandler { onClose() }
 }
 
 @Composable
@@ -86,23 +74,16 @@ fun OkDoNotShowAgainDialog(
 ) {
     var doNotShowAgain by remember { mutableStateOf(false) }
 
-    AlertDialog(
-        title = { Text(stringResource(id = title)) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(id = text))
-                DoNotShowAgainCheckbox(checked = doNotShowAgain) {
-                    doNotShowAgain = it
-                }
+    BottomCardDialog(
+        title = stringResource(id = title),
+        onDismiss = { onClose(doNotShowAgain) },
+        confirmButton = DialogButton(label = stringResource(id = R.string.ok)) { onClose(doNotShowAgain) },
+    ) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            DialogText(text = stringResource(id = text))
+            DoNotShowAgainCheckbox(checked = doNotShowAgain) {
+                doNotShowAgain = it
             }
-        },
-        onDismissRequest = { onClose(doNotShowAgain) },
-        confirmButton = {
-            Button(onClick = { onClose(doNotShowAgain) }) {
-                Text(stringResource(id = R.string.ok))
-            }
-        },
-    )
-
-    BackHandler { onClose(doNotShowAgain) }
+        }
+    }
 }

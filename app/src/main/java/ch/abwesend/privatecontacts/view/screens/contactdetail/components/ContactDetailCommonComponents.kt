@@ -8,31 +8,23 @@ package ch.abwesend.privatecontacts.view.screens.contactdetail.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.domain.model.contact.IContact
 import ch.abwesend.privatecontacts.domain.model.contactdata.ContactData
 import ch.abwesend.privatecontacts.view.components.CustomCard
 import ch.abwesend.privatecontacts.view.model.config.IconButtonConfigGeneric
-import ch.abwesend.privatecontacts.view.model.config.IconConfig
-import ch.abwesend.privatecontacts.view.theme.AppColors
 import ch.abwesend.privatecontacts.view.util.AsIconButton
 import ch.abwesend.privatecontacts.view.util.contactDataForDisplay
 import ch.abwesend.privatecontacts.view.util.getTitle
@@ -40,86 +32,32 @@ import ch.abwesend.privatecontacts.view.util.longClickForCopyToClipboard
 
 @ExperimentalFoundationApi
 object ContactDetailCommonComponents {
-    private val primaryIconModifier = Modifier.width(40.dp)
-    private val iconHorizontalPadding = 10.dp
-
     @Composable
-    fun labelColor() = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-
-    @Composable
-    fun ContactCategoryWithoutHeader(
-        iconConfig: IconConfig,
-        content: @Composable () -> Unit
-    ) {
-        CustomCard {
-            Box(modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)) {
-                Row {
-                    Icon(
-                        imageVector = iconConfig.icon,
-                        contentDescription = stringResource(id = iconConfig.label),
-                        modifier = primaryIconModifier.padding(top = 16.dp),
-                    )
-                    Box(modifier = Modifier.padding(horizontal = 5.dp).fillMaxWidth()) {
-                        content()
-                    }
-                }
-            }
-        }
-    }
-
-    @Composable
-    fun ContactCategoryWithHeader(
-        @StringRes categoryTitle: Int,
-        icon: ImageVector,
-        alignContentWithTitle: Boolean,
-        modifier: Modifier = Modifier,
-        content: @Composable () -> Unit
-    ) {
-        CustomCard(modifier = modifier) {
-            Box(modifier = Modifier.padding(horizontal = 5.dp, vertical = 10.dp)) {
-                Column {
-                    ContactCategoryHeader(
-                        title = categoryTitle,
-                        icon = icon,
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        if (alignContentWithTitle) {
-                            Spacer(modifier = primaryIconModifier.padding(end = iconHorizontalPadding))
-                        } else {
-                            Spacer(modifier = Modifier.padding(end = 5.dp))
-                        }
-                        Box(modifier = Modifier.padding(end = 5.dp)) {
-                            content()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    @Composable
-    fun ContactCategoryHeader(
+    fun ContactSection(
         @StringRes title: Int,
-        icon: ImageVector,
+        content: @Composable () -> Unit,
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Icon(
-                imageVector = icon,
-                contentDescription = stringResource(id = title),
-                modifier = primaryIconModifier.padding(end = iconHorizontalPadding),
-                tint = AppColors.greyText
+        Column(modifier = Modifier.padding(top = 12.dp)) {
+            Text(
+                text = stringResource(id = title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(start = 24.dp, bottom = 2.dp),
             )
-            Column(modifier = Modifier.weight(1.0f)) {
-                Text(text = stringResource(id = title))
+            CustomCard(modifier = Modifier.fillMaxWidth()) {
+                content()
             }
         }
+    }
+
+    @Composable
+    fun ContactSectionDivider() {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 
     @Composable
     inline fun <reified T : ContactData> ContactDataCategory(
         contact: IContact,
-        iconConfig: IconConfig,
+        @StringRes title: Int,
         secondaryActionConfigs: List<IconButtonConfigGeneric<T>> = emptyList(),
         noinline factory: (sortOrder: Int) -> T,
         noinline primaryAction: (T) -> Unit,
@@ -127,16 +65,18 @@ object ContactDetailCommonComponents {
         val data = contact.contactDataForDisplay(addEmptyElement = false, factory = factory)
 
         if (data.isNotEmpty()) {
-            ContactCategoryWithoutHeader(iconConfig = iconConfig) {
-                Column {
-                    data.forEach { element ->
-                        ContactDataRow(
-                            data = element,
-                            primaryText = element.displayValue,
-                            secondaryText = element.type.getTitle(),
-                            primaryAction = primaryAction,
-                            secondaryActionConfigs = secondaryActionConfigs,
-                        )
+            ContactSection(title = title) {
+                data.forEachIndexed { index, element ->
+                    if (index > 0) {
+                        ContactSectionDivider()
+                    }
+                    ContactDataRow(
+                        primaryText = element.displayValue,
+                        secondaryText = element.type.getTitle(),
+                        textToCopy = element.displayValue,
+                        onClick = { primaryAction(element) },
+                    ) {
+                        secondaryActionConfigs.forEach { it.AsIconButton(element) }
                     }
                 }
             }
@@ -144,35 +84,32 @@ object ContactDetailCommonComponents {
     }
 
     @Composable
-    fun <T : ContactData> ContactDataRow(
-        data: T,
+    fun ContactDataRow(
         primaryText: String,
-        secondaryText: String?,
-        primaryAction: (T) -> Unit,
-        secondaryActionConfigs: List<IconButtonConfigGeneric<T>>
+        textToCopy: String,
+        secondaryText: String? = null,
+        onClick: () -> Unit = {},
+        actions: @Composable () -> Unit = {},
     ) {
-        val labelStyle = LocalTextStyle.current.copy(
-            fontSize = LocalTextStyle.current.fontSize.times(0.8),
-            color = labelColor(),
-        )
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
-                .longClickForCopyToClipboard(
-                    textToCopy = data.displayValue,
-                    onClick = { primaryAction(data) }
-                )
-                .padding(start = iconHorizontalPadding)
-                .padding(vertical = 5.dp)
+                .fillMaxWidth()
+                .longClickForCopyToClipboard(textToCopy = textToCopy, onClick = onClick)
+                .heightIn(min = 56.dp)
+                .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp)
         ) {
-            Column(modifier = Modifier.weight(1.0f)) {
-                Text(text = primaryText)
+            Column(modifier = Modifier.weight(1.0f).padding(end = 12.dp)) {
+                Text(text = primaryText, style = MaterialTheme.typography.bodyLarge)
                 secondaryText?.let {
-                    Text(text = it, style = labelStyle)
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
-            secondaryActionConfigs.forEach { it.AsIconButton(data) }
+            actions()
         }
     }
 }

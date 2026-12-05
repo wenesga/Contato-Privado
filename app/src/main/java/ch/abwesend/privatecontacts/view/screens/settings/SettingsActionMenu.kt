@@ -109,6 +109,7 @@ private fun ConfirmationDialogs(
         YesNoDialog(
             title = R.string.settings_action_reset_database,
             text = R.string.settings_action_reset_database_confirmation,
+            destructive = true,
             onNo = hideDialogs,
             onYes = {
                 hideDialogs()

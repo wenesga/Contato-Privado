@@ -33,6 +33,8 @@ import ch.abwesend.privatecontacts.domain.lib.logging.UserFeedbackPseudoExceptio
 import ch.abwesend.privatecontacts.domain.lib.logging.logger
 import ch.abwesend.privatecontacts.view.components.BulletPointListItem
 import ch.abwesend.privatecontacts.view.components.LinkText
+import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldColors
+import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldShape
 import ch.abwesend.privatecontacts.view.components.text.SectionSubtitle
 import ch.abwesend.privatecontacts.view.components.text.SectionTitle
 import ch.abwesend.privatecontacts.view.model.screencontext.IScreenContextBase
@@ -149,6 +151,8 @@ object AboutScreen {
             modifier = Modifier.padding(top = 10.dp)
         ) {
             OutlinedTextField(
+                shape = appTextFieldShape,
+                colors = appTextFieldColors(),
                 label = { Text(text = stringResource(id = R.string.report_error)) },
                 value = errorText,
                 onValueChange = { newValue -> errorText = newValue },

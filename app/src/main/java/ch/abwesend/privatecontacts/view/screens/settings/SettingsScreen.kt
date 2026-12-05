@@ -24,11 +24,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
@@ -57,7 +56,6 @@ import ch.abwesend.privatecontacts.domain.model.contact.ContactType
 import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
 import ch.abwesend.privatecontacts.domain.model.importexport.googledrive.GoogleDriveSetupState
 import ch.abwesend.privatecontacts.domain.settings.AppLanguage
-import ch.abwesend.privatecontacts.domain.settings.AppTheme
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.domain.settings.Settings
 import ch.abwesend.privatecontacts.domain.settings.SettingsRepository
@@ -84,6 +82,7 @@ import ch.abwesend.privatecontacts.view.model.AuthenticationStatus.SUCCESS
 import ch.abwesend.privatecontacts.view.model.ResDropDownOption
 import ch.abwesend.privatecontacts.view.model.screencontext.ISettingsScreenContext
 import ch.abwesend.privatecontacts.view.permission.IPermissionProvider
+import ch.abwesend.privatecontacts.view.routing.Screen.Settings as SettingsScreen
 import ch.abwesend.privatecontacts.view.screens.BaseScreen
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsCategory
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsCategorySpacer
@@ -91,6 +90,7 @@ import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.Sett
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsDropDown
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsEntryDivider
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsLabel
+import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsPadding
 import ch.abwesend.privatecontacts.view.util.authenticateWithBiometrics
 import ch.abwesend.privatecontacts.view.util.canUseBiometrics
 import ch.abwesend.privatecontacts.view.util.getCurrentActivity
@@ -102,7 +102,6 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.contracts.ExperimentalContracts
-import ch.abwesend.privatecontacts.view.routing.Screen.Settings as SettingsScreen
 
 @ExperimentalContracts
 object SettingsScreen {
@@ -128,9 +127,12 @@ object SettingsScreen {
             Column(
                 modifier = Modifier
                     .padding(padding)
-                    .padding(10.dp)
-                    .verticalScroll(scrollState),
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
+                ThemeCategory(settingsRepository, currentSettings)
+                SettingsCategorySpacer()
+
                 UxCategory(settingsRepository, currentSettings, screenContext::refreshSettingsScreen)
                 SettingsCategorySpacer()
 
@@ -175,19 +177,7 @@ object SettingsScreen {
         currentSettings: ISettingsState,
         refreshScreen: () -> Unit,
     ) {
-        val appThemeOptions = remember {
-            AppTheme.entries.map { ResDropDownOption(labelRes = it.labelRes, value = it) }
-        }
-
         SettingsCategory(titleRes = R.string.settings_category_ux) {
-            SettingsDropDown(
-                label = R.string.settings_entry_app_theme,
-                description = null,
-                value = currentSettings.appTheme,
-                options = appThemeOptions,
-                onValueChanged = { settingsRepository.appTheme = it },
-            )
-
             val showAppLanguageField = remember { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
             if (showAppLanguageField) {
                 val context = LocalContext.current
@@ -222,6 +212,8 @@ object SettingsScreen {
                 value = currentSettings.orderByFirstName,
                 onValueChanged = { settingsRepository.orderByFirstName = it },
             )
+            SettingsEntryDivider()
+
             SettingsCheckbox(
                 label = R.string.settings_entry_show_contact_types_on_contact_list,
                 description = null,
@@ -237,6 +229,8 @@ object SettingsScreen {
                 value = currentSettings.showExtraButtonsInEditScreen,
                 onValueChanged = { settingsRepository.showExtraButtonsInEditScreen = it },
             )
+            SettingsEntryDivider()
+
             SettingsCheckbox(
                 label = R.string.settings_entry_invert_top_and_bottom_bars,
                 description = null,
@@ -333,7 +327,7 @@ object SettingsScreen {
     @Composable
     private fun CallDetectionCategoryDummy() {
         SettingsCategory(titleRes = R.string.settings_category_call_detection) {
-            Text(text = stringResource(id = R.string.settings_category_call_detection_excuse))
+            SettingsPadding { Text(text = stringResource(id = R.string.settings_category_call_detection_excuse)) }
         }
     }
 
@@ -431,9 +425,9 @@ object SettingsScreen {
     ) {
         SettingsCategory(titleRes = R.string.settings_category_default_values) {
             DefaultContactTypeField(permissionProvider, settingsRepository, currentSettings)
-            HorizontalDivider()
+            SettingsEntryDivider()
             DefaultContactAccountField(settingsRepository, currentSettings)
-            HorizontalDivider()
+            SettingsEntryDivider()
             DefaultVCardVersionField(settingsRepository, currentSettings)
         }
     }
@@ -479,7 +473,6 @@ object SettingsScreen {
     private fun DefaultContactAccountField(
         settingsRepository: SettingsRepository,
         currentSettings: ISettingsState,
-        labelAndValueHorizontal: Boolean = false,
     ) {
         AccountSelectionDropDownField(
             settings = settingsRepository,
@@ -491,7 +484,6 @@ object SettingsScreen {
                 description = R.string.settings_entry_default_external_contact_account_description,
                 value = selectedOption.value,
                 options = options,
-                labelAndValueHorizontal = labelAndValueHorizontal,
                 onValueChanged = onOptionSelected,
             )
         }
@@ -694,8 +686,6 @@ object SettingsScreen {
         backupFolder: String,
         viewModel: SettingsViewModel,
     ) {
-        Spacer(Modifier.height(10.dp))
-
         val context = LocalContext.current
         val backupFolderSelected = remember(backupFolder) {
             backupFolder.isNotBlank()
@@ -703,9 +693,12 @@ object SettingsScreen {
 
         Row(
             horizontalArrangement = Arrangement.End,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            TextButton(
+            Button(
+                shape = RoundedCornerShape(8.dp),
                 enabled = backupFolderSelected,
                 onClick = {
                     viewModel.triggerOneTimeBackup()
@@ -793,7 +786,9 @@ object SettingsScreen {
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 SettingsLabel(
@@ -804,7 +799,6 @@ object SettingsScreen {
                 Text(
                     text = folderDisplayName,
                     color = textColor,
-                    fontStyle = FontStyle.Italic,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -838,14 +832,13 @@ object SettingsScreen {
 
         DriveSetupProgressAndResultHandler(viewModel = viewModel)
 
-        if (currentSettings.googleDriveBackupEnabled) {
+        if (currentSettings.googleDriveBackupEnabled) SettingsPadding {
             Spacer(modifier = Modifier.height(10.dp))
             SettingsLabel(labelRes = R.string.drive_backup_account_label)
             Spacer(modifier = Modifier.height(5.dp))
             Text(
                 text = currentSettings.googleDriveAccountEmail.ifEmpty { "—" },
                 style = MaterialTheme.typography.bodyMedium,
-                fontStyle = FontStyle.Italic,
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -854,7 +847,6 @@ object SettingsScreen {
             Text(
                 text = currentSettings.googleDriveFolderName.ifEmpty { "—" },
                 style = MaterialTheme.typography.bodyMedium,
-                fontStyle = FontStyle.Italic,
                 modifier = Modifier.clickable(enabled = currentSettings.googleDriveFolderId.isNotEmpty()) {
                     openGoogleDriveFolder(
                         context = context,
@@ -872,7 +864,6 @@ object SettingsScreen {
                     neverRunText = stringResource(R.string.backup_last_run_never),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
-                fontStyle = FontStyle.Italic,
             )
         }
     }

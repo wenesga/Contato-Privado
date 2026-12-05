@@ -3,13 +3,13 @@ package ch.abwesend.privatecontacts.view.components.inputs
 import androidx.annotation.StringRes
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +38,8 @@ fun PasswordField(
     val transformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation()
 
     OutlinedTextField(
+        shape = appTextFieldShape,
+        colors = appTextFieldColors(),
         label = { Text(stringResource(id = label)) },
         value = value,
         onValueChange = onValueChange,

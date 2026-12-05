@@ -2,17 +2,17 @@ package ch.abwesend.privatecontacts.view.components
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 
 /**
- * A [Card] with the app-wide customizations applied: rectangular shape, [MaterialTheme.colorScheme.surface]
- * as container color, a slight elevation and an outer padding of 5.dp.
+ * A [Card] with the app-wide customizations applied: rounded corners, [MaterialTheme.colorScheme.surfaceContainerHigh]
+ * as container color, a slight elevation and a small outer padding.
  */
 @Composable
 fun CustomCard(
@@ -20,10 +20,10 @@ fun CustomCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
-        modifier = modifier.padding(all = 5.dp),
-        shape = RectangleShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         content = content,
     )
 }

@@ -6,53 +6,52 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactlist
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.TaskAlt
+import androidx.compose.material.icons.outlined.PersonSearch
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.model.contact.ContactId
 import ch.abwesend.privatecontacts.domain.model.contact.IContactBase
-import ch.abwesend.privatecontacts.view.components.FullScreenError
-import ch.abwesend.privatecontacts.view.theme.AppColors
-import ch.abwesend.privatecontacts.view.theme.primaryOnLight
+import ch.abwesend.privatecontacts.view.components.ContactAvatar
 import ch.abwesend.privatecontacts.view.theme.selectedElement
 import ch.abwesend.privatecontacts.view.util.color
-import kotlinx.coroutines.launch
-
-private const val EASTER_EGG_LOVE = "love"
-private val alphabet = 'A'..'Z'
 
 @ExperimentalFoundationApi
 @Composable
@@ -60,7 +59,6 @@ fun ContactList(
     contacts: List<IContactBase>,
     selectedContacts: Set<ContactId>,
     scrollingState: LazyListState,
-    alphabeticScrollbarWidth: Dp,
     showTypeIcons: Boolean,
     onContactClicked: (IContactBase) -> Unit,
     onContactLongClicked: (IContactBase) -> Unit,
@@ -70,7 +68,6 @@ fun ContactList(
         contacts = contacts,
         selectedContacts = selectedContacts,
         scrollingState = scrollingState,
-        alphabeticScrollbarWidth = alphabeticScrollbarWidth,
         showTypeIcons = showTypeIcons,
         onContactClicked = onContactClicked,
         onContactLongClicked = onContactLongClicked,
@@ -79,7 +76,25 @@ fun ContactList(
 
 @Composable
 private fun NoResults() {
-    FullScreenError(errorMessage = R.string.no_contacts_found)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.PersonSearch,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(64.dp),
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = stringResource(id = R.string.no_contacts_found),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 @ExperimentalFoundationApi
@@ -88,34 +103,28 @@ private fun ListOfContacts(
     contacts: List<IContactBase>,
     selectedContacts: Set<ContactId>,
     scrollingState: LazyListState,
-    alphabeticScrollbarWidth: Dp,
     showTypeIcons: Boolean,
     onContactClicked: (IContactBase) -> Unit,
     onContactLongClicked: (IContactBase) -> Unit,
 ) {
-    val contactsWithSubtitle = contacts.withFirstLetterSubtitles()
-    val contactList = contactsWithSubtitle + (null to null)
+    val rows = remember(contacts) { contacts.toRows() }
 
-    Row {
+    Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = scrollingState,
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(10.dp)
-                .weight(1f)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 88.dp), // space for the action-button
+            modifier = Modifier.fillMaxSize()
         ) {
             items(
-                items = contactList,
-                contentType = { (subtitle, _) -> if (subtitle.isNullOrEmpty()) "Contact" else "Contact with Subtitle" },
-                itemContent = { (subtitle, contact) ->
-                    if (contact == null) {
-                        Spacer(modifier = Modifier.height(50.dp)) // padding at the end for the action-button
-                    } else {
-                        val selected = selectedContacts.contains(contact.id)
-                        subtitle?.let { Subtitle(text = it) }
+                items = rows,
+                key = { row -> row.key },
+                contentType = { row -> row.subtitle == null },
+                itemContent = { row ->
+                    Column(modifier = Modifier.animateItem()) {
+                        row.subtitle?.let { Subtitle(text = it) }
                         Contact(
-                            contact = contact,
-                            selected = selected,
+                            row = row,
+                            selected = selectedContacts.contains(row.contact.id),
                             showTypeIcon = showTypeIcons,
                             onClicked = onContactClicked,
                             onLongClicked = onContactLongClicked,
@@ -124,107 +133,131 @@ private fun ListOfContacts(
                 }
             )
         }
-        AlphabeticScrollbar(contacts, scrollingState, alphabeticScrollbarWidth)
+        FastScroller(letters = rows.map { it.letter }, scrollingState = scrollingState)
     }
 }
 
-@Composable private fun AlphabeticScrollbar(
-    contacts: List<IContactBase>,
-    scrollingState: LazyListState,
-    scrollbarWidth: Dp,
-) {
-    val coroutineScope = rememberCoroutineScope()
-    val scrollbarBackground = primaryOnLight.copy(alpha = 0.3f)
+private data class ContactRow(
+    val key: String,
+    val contact: IContactBase,
+    val letter: String,
+    /** only set for the first contact of a letter-group */
+    val subtitle: String?,
+    val isLastOfGroup: Boolean,
+)
 
-    Column(
-        modifier = Modifier
-            .fillMaxHeight()
-            .width(scrollbarWidth)
-            .background(scrollbarBackground)
-    ) {
-        alphabet.forEach { letter ->
-            Text(
-                text = letter.toString(),
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .clickable {
-                        val index = contacts.indexOfFirst { it.displayName.startsWith(letter, ignoreCase = true) }
-                        if (index >= 0) {
-                            coroutineScope.launch {
-                                scrollingState.animateScrollToItem(index)
-                            }
-                        }
-                    }
-            )
-        }
+private fun List<IContactBase>.toRows(): List<ContactRow> {
+    val letters = map { it.displayName.firstOrNull()?.uppercase().orEmpty() }
+    val occurrences = mutableMapOf<String, Int>()
+
+    return mapIndexed { index, contact ->
+        val letter = letters[index]
+        val id = contact.id.toString()
+        val occurrence = occurrences.getOrDefault(id, 0)
+        occurrences[id] = occurrence + 1
+
+        ContactRow(
+            key = "$id#$occurrence",
+            contact = contact,
+            letter = letter,
+            subtitle = letter.takeIf { letter != letters.getOrNull(index - 1) },
+            isLastOfGroup = letter != letters.getOrNull(index + 1),
+        )
     }
 }
-
-private fun List<IContactBase>.withFirstLetterSubtitles(): List<Pair<String?, IContactBase>> =
-    mapIndexed { index, contact ->
-        val previousContact = if (index > 0) get(index - 1) else null
-        val firstLetter = contact.displayName.firstOrNull()
-        val hasSameFirstLetter = firstLetter == previousContact?.displayName?.firstOrNull()
-        val subtitle = if (hasSameFirstLetter) null else firstLetter?.uppercase()
-        subtitle to contact
-    }
 
 @Composable
 private fun Subtitle(text: String) {
-    Text(text = text, color = AppColors.greyText)
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 8.dp),
+    )
 }
 
-/** Beware: Need to draw the row even for null, otherwise, loading new pages does not work properly */
+/** Consecutive rows with the same first letter look like one single card */
 @ExperimentalFoundationApi
 @Composable
 private fun Contact(
-    contact: IContactBase,
+    row: ContactRow,
     selected: Boolean,
     showTypeIcon: Boolean,
     onClicked: (IContactBase) -> Unit,
     onLongClicked: (IContactBase) -> Unit,
 ) {
-    val background =
-        if (selected) MaterialTheme.colorScheme.selectedElement
-        else MaterialTheme.colorScheme.background
+    val contact = row.contact
+    val isFirst = row.subtitle != null
+    val topCorner = if (isFirst) 16.dp else 0.dp
+    val bottomCorner = if (row.isLastOfGroup) 16.dp else 0.dp
+    val shape = RoundedCornerShape(
+        topStart = topCorner,
+        topEnd = topCorner,
+        bottomStart = bottomCorner,
+        bottomEnd = bottomCorner,
+    )
+    val background by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.selectedElement
+        else MaterialTheme.colorScheme.surfaceContainerHigh,
+        animationSpec = tween(durationMillis = 320),
+        label = "contactBackground",
+    )
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    Surface(
+        shape = shape,
+        color = background,
+        shadowElevation = 3.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 50.dp)
-            .clip(RoundedCornerShape(5.dp))
-            .background(background)
-            .combinedClickable(
+            .clipShadowBetweenRows(isFirst = isFirst, isLast = row.isLastOfGroup),
+    ) {
+        Column(
+            modifier = Modifier.combinedClickable(
                 onClick = { onClicked(contact) },
                 onLongClick = { onLongClicked(contact) }
             )
-    ) {
-        val name = contact.displayName
-        val contactIcon = when {
-            selected -> Icons.Default.TaskAlt
-            contact.isBlocked -> Icons.Filled.Block
-            name.lowercase().contains(EASTER_EGG_LOVE) -> Icons.Filled.Favorite
-            else -> Icons.Filled.AccountCircle
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 64.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                ContactAvatar(contact = contact, selected = selected)
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(
+                    text = contact.displayName,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (showTypeIcon) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = contact.type.icon,
+                        contentDescription = stringResource(id = contact.type.label),
+                        tint = contact.type.color,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            if (!row.isLastOfGroup) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
         }
-
-        Icon(
-            imageVector = contactIcon,
-            contentDescription = name,
-            modifier = if (showTypeIcon) Modifier.padding(start = 10.dp)
-            else Modifier.padding(start = 10.dp, end = 20.dp)
-        )
-        if (showTypeIcon) {
-            Icon(
-                imageVector = contact.type.icon,
-                contentDescription = stringResource(id = contact.type.label),
-                modifier = Modifier.padding(start = 5.dp, end = 20.dp),
-                tint = contact.type.color,
-            )
-        }
-        Text(text = name)
     }
-    Spacer(modifier = Modifier.height(6.dp))
+}
+
+private fun Modifier.clipShadowBetweenRows(isFirst: Boolean, isLast: Boolean): Modifier = drawWithContent {
+    val shadowSpace = 8.dp.toPx()
+    clipRect(
+        left = -shadowSpace,
+        top = if (isFirst) -shadowSpace else 0f,
+        right = size.width + shadowSpace,
+        bottom = if (isLast) size.height + shadowSpace else size.height,
+    ) {
+        this@drawWithContent.drawContent()
+    }
 }

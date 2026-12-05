@@ -379,9 +379,9 @@
     <string name="run_in_background">Im Hintergrund ausführen</string>
     <string name="version">Version</string>
 
-    <string name="secret_contacts_tab_title">Geheime Kontakte</string>
-    <string name="all_contacts_tab_title">Alle Kontakte</string>
-    <string name="public_contacts_tab_title">Öffentliche</string>
+    <string name="secret_contacts_tab_title">Geheim</string>
+    <string name="all_contacts_tab_title">Alle</string>
+    <string name="public_contacts_tab_title">Öffentlich</string>
     <string name="secret_contact_groups_tab_title">Geheime Gruppen</string>
     <string name="public_contact_groups_tab_title">Öffentliche</string>
 
