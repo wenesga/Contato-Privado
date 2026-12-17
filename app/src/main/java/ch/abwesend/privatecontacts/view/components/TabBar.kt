@@ -1,6 +1,6 @@
 /*
  * Barra de abas solta embaixo (Contatos, Grupos, Backup e Configurações), no lugar do menu lateral.
- * A peça da aba escolhida desliza até a aba tocada.
+ * A peça da aba escolhida desliza até a aba tocada. Só ícone: "Configurações" não caberia como rótulo.
  */
 
 package ch.abwesend.privatecontacts.view.components
@@ -25,13 +25,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Contacts
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -127,7 +127,7 @@ fun AppTabBar(selectedScreen: Screen, onTabSelected: (Screen) -> Unit) {
 /** preenchido na aba escolhida, vazado nas outras */
 private fun tabIcon(screen: Screen, isSelected: Boolean): ImageVector = when (screen) {
     Screen.ContactList -> if (isSelected) Icons.Filled.Contacts else Icons.Outlined.Contacts
-    Screen.ContactGroups -> if (isSelected) Icons.AutoMirrored.Filled.Label else Icons.AutoMirrored.Outlined.Label
+    Screen.ContactGroups -> if (isSelected) Icons.Filled.Groups else Icons.Outlined.Groups
     Screen.ImportExport -> if (isSelected) Icons.Filled.Backup else Icons.Outlined.Backup
     Screen.Settings -> if (isSelected) Icons.Filled.Settings else Icons.Outlined.Settings
     else -> screen.icon

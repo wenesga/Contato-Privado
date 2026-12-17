@@ -7,9 +7,9 @@
 package ch.abwesend.privatecontacts.view.routing
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Backup
@@ -40,7 +40,7 @@ enum class Screen(
 
     ContactGroups(
         titleRes = R.string.screen_contact_groups,
-        icon = Icons.AutoMirrored.Filled.Label,
+        icon = Icons.Filled.Groups,
         key = "ContactGroupsScreen",
         selfInitializing = true,
         isTab = true,
