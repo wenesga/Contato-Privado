@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactgroup
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -47,7 +48,7 @@ fun ContactGroupEditComponent(contactGroup: IContactGroup, groupValidity: Contac
                 onChange(contactGroup.changeName(newValue))
                 dirty = true
             },
-            modifier = Modifier.focusRequester(focusRequester)
+            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
         )
 
         AppTextField(
@@ -57,6 +58,7 @@ fun ContactGroupEditComponent(contactGroup: IContactGroup, groupValidity: Contac
                 onChange(contactGroup.changeNotes(newValue))
                 dirty = true
             },
+            modifier = Modifier.fillMaxWidth(),
         )
 
         if (dirty && groupValidity != ContactGroupValidity.VALID) {

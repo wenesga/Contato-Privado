@@ -37,7 +37,19 @@ fun AppTextField(
     val interactionSource = remember { MutableInteractionSource() }
     val focused = interactionSource.collectIsFocusedAsState().value
 
-    TextField(
+    // uma linha de texto comum: campo nativo, que rola junto com o cursor e a alça de seleção
+    if (singleLine && visualTransformation == VisualTransformation.None) NativeTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = label,
+        modifier = modifier,
+        enabled = enabled,
+        isError = isError,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+    ) else TextField(
         value = value,
         onValueChange = onValueChange,
         label = label,
