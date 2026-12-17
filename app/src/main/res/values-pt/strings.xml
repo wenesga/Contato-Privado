@@ -448,6 +448,8 @@
     <string name="backup_number_to_keep_30">30</string>
     <string name="backup_number_to_keep_50">50</string>
     <string name="backup_folder_not_selected">Nenhuma pasta</string>
+    <string name="backup_folder_description">%1$s, pasta %2$s</string>
+    <string name="backup_folder_selected">Pasta selecionada</string>
     <string name="backup_folder_select">Escolher pasta</string>
     <string name="backup_trigger_once_label">Fazer agora</string>
     <string name="backup_trigger_once_announcement">O backup começa em 10 s</string>

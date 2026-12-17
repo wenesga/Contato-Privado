@@ -34,13 +34,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,6 +61,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.abwesend.privatecontacts.BuildConfig
 import ch.abwesend.privatecontacts.R
+import ch.abwesend.privatecontacts.domain.lib.coroutine.IDispatchers
 import ch.abwesend.privatecontacts.domain.lib.logging.logger
 import ch.abwesend.privatecontacts.domain.model.appearance.SecondTabMode
 import ch.abwesend.privatecontacts.domain.model.backup.BackupContactScope
@@ -71,8 +76,8 @@ import ch.abwesend.privatecontacts.domain.settings.Settings
 import ch.abwesend.privatecontacts.domain.settings.SettingsRepository
 import ch.abwesend.privatecontacts.domain.util.FlavorConstants
 import ch.abwesend.privatecontacts.domain.util.callIdentificationPossible
+import ch.abwesend.privatecontacts.domain.util.getAnywhere
 import ch.abwesend.privatecontacts.view.components.RefreshIcon
-import ch.abwesend.privatecontacts.view.components.buttons.EditIconButton
 import ch.abwesend.privatecontacts.view.components.dialogs.ErrorDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialogTexts
@@ -113,6 +118,7 @@ import java.time.format.FormatStyle
 import kotlin.contracts.ExperimentalContracts
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @ExperimentalContracts
 object AutomaticBackupComponent {
@@ -324,17 +330,24 @@ object AutomaticBackupComponent {
         val currentFolderUri = remember(currentFolder) {
             currentFolder.takeUnless { it.isEmpty() }?.toUri()
         }
-        val folderDisplayName = remember(currentFolder) {
-            currentFolderUri?.let { getFileOrFolderName(it) ?: currentFolder }
-        } ?: stringResource(id = R.string.backup_folder_not_selected)
+        // o nome vem do app que guarda a pasta (pode ser o Drive), então é lido fora da tela
+        val readableName by produceState<String?>(initialValue = null, currentFolderUri) {
+            val dispatchers: IDispatchers = getAnywhere()
+            value = currentFolderUri?.let { uri -> withContext(dispatchers.io) { BackupFolderName.describe(context, uri) } }
+        }
+        val folderDisplayName = when {
+            currentFolderUri == null -> stringResource(id = R.string.backup_folder_not_selected)
+            else -> readableName ?: stringResource(id = R.string.backup_folder_selected)
+        }
 
         val textColor = if (currentFolder.isNotBlank()) normalContentColor() else MaterialTheme.colorScheme.error
 
+        // a linha inteira abre a escolha da pasta, como nos outros apps
         Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
+                .clickable { folderPickerLauncher.launch(currentFolderUri) }
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -349,8 +362,11 @@ object AutomaticBackupComponent {
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-
-            EditIconButton { folderPickerLauncher.launch(currentFolderUri) }
+            Icon(
+                imageVector = Icons.Default.FolderOpen,
+                contentDescription = stringResource(id = R.string.backup_folder_select),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 
@@ -471,6 +487,3 @@ object AutomaticBackupComponent {
 
     private const val GOOGLE_DRIVE_PACKAGE = "com.google.android.apps.docs"
 }
-
-private fun getFileOrFolderName(uri: Uri): String? =
-    uri.lastPathSegment?.replaceFirst("primary:", "")
