@@ -166,7 +166,8 @@ private fun createElementClickListener(
         } else {
             logger.info("Navigating from screen '${selectedScreen.key}' to '$screen.key'")
             navigate(screen)
-            coroutineScope.launch { drawerState.close() }
         }
+        // the current screen is behind the drawer: closing it shows that screen again
+        coroutineScope.launch { drawerState.close() }
     }
 }

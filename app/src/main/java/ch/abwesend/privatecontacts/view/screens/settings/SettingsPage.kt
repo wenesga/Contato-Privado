@@ -6,7 +6,6 @@ package ch.abwesend.privatecontacts.view.screens.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Lock
@@ -24,6 +23,5 @@ enum class SettingsPage(@param:StringRes val titleRes: Int, val icon: ImageVecto
     ANDROID_CONTACTS(R.string.settings_category_contacts, Icons.Outlined.Contacts),
     DEFAULTS(R.string.settings_category_default_values, Icons.Outlined.Tune),
     SECURITY(R.string.settings_category_security, Icons.Outlined.Lock),
-    BACKUP(R.string.settings_category_periodic_backup, Icons.Outlined.Backup),
     PRIVACY(R.string.settings_category_privacy, Icons.Outlined.PrivacyTip),
 }

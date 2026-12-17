@@ -9,7 +9,7 @@
     <string name="screen_settings">Configurações</string>
     <string name="screen_about_the_app">Sobre</string>
     <string name="screen_introduction">Introdução</string>
-    <string name="screen_import_export">Importar / Exportar</string>
+    <string name="screen_import_export">Backup</string>
     <string name="screen_import_from_intent">Importar contatos</string>
     <string name="screen_contact_details">Detalhes do contato</string>
     <string name="screen_contact_edit">Editar contato</string>
@@ -477,6 +477,7 @@
     <string name="backup_go_to_settings">Ir para Configurações</string>
     <string name="backup_validate_description">Conferir um arquivo sem importar.</string>
     <string name="backup_validate_button">Conferir backup</string>
+    <string name="backup_validate_title">Conferir um backup</string>
     <string name="backup_validate_progress">Conferindo arquivo</string>
     <string name="backup_validate_failed_title">Backup inválido</string>
     <string name="backup_validate_success_title">Backup válido</string>
@@ -590,4 +591,9 @@
     <string name="quick_action_call">Ligar</string>
     <string name="quick_action_sms">SMS</string>
     <string name="quick_action_email">E-mail</string>
+    <plurals name="contact_count">
+        <item quantity="one">%d contato</item>
+        <item quantity="many">%d contatos</item>
+        <item quantity="other">%d contatos</item>
+    </plurals>
 </resources>

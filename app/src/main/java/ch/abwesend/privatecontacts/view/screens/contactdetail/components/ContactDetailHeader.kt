@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -163,15 +164,24 @@ private fun QuickActionButton(action: ContactQuickAction, isMain: Boolean, modif
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         )
 
+    // ícone em cima e nome embaixo: com três ou quatro botões, o nome cabe inteiro mesmo com fonte grande
     Button(
         onClick = action.onClick,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = colors,
-        contentPadding = PaddingValues(horizontal = 8.dp),
-        modifier = modifier.height(48.dp),
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+        modifier = modifier.heightIn(min = 64.dp),
     ) {
-        Icon(imageVector = action.icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(text = stringResource(id = action.label), maxLines = 1, softWrap = false)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(imageVector = action.icon, contentDescription = null, modifier = Modifier.size(22.dp))
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(id = action.label),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }

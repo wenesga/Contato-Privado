@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -132,6 +133,7 @@ private fun ListOfContacts(
                     }
                 }
             )
+            item(key = "contactCount") { ContactCount(count = contacts.size) }
         }
         FastScroller(letters = rows.map { it.letter }, scrollingState = scrollingState)
     }
@@ -260,4 +262,18 @@ private fun Modifier.clipShadowBetweenRows(isFirst: Boolean, isLast: Boolean): M
     ) {
         this@drawWithContent.drawContent()
     }
+}
+
+/** quantidade de contatos da lista, no fim dela (fica depois das letras, sem mudar a rolagem rápida) */
+@Composable
+private fun ContactCount(count: Int) {
+    Text(
+        text = pluralStringResource(id = R.plurals.contact_count, count = count, count),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+    )
 }

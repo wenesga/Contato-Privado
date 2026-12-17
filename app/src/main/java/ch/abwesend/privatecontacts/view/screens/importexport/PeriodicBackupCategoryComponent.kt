@@ -49,17 +49,7 @@ object PeriodicBackupCategoryComponent {
     fun PeriodicBackupCategory(screenContext: IContactImportExportScreenContext) {
         val viewModel = screenContext.importViewModel
 
-        ImportExportScreenComponents.ImportExportCategory(title = R.string.backup_title) {
-            Text(text = stringResource(id = R.string.backup_manage_in_settings_description))
-            SecondaryButton(
-                onClick = { screenContext.navigateToSettingsScreen() },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
-                content = {
-                    Text(text = stringResource(id = R.string.backup_go_to_settings))
-                }
-            )
-            HorizontalDivider()
-
+        ImportExportScreenComponents.ImportExportCategory(title = R.string.backup_validate_title) {
             Text(text = stringResource(id = R.string.backup_validate_description))
             ValidateBackupButton(viewModel)
         }

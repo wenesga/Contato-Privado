@@ -62,6 +62,7 @@ interface ISettingsScreenContext : IScreenContextBase {
 interface IContactImportExportScreenContext : IScreenContextBase {
     val exportViewModel: ContactExportViewModel
     val importViewModel: ContactImportViewModel
+    val settingsViewModel: SettingsViewModel
     fun navigateToSettingsScreen(): Boolean
 }
 

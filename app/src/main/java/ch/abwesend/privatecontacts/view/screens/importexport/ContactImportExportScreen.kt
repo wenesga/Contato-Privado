@@ -13,6 +13,8 @@ import ch.abwesend.privatecontacts.view.model.screencontext.IContactImportExport
 import ch.abwesend.privatecontacts.view.routing.Screen.ImportExport
 import ch.abwesend.privatecontacts.view.screens.BaseScreen
 import ch.abwesend.privatecontacts.view.screens.importexport.PeriodicBackupCategoryComponent.PeriodicBackupCategory
+import ch.abwesend.privatecontacts.domain.settings.Settings
+import ch.abwesend.privatecontacts.view.screens.importexport.backup.AutomaticBackupComponent.AutomaticBackupCategory
 import ch.abwesend.privatecontacts.view.screens.importexport.export.ExportCategoryComponent.ExportCategory
 import ch.abwesend.privatecontacts.view.screens.importexport.import.ImportCategoryComponent.ImportCategory
 import kotlin.contracts.ExperimentalContracts
@@ -33,6 +35,12 @@ object ContactImportExportScreen {
             ) {
                 ImportCategory(screenContext.importViewModel, screenContext.permissionProvider)
                 ExportCategory(screenContext.exportViewModel, screenContext.permissionProvider)
+                AutomaticBackupCategory(
+                    permissionProvider = screenContext.permissionProvider,
+                    settingsRepository = Settings.repository,
+                    currentSettings = screenContext.settings,
+                    viewModel = screenContext.settingsViewModel,
+                )
                 PeriodicBackupCategory(screenContext)
             }
         }
