@@ -31,6 +31,7 @@ interface IScreenContextBase {
 
 interface IScreenContextWithGenericNavigation : IScreenContextBase {
     fun navigateToSelfInitializingScreen(screen: Screen): Boolean
+    fun navigateToTab(screen: Screen): Boolean
 }
 
 interface IContactListScreenContext : IScreenContextWithGenericNavigation {
@@ -54,7 +55,7 @@ interface IContactEditScreenContext : IScreenContextBase {
     fun returnToContactDetailScreen(contact: IContactBase? = null): Boolean
 }
 
-interface ISettingsScreenContext : IScreenContextBase {
+interface ISettingsScreenContext : IScreenContextWithGenericNavigation {
     val settingsViewModel: SettingsViewModel
     fun refreshSettingsScreen(): Boolean
 }

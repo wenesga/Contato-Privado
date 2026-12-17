@@ -20,21 +20,22 @@ import ch.abwesend.privatecontacts.R
 
 /**
  * [selfInitializing] if false, the screen needs data to be passed from the previous screen.
- * [showInSideDrawer] should only be true if [selfInitializing] is true.
+ * [isTab] should only be true if [selfInitializing] is true.
  */
 enum class Screen(
     val titleRes: Int,
     val icon: ImageVector,
     val key: String,
     val selfInitializing: Boolean,
-    private val showInSideDrawer: Boolean,
+    /** aparece na barra de abas de baixo */
+    val isTab: Boolean,
 ) {
     ContactList(
         titleRes = R.string.screen_contact_list,
         icon = Icons.Default.Contacts,
         key = "ContactListScreen",
         selfInitializing = true,
-        showInSideDrawer = true,
+        isTab = true,
     ),
 
     ContactGroups(
@@ -42,7 +43,7 @@ enum class Screen(
         icon = Icons.AutoMirrored.Filled.Label,
         key = "ContactGroupsScreen",
         selfInitializing = true,
-        showInSideDrawer = true,
+        isTab = true,
     ),
 
     ImportExport(
@@ -50,7 +51,7 @@ enum class Screen(
         icon = Icons.Default.Backup,
         key = "ImportExportScreen",
         selfInitializing = true,
-        showInSideDrawer = true,
+        isTab = true,
     ),
 
     Settings(
@@ -58,7 +59,7 @@ enum class Screen(
         icon = Icons.Default.Settings,
         key = "SettingsScreen",
         selfInitializing = true,
-        showInSideDrawer = true,
+        isTab = true,
     ),
 
     Introduction(
@@ -66,7 +67,7 @@ enum class Screen(
         icon = Icons.Default.Lightbulb,
         key = "Introduction",
         selfInitializing = true,
-        showInSideDrawer = true,
+        isTab = false,
     ),
 
     AboutTheApp(
@@ -74,7 +75,7 @@ enum class Screen(
         icon = Icons.Default.Info,
         key = "AboutTheAppScreen",
         selfInitializing = true,
-        showInSideDrawer = true,
+        isTab = false,
     ),
 
     ContactDetail(
@@ -82,7 +83,7 @@ enum class Screen(
         icon = Icons.Default.ContactPage,
         key = "ContactDetailScreen",
         selfInitializing = false,
-        showInSideDrawer = false,
+        isTab = false,
     ),
 
     ContactEdit(
@@ -90,11 +91,11 @@ enum class Screen(
         icon = Icons.Default.ContactPage,
         key = "ContactEditScreen",
         selfInitializing = false,
-        showInSideDrawer = false,
+        isTab = false,
     );
 
     companion object {
-        val sideDrawerScreens: List<Screen> =
-            entries.filter { it.showInSideDrawer && it.selfInitializing }
+        val tabScreens: List<Screen> =
+            entries.filter { it.isTab && it.selfInitializing }
     }
 }

@@ -48,6 +48,9 @@ data class ScreenContext(
             false
         }
 
+    /** from [IScreenContextWithGenericNavigation] */
+    override fun navigateToTab(screen: Screen): Boolean = genericRouter.navigateToTab(screen)
+
     /** from [IContactListScreenContext] */
     override fun navigateToContactDetailScreen(contact: IContactBase): Boolean {
         ContactDetailInitializationWorkaround.hasOpenedContact = true

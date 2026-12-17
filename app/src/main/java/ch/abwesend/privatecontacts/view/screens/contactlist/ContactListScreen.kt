@@ -19,11 +19,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -76,7 +74,6 @@ import kotlin.contracts.ExperimentalContracts
 object ContactListScreen {
     @Composable
     fun Screen(screenContext: IContactListScreenContext) {
-        val drawerState = rememberDrawerState(DrawerValue.Closed)
         val viewModel = screenContext.contactListViewModel
         val settings = screenContext.settings
         val permissionProvider = screenContext.permissionProvider
@@ -95,13 +92,8 @@ object ContactListScreen {
         BaseScreen(
             screenContext = screenContext,
             selectedScreen = Screen.ContactList,
-            allowFullNavigation = true,
-            drawerState = drawerState,
             topBar = {
-                ContactListTopBar(
-                    viewModel = viewModel,
-                    drawerState = drawerState,
-                )
+                ContactListTopBar(viewModel = viewModel)
             },
             floatingActionButton = {
                 if (viewModel.screenState.value !is ContactListScreenState.BulkMode) {

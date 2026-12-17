@@ -136,7 +136,9 @@ object SettingsScreen {
         BaseScreen(
             screenContext = screenContext,
             selectedScreen = SettingsScreen,
-            topBarActions = { SettingsActions(screenContext.settingsViewModel) },
+            topBarActions = {
+                SettingsActions(screenContext.settingsViewModel) { screenContext.navigateToSelfInitializingScreen(it) }
+            },
             onBackClick = openPage?.let { { openPage = null } },
         ) { padding ->
             AnimatedContent(

@@ -35,6 +35,7 @@ import ch.abwesend.privatecontacts.view.components.dialogs.SimpleProgressDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.YesNoDialog
 import ch.abwesend.privatecontacts.view.filepicker.CreateFileFilePickerLauncher
 import ch.abwesend.privatecontacts.view.model.DatabaseResetState
+import ch.abwesend.privatecontacts.view.routing.Screen
 import ch.abwesend.privatecontacts.view.model.DatabaseResetState.FAILED
 import ch.abwesend.privatecontacts.view.model.DatabaseResetState.INITIAL
 import ch.abwesend.privatecontacts.view.model.DatabaseResetState.RUNNING
@@ -46,13 +47,24 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun SettingsActions(viewModel: SettingsViewModel) {
+fun SettingsActions(viewModel: SettingsViewModel, openScreen: (Screen) -> Unit) {
     var expanded: Boolean by remember { mutableStateOf(false) }
     var showRestoreConfirmation: Boolean by remember { mutableStateOf(false) }
     var showDatabaseResetConfirmation: Boolean by remember { mutableStateOf(false) }
 
     MoreActionsIconButton { expanded = true }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        // Introdução e Sobre ficavam no menu lateral, que deu lugar à barra de abas
+        listOf(Screen.Introduction, Screen.AboutTheApp).forEach { screen ->
+            DropdownMenuItem(
+                text = { Text(stringResource(id = screen.titleRes)) },
+                onClick = {
+                    expanded = false
+                    openScreen(screen)
+                },
+            )
+        }
+        HorizontalDivider()
         DropdownMenuItem(
             text = { Text(stringResource(id = R.string.settings_action_restore_default)) },
             onClick = {

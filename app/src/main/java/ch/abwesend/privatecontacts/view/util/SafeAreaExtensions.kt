@@ -54,12 +54,13 @@ fun Modifier.setTopBarSafeAreaPadding(
 fun Modifier.setMainContentSafeAreaPadding(
     invertTopAndBottomBars: Boolean,
     addHorizontalPadding: Boolean,
+    bottomBarHandlesInsets: Boolean = invertTopAndBottomBars,
     safeArea: PaddingValues = getSafeAreaPadding()
 ): Modifier {
     // In inverted mode the nav bar is handled by a Spacer inside the bottom bar, so only add
     // IME padding to push the content above the keyboard. In normal mode safeArea already unions
     // the IME inset, so its bottom padding covers the keyboard case.
-    val bottomPadding = if (invertTopAndBottomBars) {
+    val bottomPadding = if (bottomBarHandlesInsets) {
         WindowInsets.ime.asPaddingValues().calculateBottomPadding()
     } else {
         safeArea.calculateBottomPadding()

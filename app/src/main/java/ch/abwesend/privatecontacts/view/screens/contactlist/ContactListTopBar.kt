@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -51,7 +49,6 @@ import ch.abwesend.privatecontacts.view.components.CancelIcon
 import ch.abwesend.privatecontacts.view.components.SearchIcon
 import ch.abwesend.privatecontacts.view.components.buttons.BackIconButton
 import ch.abwesend.privatecontacts.view.components.buttons.FilterIconButton
-import ch.abwesend.privatecontacts.view.components.buttons.MenuButton
 import ch.abwesend.privatecontacts.view.components.buttons.RefreshIconButton
 import ch.abwesend.privatecontacts.view.components.buttons.SearchIconButton
 import ch.abwesend.privatecontacts.view.model.ContactListScreenState.BulkMode
@@ -65,14 +62,12 @@ import kotlinx.coroutines.FlowPreview
 @Composable
 fun ContactListTopBar(
     viewModel: ContactListViewModel,
-    drawerState: DrawerState,
 ) {
     val screenStateState = viewModel.screenState
 
     when (val screenState = screenStateState.value) {
         is Normal -> NormalTopBar(
             viewModel = viewModel,
-            drawerState = drawerState,
             reloadContacts = { viewModel.reloadContacts() },
             showSearch = { viewModel.showSearch() }
         )
@@ -94,15 +89,12 @@ fun ContactListTopBar(
 @Composable
 private fun NormalTopBar(
     viewModel: ContactListViewModel,
-    drawerState: DrawerState,
     reloadContacts: () -> Unit,
     showSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val coroutineScope = rememberCoroutineScope()
     TopAppBar(
         title = { Text(text = stringResource(id = R.string.screen_contact_list)) },
-        navigationIcon = { MenuButton(drawerState = drawerState, coroutineScope = coroutineScope) },
         modifier = modifier,
         actions = {
             RefreshIconButton { reloadContacts() }

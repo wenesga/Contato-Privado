@@ -37,7 +37,14 @@ import kotlin.contracts.ExperimentalContracts
 @ExperimentalContracts
 @Composable
 fun MainNavHost(navController: NavHostController, screenContext: ScreenContext) {
-    NavHost(navController = navController, startDestination = ContactList.key) {
+    NavHost(
+        navController = navController,
+        startDestination = ContactList.key,
+        enterTransition = { screenEnter() },
+        exitTransition = { screenExit() },
+        popEnterTransition = { screenPopEnter() },
+        popExitTransition = { screenPopExit() },
+    ) {
         composable(ContactList.key) { ContactListScreen.Screen(screenContext) }
         composable(ContactGroups.key) { ContactGroupListScreen.Screen(screenContext) }
         composable(ContactDetail.key) { ContactDetailScreen.Screen(screenContext) }
