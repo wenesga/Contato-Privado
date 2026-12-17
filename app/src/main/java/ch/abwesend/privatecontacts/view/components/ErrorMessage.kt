@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.view.model.config.ButtonConfig
 
@@ -36,6 +37,7 @@ fun FullScreenError(
     ) {
         Text(
             text = stringResource(id = errorMessage),
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 20.dp)
         )
         buttonConfig?.let { config ->
