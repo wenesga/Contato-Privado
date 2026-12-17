@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactlist
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -63,12 +64,15 @@ fun ContactList(
     showTypeIcons: Boolean,
     onContactClicked: (IContactBase) -> Unit,
     onContactLongClicked: (IContactBase) -> Unit,
+    /** chamado quando chega uma lista nova; true faz a lista voltar ao topo (depois de mudar o filtro) */
+    consumeScrollToTop: () -> Boolean = { false },
 ) {
     if (contacts.isEmpty()) NoResults()
     else ListOfContacts(
         contacts = contacts,
         selectedContacts = selectedContacts,
         scrollingState = scrollingState,
+        consumeScrollToTop = consumeScrollToTop,
         showTypeIcons = showTypeIcons,
         onContactClicked = onContactClicked,
         onContactLongClicked = onContactLongClicked,
@@ -104,11 +108,15 @@ private fun ListOfContacts(
     contacts: List<IContactBase>,
     selectedContacts: Set<ContactId>,
     scrollingState: LazyListState,
+    consumeScrollToTop: () -> Boolean,
     showTypeIcons: Boolean,
     onContactClicked: (IContactBase) -> Unit,
     onContactLongClicked: (IContactBase) -> Unit,
 ) {
     val rows = remember(contacts) { contacts.toRows() }
+    LaunchedEffect(rows) {
+        if (consumeScrollToTop()) scrollingState.scrollToItem(0)
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(

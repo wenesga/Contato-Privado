@@ -6,6 +6,8 @@
 
 package ch.abwesend.privatecontacts.view.screens.settings
 
+import androidx.compose.foundation.layout.Box
+import ch.abwesend.privatecontacts.view.components.inputs.DropDownField
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -17,11 +19,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +42,6 @@ import ch.abwesend.privatecontacts.domain.util.doIf
 import ch.abwesend.privatecontacts.view.components.buttons.InfoIconButton
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialogTexts
-import ch.abwesend.privatecontacts.view.components.inputs.DropDownComponent
 import ch.abwesend.privatecontacts.view.model.DropDownOption
 import ch.abwesend.privatecontacts.view.util.disabledContentColor
 import ch.abwesend.privatecontacts.view.util.normalContentColor
@@ -158,41 +157,25 @@ object SettingsComponents {
         trailingContent: (@Composable () -> Unit)? = null,
         onValueChanged: (T) -> Unit,
     ) {
-        val selectedOption = remember(value) { options.find { it.value == value } }
         val textColor = if (enabled) normalContentColor() else disabledContentColor()
 
-        DropDownComponent(options = options, enabled = enabled, onValueChanged = onValueChanged) { _, modifier ->
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = modifier
-                        .heightIn(min = 56.dp)
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                        .weight(1f)
-                ) {
-                    SettingsLabel(labelRes = label, textColor = textColor)
-                    selectedOption?.let {
-                        Text(
-                            text = it.getLabel(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (enabled) textoDestaque() else textColor,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(2.dp))
-                    description?.let { SettingsDescription(descriptionRes = it, textColor = textColor) }
-                }
-                trailingContent?.invoke()
-                if (enabled) {
-                    Icon(
-                        imageVector = Icons.Default.ExpandMore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(end = 16.dp),
+        // caixa de seleção igual à dos formulários (Importar como): seta para baixo e lista suspensa
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.weight(1f)) {
+                    DropDownField(
+                        labelRes = label,
+                        value = value,
+                        options = options,
+                        enabled = enabled,
+                        onValueChanged = onValueChanged,
                     )
                 }
+                trailingContent?.invoke()
+            }
+            description?.let {
+                Spacer(modifier = Modifier.height(4.dp))
+                SettingsDescription(descriptionRes = it, textColor = textColor)
             }
         }
     }

@@ -245,7 +245,8 @@ object ContactListScreen {
                 scrollingState = viewModel.scrollingStateOf(tab),
                 showTypeIcons = showTypeIcons,
                 onContactClicked = { contact -> selectContact(screenContext, contact, bulkMode) },
-                onContactLongClicked = { contact -> longClickContact(screenContext, contact) }
+                onContactLongClicked = { contact -> longClickContact(screenContext, contact) },
+                consumeScrollToTop = viewModel::consumeScrollToTop,
             )
         }
 

@@ -21,12 +21,10 @@ import ch.abwesend.privatecontacts.domain.model.contact.ContactId
 import ch.abwesend.privatecontacts.domain.model.contact.ContactType
 import ch.abwesend.privatecontacts.domain.model.contact.IContactBase
 import ch.abwesend.privatecontacts.domain.model.contact.IContactBaseWithAccountInformation
-import ch.abwesend.privatecontacts.domain.model.contact.IContactIdInternal
 import ch.abwesend.privatecontacts.domain.model.contactgroup.IContactGroup
 import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
 import ch.abwesend.privatecontacts.domain.model.result.batch.ContactIdBatchChangeResult
 import ch.abwesend.privatecontacts.domain.service.ContactExportService
-import ch.abwesend.privatecontacts.domain.service.ContactGroupService
 import ch.abwesend.privatecontacts.domain.service.ContactLoadService
 import ch.abwesend.privatecontacts.domain.service.ContactSaveService
 import ch.abwesend.privatecontacts.domain.service.ContactTypeChangeService
@@ -48,7 +46,6 @@ class ContactListViewModel : ViewModel() {
     private val searchService: FullTextSearchService by injectAnywhere()
     private val typeChangeService: ContactTypeChangeService by injectAnywhere()
     private val exportService: ContactExportService by injectAnywhere()
-    private val contactGroupService: ContactGroupService by injectAnywhere()
     private val permissionService: PermissionService by injectAnywhere()
 
     private var showSearch: Boolean = false
@@ -92,12 +89,11 @@ class ContactListViewModel : ViewModel() {
     private var loadedTabs: Set<ContactListTab> = setOf(ContactListTab.default)
 
     /** the names of the contact-groups by which the list is currently filtered */
-    private val _contactGroupFilter = mutableStateOf<Set<String>>(emptySet())
-    val contactGroupFilter: State<Set<String>> = _contactGroupFilter
+    private val groupFilter = ContactGroupFilterState()
+    val contactGroupFilter: State<Set<String>> = groupFilter.selectedGroups
 
     /** all contact-groups available for the currently selected tab */
-    private val _filterableContactGroups = mutableStateOf<List<IContactGroup>>(emptyList())
-    val filterableContactGroups: State<List<IContactGroup>> = _filterableContactGroups
+    val filterableContactGroups: State<List<IContactGroup>> = groupFilter.filterableGroups
 
     @FlowPreview
     private val searchQueryDebouncer by lazy {
@@ -144,9 +140,8 @@ class ContactListViewModel : ViewModel() {
         _selectedTab.value = tab
         loadedTabs = loadedTabs + tab
         // the available groups depend on the tab
-        _filterableContactGroups.value = emptyList()
-        if (_contactGroupFilter.value.isNotEmpty()) {
-            _contactGroupFilter.value = emptySet()
+        groupFilter.resetFilterableGroups()
+        if (groupFilter.clear()) {
             reloadContacts()
         } else if (contactsOf(tab).value is InactiveResource) {
             reloadTab(tab)
@@ -172,7 +167,7 @@ class ContactListViewModel : ViewModel() {
         }
         contactLoadingJobs[tab] = viewModelScope.launch {
             val contactsFlow = currentFilter?.let { searchContacts(tab, it) } ?: loadContacts(tab)
-            val groupFilteredContactsFlow = applyContactGroupFilter(contactsFlow)
+            val groupFilteredContactsFlow = groupFilter.apply(contactsFlow)
             val sortedContactsFlow = groupFilteredContactsFlow.mapReady { contacts ->
                 contacts.sortedBy { it.displayName }
             }
@@ -180,62 +175,20 @@ class ContactListViewModel : ViewModel() {
         }
     }
 
-    /**
-     * Beware: currently only filters secret contacts
-     * (group-filtering is not supported for android contacts)
-     */
-    private suspend fun applyContactGroupFilter(
-        contactsFlow: ResourceFlow<List<IContactBase>>
-    ): ResourceFlow<List<IContactBase>> {
-        val groupFilter = removeUnknownGroupsFromFilter()
-        if (groupFilter.isEmpty()) {
-            return contactsFlow
-        }
-        logger.debug("Filtering contacts by ${groupFilter.size} contact-groups")
-        val contactIds = contactGroupService.getContactIdsInGroups(groupFilter).map { it.uuid }.toSet()
-        return contactsFlow.mapReady { contacts ->
-            contacts.filter { contact -> (contact.id as? IContactIdInternal)?.uuid in contactIds }
-        }
-    }
-
-    /** the groups might have been renamed or deleted since the filter was set */
-    private suspend fun removeUnknownGroupsFromFilter(): Set<String> {
-        val groupFilter = _contactGroupFilter.value
-        val validGroupFilter = if (groupFilter.isEmpty()) groupFilter else {
-            val existingGroupNames = contactGroupService.loadAllContactGroups(ContactType.SECRET)
-                .map { it.id.name }
-                .toSet()
-            groupFilter.intersect(existingGroupNames)
-        }
-
-        if (validGroupFilter != groupFilter) {
-            logger.info("Removing ${groupFilter.size - validGroupFilter.size} unknown contact-groups from the filter")
-            _contactGroupFilter.value = validGroupFilter
-        }
-        return validGroupFilter
-    }
-
     fun loadFilterableContactGroups() {
-        viewModelScope.launch {
-            val contactGroups = contactGroupService.loadAllContactGroups(ContactType.SECRET, ignoreEmptyGroups = true)
-            _filterableContactGroups.value = contactGroups.sortedBy { it.id.name }
-        }
+        viewModelScope.launch { groupFilter.loadFilterableGroups() }
     }
 
     fun toggleContactGroupFilter(groupName: String) {
-        val currentGroupFilter = _contactGroupFilter.value
-        _contactGroupFilter.value =
-            if (currentGroupFilter.contains(groupName)) currentGroupFilter.minus(groupName)
-            else currentGroupFilter.plus(groupName)
+        groupFilter.toggle(groupName)
         reloadContacts()
     }
 
     fun clearContactGroupFilter() {
-        if (_contactGroupFilter.value.isNotEmpty()) {
-            _contactGroupFilter.value = emptySet()
-            reloadContacts()
-        }
+        if (groupFilter.clear()) reloadContacts()
     }
+
+    fun consumeScrollToTop(): Boolean = groupFilter.consumeScrollToTop()
 
     /** beware: do not cache the result (when returning from detail-screen we want to reload) */
     private suspend fun loadContacts(tab: ContactListTab): ResourceFlow<List<IContactBase>> {

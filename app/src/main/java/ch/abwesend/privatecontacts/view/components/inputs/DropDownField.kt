@@ -32,6 +32,7 @@ fun <T> DropDownField(
     @StringRes labelRes: Int,
     value: T,
     options: List<DropDownOption<T>>,
+    enabled: Boolean = true,
     onValueChanged: (T) -> Unit,
 ) {
     val selectedOption = remember(value, options) { options.find { it.value == value } }
@@ -39,6 +40,7 @@ fun <T> DropDownField(
         labelRes = labelRes,
         selectedOption = selectedOption,
         options = options,
+        enabled = enabled,
         onValueChanged = onValueChanged
     )
 }
@@ -50,13 +52,14 @@ fun <T> DropDownField(
     selectedOption: DropDownOption<T>?,
     options: List<DropDownOption<T>>,
     isError: Boolean = false,
+    enabled: Boolean = true,
     onValueChanged: (T) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
     ExposedDropdownMenuBox(
         expanded = expanded,
-        onExpandedChange = { expanded = it },
+        onExpandedChange = { expanded = it && enabled },
         modifier = Modifier.fillMaxWidth(),
     ) {
         TextField(
@@ -69,6 +72,7 @@ fun <T> DropDownField(
             label = { Text(stringResource(id = labelRes)) },
             value = selectedOption?.getLabel().orEmpty(),
             readOnly = true,
+            enabled = enabled,
             onValueChange = {}, // read-only...
             isError = isError,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
