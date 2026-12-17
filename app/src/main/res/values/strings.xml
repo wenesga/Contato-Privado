@@ -461,7 +461,8 @@
     <string name="backup_number_to_keep_30">30</string>
     <string name="backup_number_to_keep_50">50</string>
     <string name="backup_folder_not_selected">No folder selected</string>
-    <string name="backup_folder_description">%1$s, folder %2$s</string>
+    <string name="backup_folder_place_drive">Google Drive</string>
+    <string name="backup_folder_place_phone">Phone</string>
     <string name="backup_folder_selected">Folder selected</string>
     <string name="backup_folder_select">Select folder</string>
     <string name="backup_trigger_once_label">Backup now</string>
