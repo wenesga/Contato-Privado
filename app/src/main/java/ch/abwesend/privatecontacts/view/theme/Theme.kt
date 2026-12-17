@@ -1,7 +1,5 @@
 /*
- * Private Contacts
- * Copyright (c) 2022.
- * Florian Gubler
+ * Ligação do app com o módulo de tema (com.wenes.tema): cores da barra de cima e tradução do modo de tema.
  */
 
 package ch.abwesend.privatecontacts.view.theme
@@ -11,9 +9,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-import ch.abwesend.privatecontacts.domain.settings.AccentColor
-import ch.abwesend.privatecontacts.domain.settings.DarkBackground
+import ch.abwesend.privatecontacts.domain.settings.AppTheme
+import com.wenes.tema.ModoTema
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,21 +22,8 @@ fun appTopAppBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(
     actionIconContentColor = MaterialTheme.colorScheme.onSurface,
 )
 
-@Composable
-fun PrivateContactsTheme(
-    darkTheme: Boolean,
-    accentColor: AccentColor,
-    darkBackground: DarkBackground,
-    content: @Composable () -> Unit,
-) {
-    val accent = accentColor.tones(LocalContext.current, darkTheme)
-    val baseScheme = if (darkTheme) DarkColorScheme.withDarkBackground(darkBackground) else LightColorScheme
-    val colorScheme = baseScheme.withAccent(accent)
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        shapes = Shapes,
-        content = content,
-    )
+fun AppTheme.toThemeMode(): ModoTema = when (this) {
+    AppTheme.LIGHT_MODE -> ModoTema.CLARO
+    AppTheme.DARK_MODE -> ModoTema.ESCURO
+    AppTheme.SYSTEM_SETTINGS -> ModoTema.SISTEMA
 }

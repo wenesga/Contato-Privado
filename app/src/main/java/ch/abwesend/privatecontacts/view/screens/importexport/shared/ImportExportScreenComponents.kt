@@ -2,15 +2,21 @@ package ch.abwesend.privatecontacts.view.screens.importexport.shared
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import ch.abwesend.privatecontacts.view.components.dialogs.BottomCardDialog
+import ch.abwesend.privatecontacts.view.components.dialogs.DialogButton
+import com.wenes.tema.corBotao
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -24,14 +30,38 @@ import ch.abwesend.privatecontacts.view.components.text.SectionTitle
 
 object ImportExportScreenComponents {
 
+    /** Título fora do cartão, campos dentro dele com folga de 16 dp. */
     @Composable
     fun ImportExportCategory(@StringRes title: Int, content: @Composable () -> Unit) {
-        CustomCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(10.dp)) {
-                SectionTitle(titleRes = title, addTopPadding = false)
-                content()
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(id = title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
+            )
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shadowElevation = 3.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(16.dp),
+                ) { content() }
             }
         }
+    }
+
+    /** Botão principal da ação do cartão: largura toda, 48 dp, cor de destaque. */
+    @Composable
+    fun ActionButton(onClick: () -> Unit, text: String) {
+        Button(
+            onClick = onClick,
+            shape = RoundedCornerShape(12.dp),
+            colors = corBotao(),
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+        ) { Text(text = text, textAlign = TextAlign.Center) }
     }
 
     @Composable
@@ -43,21 +73,14 @@ object ImportExportScreenComponents {
         onSecondButton: () -> Unit,
         content: @Composable () -> Unit,
     ) {
-        val secondButton: @Composable (() -> Unit)? = if (secondButtonVisible) {
-            { OutlinedButton(onClick = onSecondButton) { Text(stringResource(id = secondButtonText)) } }
-        } else null
-
-        AlertDialog(
-            title = { Text(stringResource(id = title)) },
-            text = content,
-            onDismissRequest = onClose,
-            confirmButton = {
-                Button(onClick = onClose) {
-                    Text(stringResource(id = R.string.close))
-                }
-            },
-            dismissButton = secondButton,
-        )
+        BottomCardDialog(
+            title = stringResource(id = title),
+            onDismiss = onClose,
+            confirmButton = DialogButton(label = stringResource(id = R.string.close), onClick = onClose),
+            dismissButton = if (secondButtonVisible) {
+                DialogButton(label = stringResource(id = secondButtonText), onClick = onSecondButton)
+            } else null,
+        ) { content() }
 
         BackHandler { onClose() }
     }

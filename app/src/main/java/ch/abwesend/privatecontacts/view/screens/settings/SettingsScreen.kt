@@ -6,6 +6,17 @@
 
 package ch.abwesend.privatecontacts.view.screens.settings
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.unit.IntOffset
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -119,55 +130,80 @@ object SettingsScreen {
             screenContext.settingsViewModel.initialize(settingsRepository)
         }
 
+        var openPage: SettingsPage? by rememberSaveable { mutableStateOf(null) }
+        BackHandler(enabled = openPage != null) { openPage = null }
+
         BaseScreen(
             screenContext = screenContext,
             selectedScreen = SettingsScreen,
             topBarActions = { SettingsActions(screenContext.settingsViewModel) },
+            onBackClick = openPage?.let { { openPage = null } },
         ) { padding ->
-            Column(
-                modifier = Modifier
-                    .padding(padding)
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            ) {
-                ThemeCategory(settingsRepository, currentSettings)
-                SettingsCategorySpacer()
+            AnimatedContent(
+                targetState = openPage,
+                transitionSpec = {
+                    val opening = targetState != null
+                    val spec = tween<IntOffset>(durationMillis = 320, easing = FastOutSlowInEasing)
+                    if (opening) {
+                        (slideInHorizontally(spec) { it } togetherWith slideOutHorizontally(spec) { -it / 5 })
+                            .apply { targetContentZIndex = 1f }
+                    } else {
+                        (slideInHorizontally(spec) { -it / 5 } togetherWith slideOutHorizontally(spec) { it })
+                            .apply { targetContentZIndex = 0f }
+                    }
+                },
+                label = "settingsPage",
+                modifier = Modifier.padding(padding),
+            ) { page ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                        .verticalScroll(if (page == null) scrollState else rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    if (page == null) SettingsHome(currentSettings) { openPage = it }
+                    else SettingsPageContent(page, screenContext, callDetectionPossible)
+                    SettingsCategorySpacer() // makes sure the last card is not cut off
+                }
+            }
+        }
+    }
 
-                UxCategory(settingsRepository, currentSettings, screenContext::refreshSettingsScreen)
-                SettingsCategorySpacer()
+    @Composable
+    private fun SettingsPageContent(
+        page: SettingsPage,
+        screenContext: ISettingsScreenContext,
+        callDetectionPossible: Boolean,
+    ) {
+        val settingsRepository = Settings.repository
+        val currentSettings = screenContext.settings
+        val permissionProvider = screenContext.permissionProvider
 
+        when (page) {
+            SettingsPage.THEME -> ThemeCategory(settingsRepository, currentSettings)
+            SettingsPage.DISPLAY -> UxCategory(settingsRepository, currentSettings, screenContext::refreshSettingsScreen)
+            SettingsPage.CALLS ->
                 if (callDetectionPossible) CallDetectionCategory(
                     permissionProvider = permissionProvider,
                     settingsRepository = settingsRepository,
                     currentSettings = currentSettings,
                 )
                 else CallDetectionCategoryDummy()
-                SettingsCategorySpacer()
-
-                AndroidContactsCategory(
-                    permissionProvider = permissionProvider,
-                    settingsRepository = settingsRepository,
-                    currentSettings = currentSettings,
-                )
-                SettingsCategorySpacer()
-
-                DefaultValuesCategory(permissionProvider, settingsRepository, currentSettings)
-                SettingsCategorySpacer()
-
-                SecurityCategory(settingsRepository, currentSettings)
-                SettingsCategorySpacer()
-
-                PeriodicBackupCategory(
-                    permissionProvider = permissionProvider,
-                    settingsRepository = settingsRepository,
-                    currentSettings = currentSettings,
-                    viewModel = screenContext.settingsViewModel,
-                )
-                SettingsCategorySpacer()
-
-                PrivacyCategory(settingsRepository, currentSettings, screenContext.settingsViewModel)
-                SettingsCategorySpacer() // makes sure the last card is not cut off
-            }
+            SettingsPage.ANDROID_CONTACTS -> AndroidContactsCategory(
+                permissionProvider = permissionProvider,
+                settingsRepository = settingsRepository,
+                currentSettings = currentSettings,
+            )
+            SettingsPage.DEFAULTS -> DefaultValuesCategory(permissionProvider, settingsRepository, currentSettings)
+            SettingsPage.SECURITY -> SecurityCategory(settingsRepository, currentSettings)
+            SettingsPage.BACKUP -> PeriodicBackupCategory(
+                permissionProvider = permissionProvider,
+                settingsRepository = settingsRepository,
+                currentSettings = currentSettings,
+                viewModel = screenContext.settingsViewModel,
+            )
+            SettingsPage.PRIVACY -> PrivacyCategory(settingsRepository, currentSettings, screenContext.settingsViewModel)
         }
     }
 
@@ -943,15 +979,6 @@ object SettingsScreen {
                     val success = viewModel.changeLauncherAppearance(it)
                     showAppearanceChangeResultToast(context, success)
                 },
-            )
-
-            SettingsEntryDivider()
-
-            SettingsCheckbox(
-                label = R.string.settings_entry_error_reports,
-                description = R.string.settings_entry_error_reports_description,
-                value = currentSettings.sendErrorsToCrashlytics,
-                onValueChanged = { settingsRepository.sendErrorsToCrashlytics = it },
             )
         }
     }

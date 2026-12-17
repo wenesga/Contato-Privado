@@ -23,13 +23,18 @@ internal val appThemeEntry = EnumSettingsEntry(
     key = stringPreferencesKey("appTheme"),
     defaultValue = defaultSettings.appTheme
 )
-internal val accentColorEntry = EnumSettingsEntry(
+// cor e fundo são guardados pelo nome do módulo de tema; nomes antigos são traduzidos em ThemeNameMigration.kt
+internal val accentColorEntry = SettingsEntry(
     key = stringPreferencesKey("accentColor"),
-    defaultValue = defaultSettings.accentColor
+    defaultValue = defaultSettings.accentColor.name
 )
-internal val darkBackgroundEntry = EnumSettingsEntry(
+internal val darkBackgroundEntry = SettingsEntry(
     key = stringPreferencesKey("darkBackground"),
-    defaultValue = defaultSettings.darkBackground
+    defaultValue = defaultSettings.darkBackground.name
+)
+internal val classicColorStyleEntry = SettingsEntry(
+    key = booleanPreferencesKey("classicColorStyle"),
+    defaultValue = defaultSettings.classicColorStyle
 )
 internal val appLanguageEntry = EnumSettingsEntry(
     key = stringPreferencesKey("appLanguage"),

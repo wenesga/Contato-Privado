@@ -41,7 +41,7 @@ object ImportCategoryComponent {
         val targetType = viewModel.targetType.value
         val defaultAccount = ContactAccount.currentDefaultForContactType(targetType)
         val selectedAccount = viewModel.targetAccount.value ?: defaultAccount
-        var replaceExistingContacts: Boolean by remember { mutableStateOf(false) }
+        var replaceExistingContacts: Boolean by remember { mutableStateOf(true) }
 
         ImportExportScreenComponents.ImportExportCategory(title = R.string.import_title) {
             ImportComponents.TargetTypeFields(
@@ -52,13 +52,10 @@ object ImportCategoryComponent {
             )
 
             if (targetType == ContactType.SECRET) {
-                Spacer(modifier = Modifier.height(10.dp))
                 ImportComponents.ReplaceExistingContactsCheckBox(replaceExistingContacts) {
                     replaceExistingContacts = !replaceExistingContacts
                 }
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
             ImportButton(
                 viewModel,
                 permissionProvider,
@@ -120,18 +117,13 @@ object ImportCategoryComponent {
         }
 
         importAction.VisibleComponent()
-        SecondaryButton(
+        ImportExportScreenComponents.ActionButton(
             onClick = {
                 importAction.executeAction(targetType.androidPermissionRequired) {
                     showFilePickerErrorDialog = !launcher.launch()
                 }
             },
-            content = {
-                Text(
-                    text = stringResource(id = R.string.import_contacts),
-                    textAlign = TextAlign.Center
-                )
-            }
+            text = stringResource(id = R.string.import_contacts),
         )
 
         if (showFilePickerErrorDialog) {

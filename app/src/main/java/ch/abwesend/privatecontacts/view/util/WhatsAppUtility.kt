@@ -5,8 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import ch.abwesend.privatecontacts.domain.lib.logging.logger
 import ch.abwesend.privatecontacts.domain.model.contactdata.PhoneNumber
-import ch.abwesend.privatecontacts.domain.service.interfaces.TelephoneService
-import ch.abwesend.privatecontacts.domain.util.getAnywhere
 import ch.abwesend.privatecontacts.view.model.whatsapp.WhatsAppNavigationResult
 import ch.abwesend.privatecontacts.view.model.whatsapp.WhatsAppNavigationResult.NAVIGATION_FAILED
 import ch.abwesend.privatecontacts.view.model.whatsapp.WhatsAppNavigationResult.NOT_INSTALLED
@@ -59,9 +57,6 @@ private fun createIntentUri(phoneNumber: String, clickCounter: Int): Uri {
     return Uri.parse(whatsAppUrl)
 }
 
-private fun PhoneNumber.tryGetInternationalFormat(): String? {
-    val telephoneService = getAnywhere<TelephoneService>() // TODO solve more cleanly
-    return value.takeIf { telephoneService.isInInternationalFormat(it) }
-        ?: formattedValue.takeIf { telephoneService.isInInternationalFormat(it) }
-            ?.let { phoneNumber -> telephoneService.removeSeparators(phoneNumber) }
-}
+/** Tenta o valor guardado e depois o formatado; devolve só dígitos com código do país. */
+private fun PhoneNumber.tryGetInternationalFormat(): String? =
+    toWhatsAppNumber(value) ?: toWhatsAppNumber(formattedValue)

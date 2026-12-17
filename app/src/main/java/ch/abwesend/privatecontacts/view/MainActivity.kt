@@ -43,6 +43,8 @@ import androidx.navigation.compose.rememberNavController
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.lib.logging.logger
 import ch.abwesend.privatecontacts.domain.settings.AppTheme
+import ch.abwesend.privatecontacts.view.theme.toThemeMode
+import com.wenes.tema.TemaPadrao
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.domain.settings.Settings
 import ch.abwesend.privatecontacts.domain.settings.SettingsState
@@ -78,7 +80,6 @@ import ch.abwesend.privatecontacts.view.screens.contactlist.ContactListViewModel
 import ch.abwesend.privatecontacts.view.screens.importexport.export.ContactExportViewModel
 import ch.abwesend.privatecontacts.view.screens.importexport.import.ContactImportViewModel
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsViewModel
-import ch.abwesend.privatecontacts.view.theme.PrivateContactsTheme
 import ch.abwesend.privatecontacts.view.util.authenticateWithBiometrics
 import ch.abwesend.privatecontacts.view.util.observeAsNullableState
 import ch.abwesend.privatecontacts.view.util.tryChangeAppLanguage
@@ -128,10 +129,13 @@ class MainActivity : AppCompatActivity() {
 
             LaunchedEffect(isDarkTheme) { applySystemBarStyle(isDarkTheme) }
 
-            PrivateContactsTheme(
-                darkTheme = isDarkTheme,
-                accentColor = (settings ?: SettingsState.defaultSettings).accentColor,
-                darkBackground = (settings ?: SettingsState.defaultSettings).darkBackground,
+            val themeSettings = settings ?: SettingsState.defaultSettings
+
+            TemaPadrao(
+                modo = themeSettings.appTheme.toThemeMode(),
+                cor = themeSettings.accentColor,
+                cheia = themeSettings.classicColorStyle,
+                fundo = themeSettings.darkBackground,
             ) {
                 settings?.let {
                     AppPreInitialization(it)

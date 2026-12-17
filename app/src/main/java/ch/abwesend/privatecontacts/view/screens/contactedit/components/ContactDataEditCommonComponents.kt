@@ -20,7 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import ch.abwesend.privatecontacts.view.components.inputs.AppTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisallowComposableCalls
@@ -39,8 +39,6 @@ import ch.abwesend.privatecontacts.domain.model.contactdata.ContactData
 import ch.abwesend.privatecontacts.domain.model.contactdata.ContactDataType
 import ch.abwesend.privatecontacts.domain.model.contactdata.StringBasedContactDataGeneric
 import ch.abwesend.privatecontacts.view.components.inputs.DropDownField
-import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldColors
-import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldShape
 import ch.abwesend.privatecontacts.view.model.StringDropDownOption
 import ch.abwesend.privatecontacts.view.model.config.TextFieldConfig
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactEditCommonComponents.ContactCategory
@@ -131,9 +129,7 @@ object ContactDataEditCommonComponents {
         }
 
         Column(modifier = Modifier.bringIntoViewRequester(viewRequester)) {
-            OutlinedTextField(
-                shape = appTextFieldShape,
-                colors = appTextFieldColors(),
+            AppTextField(
                 label = { Text(stringResource(id = label)) },
                 value = contactData.value,
                 singleLine = valueFieldConfig.singleLine,

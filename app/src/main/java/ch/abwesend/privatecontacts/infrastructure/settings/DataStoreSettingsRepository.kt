@@ -6,6 +6,9 @@
 
 package ch.abwesend.privatecontacts.infrastructure.settings
 
+import com.wenes.tema.CorDestaque
+import com.wenes.tema.FundoEscuro
+
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -21,10 +24,8 @@ import ch.abwesend.privatecontacts.domain.model.contact.ContactType
 import ch.abwesend.privatecontacts.domain.model.contact.accountProviderOrNull
 import ch.abwesend.privatecontacts.domain.model.contact.usernameOrNull
 import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
-import ch.abwesend.privatecontacts.domain.settings.AccentColor
 import ch.abwesend.privatecontacts.domain.settings.AppLanguage
 import ch.abwesend.privatecontacts.domain.settings.AppTheme
-import ch.abwesend.privatecontacts.domain.settings.DarkBackground
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.domain.settings.SettingsRepository
 import ch.abwesend.privatecontacts.domain.settings.SettingsState
@@ -65,13 +66,17 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         get() = currentSettings.appTheme
         set(value) = dataStore.setEnumValue(appThemeEntry, value)
 
-    override var accentColor: AccentColor
+    override var accentColor: CorDestaque
         get() = currentSettings.accentColor
-        set(value) = dataStore.setEnumValue(accentColorEntry, value)
+        set(value) = dataStore.setValue(accentColorEntry, value.name)
 
-    override var darkBackground: DarkBackground
+    override var darkBackground: FundoEscuro
         get() = currentSettings.darkBackground
-        set(value) = dataStore.setEnumValue(darkBackgroundEntry, value)
+        set(value) = dataStore.setValue(darkBackgroundEntry, value.name)
+
+    override var classicColorStyle: Boolean
+        get() = currentSettings.classicColorStyle
+        set(value) = dataStore.setValue(classicColorStyleEntry, value)
 
     override var appLanguage: AppLanguage
         get() = currentSettings.appLanguage
@@ -231,6 +236,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         appTheme = settings.appTheme
         accentColor = settings.accentColor
         darkBackground = settings.darkBackground
+        classicColorStyle = settings.classicColorStyle
         appLanguage = settings.appLanguage
         orderByFirstName = settings.orderByFirstName
         showContactTypeInList = settings.showContactTypeInList

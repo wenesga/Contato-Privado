@@ -47,6 +47,7 @@ import ch.abwesend.privatecontacts.domain.model.result.ContactValidationError
 import ch.abwesend.privatecontacts.domain.util.Constants
 import ch.abwesend.privatecontacts.view.components.FullScreenError
 import ch.abwesend.privatecontacts.view.components.buttons.BackIconButton
+import ch.abwesend.privatecontacts.view.components.buttons.PrimaryButton
 import ch.abwesend.privatecontacts.view.components.buttons.SecondaryButton
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.YesNoDialog
@@ -161,9 +162,8 @@ object ContactEditScreen {
                 Text(text = stringResource(id = R.string.cancel))
             }
             Spacer(modifier = Modifier.width(10.dp))
-            Button(
+            PrimaryButton(
                 onClick = { onSave(screenContext.contactEditViewModel, contact) },
-                shape = RoundedCornerShape(8.dp),
                 modifier = buttonModifier.weight(1F),
             ) {
                 Text(text = stringResource(id = R.string.save))
@@ -187,7 +187,7 @@ object ContactEditScreen {
                 BackIconButton { onDiscard(screenContext, showDiscardConfirmationDialog) }
             },
             actions = {
-                SecondaryButton(
+                PrimaryButton(
                     onClick = { onSave(screenContext.contactEditViewModel, contact) },
                     modifier = Modifier
                         .padding(end = 12.dp)

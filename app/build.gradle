@@ -14,15 +14,6 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.serialization' version "${kotlinVersion}"
 }
 
-def isFDroidBuild = gradle.startParameter.taskRequests.any {
-    it.args.any { arg -> arg.toLowerCase().contains('fdroid') }
-}
-
-if (!isFDroidBuild) {
-    apply plugin: 'com.google.gms.google-services'
-    apply plugin: 'com.google.firebase.crashlytics'
-}
-
 ktlint {
     disabledRules = [
             "trailing-comma-on-declaration-site",
@@ -40,8 +31,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "ch.abwesend.privatecontacts"
-        minSdk = 24
+        applicationId = "com.wenes.contatoprivado"
+        minSdk = 26 // exigido pelo módulo de tema
         targetSdk = 37
 
         /*
@@ -112,6 +103,7 @@ kotlin {
 
 dependencies {
     implementation project(':google_address_lib')
+    implementation project(':tema')
 
     // Kotlin Core
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:${coroutinesVersion}"
@@ -135,7 +127,7 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-runtime-compose:${androidLifecycleVersion}"
 
     // Android Jetpack Compose
-    Dependency composeBom = platform('androidx.compose:compose-bom:2026.04.01')
+    Dependency composeBom = platform('androidx.compose:compose-bom:2026.09.00')
     implementation composeBom
     implementation "androidx.compose.ui:ui"
     implementation "androidx.compose.material3:material3"
@@ -147,11 +139,6 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
     implementation "androidx.constraintlayout:constraintlayout-compose:1.1.1"
     debugImplementation "androidx.compose.ui:ui-tooling"
-
-    // Firebase
-    googlePlayImplementation platform("com.google.firebase:firebase-bom:34.12.0")
-    googlePlayImplementation 'com.google.firebase:firebase-crashlytics' // does not need a version because of firebase-bom
-    googlePlayImplementation("com.google.firebase:firebase-analytics")
 
     // Android Room
     implementation "androidx.room:room-ktx:$roomVersion"

@@ -7,7 +7,7 @@
 package ch.abwesend.privatecontacts.view.components.dialogs
 
 import androidx.annotation.StringRes
-import androidx.compose.material3.OutlinedTextField
+import ch.abwesend.privatecontacts.view.components.inputs.AppTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,8 +20,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import ch.abwesend.privatecontacts.R
-import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldColors
-import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldShape
 
 @Composable
 fun EditTextDialog(
@@ -43,9 +41,7 @@ fun EditTextDialog(
         },
         dismissButton = DialogButton(label = stringResource(id = R.string.cancel), onClick = onCancel),
     ) {
-        OutlinedTextField(
-            shape = appTextFieldShape,
-            colors = appTextFieldColors(),
+        AppTextField(
             label = { Text(stringResource(id = label)) },
             value = value,
             onValueChange = { newValue -> value = newValue },

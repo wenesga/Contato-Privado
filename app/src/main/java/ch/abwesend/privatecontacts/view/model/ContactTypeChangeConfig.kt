@@ -96,7 +96,5 @@ object ContactTypeChangeToPublicMenuConfig : ContactTypeChangeMenuConfig {
             changeSaveButtonState(true)
             logger.debug("Changed account to '${newValue.type}'")
         }
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(text = "More options will be added in the future...", fontStyle = FontStyle.Italic)
     }
 }

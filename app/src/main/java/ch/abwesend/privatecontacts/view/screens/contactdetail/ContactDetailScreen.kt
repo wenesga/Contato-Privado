@@ -102,7 +102,7 @@ object ContactDetailScreen {
                 .composeIfError { NoContactLoadedError(viewModel = viewModel, modifier = modifier) }
                 .composeIfInactive { NoContactLoaded(modifier = modifier, navigateUp = screenContext::navigateUp) }
                 .composeIfLoading {
-                    LoadingIndicatorFullScreen(textAfterIndicator = R.string.loading_contacts, modifier = modifier)
+                    LoadingIndicatorFullScreen(modifier = modifier)
                 }
                 .composeIfReady {
                     ContactDetailScreenContent.ScreenContent(

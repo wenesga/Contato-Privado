@@ -8,6 +8,7 @@ package ch.abwesend.privatecontacts.view.screens.importexport
 
 import android.net.Uri
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.HorizontalDivider
 
@@ -50,20 +51,16 @@ object PeriodicBackupCategoryComponent {
 
         ImportExportScreenComponents.ImportExportCategory(title = R.string.backup_title) {
             Text(text = stringResource(id = R.string.backup_manage_in_settings_description))
-            Spacer(modifier = Modifier.height(10.dp))
             SecondaryButton(
                 onClick = { screenContext.navigateToSettingsScreen() },
+                modifier = Modifier.fillMaxWidth().height(48.dp),
                 content = {
                     Text(text = stringResource(id = R.string.backup_go_to_settings))
                 }
             )
-
-            Spacer(modifier = Modifier.height(5.dp))
             HorizontalDivider()
-            Spacer(modifier = Modifier.height(5.dp))
 
             Text(text = stringResource(id = R.string.backup_validate_description))
-            Spacer(modifier = Modifier.height(10.dp))
             ValidateBackupButton(viewModel)
         }
 
@@ -106,6 +103,7 @@ object PeriodicBackupCategoryComponent {
 
         SecondaryButton(
             onClick = { showFilePickerErrorDialog = !launcher.launch() },
+            modifier = Modifier.fillMaxWidth().height(48.dp),
             content = {
                 Text(
                     text = stringResource(id = R.string.backup_validate_button),
@@ -148,7 +146,6 @@ object PeriodicBackupCategoryComponent {
                 OkDialog(title = R.string.backup_validate_success_title, onClose = onClose) {
                     Text(text = stringResource(id = R.string.backup_validate_contacts_found, contactCount))
                     if (parsingErrors > 0) {
-                        Spacer(modifier = Modifier.height(5.dp))
                         Text(text = stringResource(id = R.string.backup_validate_parsing_errors, parsingErrors))
                     }
                 }

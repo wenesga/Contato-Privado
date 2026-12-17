@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Contato Privado</string>
     <string name="app_name_calculator">Calculadora</string>
     <string name="greetings_from_the_developer">Saudações do desenvolvedor, Florian.</string>
 
@@ -266,6 +267,9 @@
     <string name="play_store_entry">Página na Play Store</string>
     <string name="in_app_review">Avaliar o app</string>
     <string name="github_page">Página no GitHub</string>
+    <string name="about_credit_title">Créditos</string>
+    <string name="about_credit_text">Baseado no Private Contacts, de Florian Gubler, sob a licença Apache 2.0.</string>
+    <string name="about_credit_link">Ver o projeto original</string>
     <string name="user_guide">Guia do usuário</string>
     <string name="technical_explanations">Detalhes técnicos</string>
     <string name="report_error_github">Relatar erro no GitHub</string>

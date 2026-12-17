@@ -70,7 +70,7 @@ object ContactDetailScreenContent {
     fun ScreenContent(contact: IContact, settings: ISettingsState, modifier: Modifier = Modifier) {
         val scrollState = rememberScrollState()
         Column(modifier = modifier.verticalScroll(state = scrollState)) {
-            Header(contact = contact)
+            Header(contact = contact, settings = settings)
             PhoneNumbers(contact = contact, settings = settings)
             EmailAddresses(contact = contact)
             PhysicalAddresses(contact = contact)
@@ -86,19 +86,36 @@ object ContactDetailScreenContent {
     }
 
     @Composable
-    private fun Header(contact: IContact) {
+    private fun Header(contact: IContact, settings: ISettingsState) {
         val context = LocalContext.current
         val phoneNumber = contact.contactDataForDisplay(addEmptyElement = false) { PhoneNumber.createEmpty(it) }
             .firstOrNull()
         val email = contact.contactDataForDisplay(addEmptyElement = false) { EmailAddress.createEmpty(it) }
             .firstOrNull()
 
-        val phoneActions = phoneNumber?.let { number ->
-            listOf(
-                ContactQuickAction(R.string.quick_action_call, Icons.Default.Call) { number.navigateToDial(context) },
+        var whatsAppNumber: PhoneNumber? by remember { mutableStateOf(null) }
+        whatsAppNumber?.let { number ->
+            WhatsAppConfirmationDialog(context = context, phoneNumber = number) { whatsAppNumber = null }
+        }
+
+        // O WhatsApp ocupa o lugar do SMS; o SMS continua no ícone ao lado de cada número.
+        // Com os botões de WhatsApp desligados nas configurações, o SMS volta para o topo.
+        val messageAction = phoneNumber?.let { number ->
+            if (settings.showWhatsAppButtons) {
+                ContactQuickAction(
+                    R.string.quick_action_whatsapp,
+                    ImageVector.vectorResource(R.drawable.whatsapp_icon),
+                ) { whatsAppNumber = number }
+            } else {
                 ContactQuickAction(R.string.quick_action_sms, Icons.AutoMirrored.Default.Chat) {
                     number.navigateToSms(context)
-                },
+                }
+            }
+        }
+        val phoneActions = phoneNumber?.let { number ->
+            listOfNotNull(
+                ContactQuickAction(R.string.quick_action_call, Icons.Default.Call) { number.navigateToDial(context) },
+                messageAction,
             )
         }.orEmpty()
         val emailAction = email?.let { address ->

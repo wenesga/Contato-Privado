@@ -1,6 +1,8 @@
 package ch.abwesend.privatecontacts.view.screens.importexport
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,7 +24,13 @@ object ContactImportExportScreen {
         val scrollState = rememberScrollState()
 
         BaseScreen(screenContext = screenContext, selectedScreen = ImportExport) { padding ->
-            Column(modifier = Modifier.padding(padding).verticalScroll(scrollState)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                modifier = Modifier
+                    .padding(padding)
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
                 ImportCategory(screenContext.importViewModel, screenContext.permissionProvider)
                 ExportCategory(screenContext.exportViewModel, screenContext.permissionProvider)
                 PeriodicBackupCategory(screenContext)

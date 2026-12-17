@@ -47,6 +47,7 @@ import ch.abwesend.privatecontacts.view.components.FullScreenError
 import ch.abwesend.privatecontacts.view.components.LoadingIndicatorFullScreen
 import ch.abwesend.privatecontacts.view.components.SegmentedOption
 import ch.abwesend.privatecontacts.view.components.SegmentedSelector
+import ch.abwesend.privatecontacts.view.components.swipeBetweenTabs
 import ch.abwesend.privatecontacts.view.components.contactmenu.ChangeContactTypeErrorDialog
 import ch.abwesend.privatecontacts.view.components.contactmenu.ChangeContactTypeLoadingDialog
 import ch.abwesend.privatecontacts.view.components.contactmenu.DeleteContactsLoadingDialog
@@ -79,6 +80,12 @@ object ContactListScreen {
 
         LaunchedEffect(Unit) { initializeScreen(viewModel, settings) }
 
+        val selectTab = rememberTabSelector(viewModel, permissionProvider)
+        val visibleTabs = if (settings.showAndroidContacts) {
+            ContactListTab.valuesSorted.filter { it.isVisible(settings) }
+        } else emptyList()
+        val selectedPosition = visibleTabs.indexOf(viewModel.selectedTab.value)
+
         BaseScreen(
             screenContext = screenContext,
             selectedScreen = Screen.ContactList,
@@ -104,7 +111,7 @@ object ContactListScreen {
             ) {
                 val tabs: @Composable () -> Unit = {
                     AnimatedVisibility(visible = bulkMode == null) {
-                        TabBox(viewModel, settings, permissionProvider)
+                        TabBox(viewModel, visibleTabs, selectTab)
                     }
                 }
 
@@ -116,6 +123,12 @@ object ContactListScreen {
                     modifier = Modifier
                         .weight(1.0f) // let the tabs and the actions get their space first
                         .fillMaxWidth()
+                        .swipeBetweenTabs(
+                            canSwipeLeft = bulkMode == null && selectedPosition in 0 until visibleTabs.lastIndex,
+                            canSwipeRight = bulkMode == null && selectedPosition > 0,
+                            onSwipeLeft = { selectTab(visibleTabs[selectedPosition + 1]) },
+                            onSwipeRight = { selectTab(visibleTabs[selectedPosition - 1]) },
+                        )
                 ) {
                     ContactListContent(screenContext)
                 }
@@ -148,35 +161,48 @@ object ContactListScreen {
         viewModel.reloadContacts()
     }
 
+    /** Troca de aba (toque ou gesto), pedindo a permissão de contatos quando a aba precisa dela */
     @Composable
-    private fun TabBox(viewModel: ContactListViewModel, settings: ISettingsState, permissions: IPermissionProvider) {
-        if (settings.showAndroidContacts) {
-            var tabRequiringPermission: ContactListTab? by remember { mutableStateOf(null) }
-            val options = ContactListTab.valuesSorted
-                .filter { it.isVisible(settings) }
+    private fun rememberTabSelector(
+        viewModel: ContactListViewModel,
+        permissions: IPermissionProvider,
+    ): (ContactListTab) -> Unit {
+        var tabRequiringPermission: ContactListTab? by remember { mutableStateOf(null) }
+
+        tabRequiringPermission?.let { tab ->
+            permissions.contactPermissionHelper.requestAndroidContactPermissions {
+                tabRequiringPermission = null
+                if (it.usable) {
+                    viewModel.selectTab(tab)
+                }
+            }
+        }
+
+        return { tab ->
+            if (tab.requiresPermission) {
+                tabRequiringPermission = tab
+            } else {
+                viewModel.selectTab(tab)
+            }
+        }
+    }
+
+    @Composable
+    private fun TabBox(
+        viewModel: ContactListViewModel,
+        visibleTabs: List<ContactListTab>,
+        onSelectTab: (ContactListTab) -> Unit,
+    ) {
+        if (visibleTabs.isNotEmpty()) {
+            val options = visibleTabs
                 .map { SegmentedOption(value = it, label = stringResource(id = it.label), icon = it.icon) }
 
             SegmentedSelector(
                 options = options,
                 selected = viewModel.selectedTab.value,
-                onSelected = { tab ->
-                    if (tab.requiresPermission) {
-                        tabRequiringPermission = tab
-                    } else {
-                        viewModel.selectTab(tab)
-                    }
-                },
+                onSelected = onSelectTab,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
-
-            tabRequiringPermission?.let { tab ->
-                permissions.contactPermissionHelper.requestAndroidContactPermissions {
-                    tabRequiringPermission = null
-                    if (it.usable) {
-                        viewModel.selectTab(tab)
-                    }
-                }
-            }
         }
     }
 
@@ -293,7 +319,7 @@ object ContactListScreen {
     }
 
     @Composable
-    private fun ContactLoadingIndicator() = LoadingIndicatorFullScreen(textAfterIndicator = R.string.loading_contacts)
+    private fun ContactLoadingIndicator() = LoadingIndicatorFullScreen()
 
     @Composable
     private fun LoadingError(viewModel: ContactListViewModel) {

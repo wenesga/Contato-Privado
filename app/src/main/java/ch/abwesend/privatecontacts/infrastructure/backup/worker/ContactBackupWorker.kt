@@ -26,6 +26,7 @@ import ch.abwesend.privatecontacts.domain.model.backup.NumberOfBackupsToKeep
 import ch.abwesend.privatecontacts.domain.model.backup.resolveContactTypes
 import ch.abwesend.privatecontacts.domain.model.contact.ContactType
 import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
+import ch.abwesend.privatecontacts.domain.model.importexport.VCardExportError
 import ch.abwesend.privatecontacts.domain.model.result.generic.ErrorResult
 import ch.abwesend.privatecontacts.domain.model.result.generic.SuccessResult
 import ch.abwesend.privatecontacts.domain.repository.IBackupMessageRepository
@@ -231,7 +232,12 @@ class ContactBackupWorker(
 
         return when (result) {
             is SuccessResult -> true
-            is ErrorResult -> {
+            is ErrorResult -> if (result.error == VCardExportError.NO_CONTACTS_TO_EXPORT) {
+                // sem contatos deste tipo não há o que guardar: não é falha, e o arquivo vazio não serve
+                logger.debug("No $contactType contacts to back up, skipping")
+                fileAccessRepository.deleteFileIfEmpty(file)
+                true
+            } else {
                 logger.warning("Failed to export $contactType contacts for backup: ${result.error}")
                 val contactTypeLabel = applicationContext.getString(contactType.label)
                 addErrorMessage(

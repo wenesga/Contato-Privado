@@ -11,7 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.OutlinedTextField
+import ch.abwesend.privatecontacts.view.components.inputs.AppTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -79,9 +79,7 @@ private fun FilePickerFields(
     onOpenFilePicker: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
-            shape = appTextFieldShape,
-            colors = appTextFieldColors(),
+        AppTextField(
             label = { Text(text = stringResource(id = labelRes)) },
             value = selectedFilePath,
             enabled = false,

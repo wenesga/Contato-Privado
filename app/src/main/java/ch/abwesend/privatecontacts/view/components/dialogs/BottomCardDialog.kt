@@ -179,8 +179,9 @@ fun BottomCardDialog(
                                 confirmButton?.let { button ->
                                     PillButton(
                                         button = button,
-                                        color = if (button.destructive) MaterialTheme.colorScheme.error
-                                        else MaterialTheme.colorScheme.primary,
+                                        filled = true,
+                                        color = if (button.destructive) MaterialTheme.colorScheme.onError
+                                        else MaterialTheme.colorScheme.onPrimary,
                                         modifier = Modifier.weight(1f),
                                         onClick = button.onClick,
                                     )
@@ -207,12 +208,22 @@ fun DialogText(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PillButton(button: DialogButton, color: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun PillButton(
+    button: DialogButton,
+    color: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = false,
+) {
     Surface(
         onClick = onClick,
         enabled = button.enabled,
         shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        color = when {
+            !filled -> MaterialTheme.colorScheme.surfaceContainerHighest
+            button.destructive -> MaterialTheme.colorScheme.error
+            else -> MaterialTheme.colorScheme.primary
+        }.let { fill -> if (button.enabled) fill else fill.copy(alpha = 0.38f) },
         modifier = modifier.height(52.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {

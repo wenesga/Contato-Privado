@@ -46,19 +46,29 @@ fun ContactAvatar(
         else -> null
     }
 
+    val letterColors = if (icon == null) {
+        avatarColorsFor(name, darkTheme = MaterialTheme.colorScheme.surface.isDark())
+    } else null
+
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
             .background(
-                if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.primaryContainer
+                when {
+                    selected -> MaterialTheme.colorScheme.primary
+                    letterColors != null -> letterColors.container
+                    else -> MaterialTheme.colorScheme.primaryContainer
+                }
             )
     ) {
         val contentColor =
-            if (selected) MaterialTheme.colorScheme.onPrimary
-            else MaterialTheme.colorScheme.onPrimaryContainer
+            when {
+                selected -> MaterialTheme.colorScheme.onPrimary
+                letterColors != null -> letterColors.content
+                else -> MaterialTheme.colorScheme.onPrimaryContainer
+            }
 
         if (icon == null) {
             Text(text = name.first().uppercase(), style = textStyle, color = contentColor)

@@ -34,7 +34,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import ch.abwesend.privatecontacts.view.components.inputs.AppTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -81,8 +81,6 @@ import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.SaveCancelDialog
 import ch.abwesend.privatecontacts.view.components.inputs.AccountSelectionDropDownField
 import ch.abwesend.privatecontacts.view.components.inputs.ContactTypeField
-import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldColors
-import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldShape
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDataEditComponents.Companies
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDataEditComponents.EmailAddresses
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDataEditComponents.EventDates
@@ -214,9 +212,7 @@ object ContactEditScreenContent {
             icon = Icons.Default.Person,
         ) {
             Column {
-                OutlinedTextField(
-                    shape = appTextFieldShape,
-                    colors = appTextFieldColors(),
+                AppTextField(
                     label = { Text(stringResource(id = R.string.first_name)) },
                     value = contact.firstName,
                     onValueChange = { newValue ->
@@ -231,9 +227,7 @@ object ContactEditScreenContent {
                     ),
                     modifier = textFieldModifier,
                 )
-                OutlinedTextField(
-                    shape = appTextFieldShape,
-                    colors = appTextFieldColors(),
+                AppTextField(
                     label = { Text(stringResource(id = R.string.last_name)) },
                     value = contact.lastName,
                     onValueChange = { newValue ->
@@ -270,9 +264,7 @@ object ContactEditScreenContent {
                 when (contact.type) {
                     ContactType.PUBLIC -> Unit // cannot edit nickname on public contacts (bug in ContactStore library)
                     ContactType.SECRET -> {
-                        OutlinedTextField(
-                            shape = appTextFieldShape,
-                            colors = appTextFieldColors(),
+                        AppTextField(
                             label = { Text(stringResource(id = R.string.nickname)) },
                             value = contact.nickname,
                             onValueChange = { newValue ->
@@ -290,9 +282,7 @@ object ContactEditScreenContent {
                     }
                 }
 
-                OutlinedTextField(
-                    shape = appTextFieldShape,
-                    colors = appTextFieldColors(),
+                AppTextField(
                     label = { Text(stringResource(id = R.string.middle_name)) },
                     value = contact.middleName,
                     onValueChange = { newValue ->
@@ -308,9 +298,7 @@ object ContactEditScreenContent {
                         },
                     ),
                 )
-                OutlinedTextField(
-                    shape = appTextFieldShape,
-                    colors = appTextFieldColors(),
+                AppTextField(
                     label = { Text(stringResource(id = R.string.name_prefix)) },
                     value = contact.namePrefix,
                     onValueChange = { newValue ->
@@ -326,9 +314,7 @@ object ContactEditScreenContent {
                         },
                     ),
                 )
-                OutlinedTextField(
-                    shape = appTextFieldShape,
-                    colors = appTextFieldColors(),
+                AppTextField(
                     label = { Text(stringResource(id = R.string.name_suffix)) },
                     value = contact.nameSuffix,
                     onValueChange = { newValue ->
@@ -638,9 +624,7 @@ object ContactEditScreenContent {
             icon = Icons.AutoMirrored.Default.SpeakerNotes,
             modifier = Modifier.bringIntoViewRequester(viewRequester),
         ) {
-            OutlinedTextField(
-                shape = appTextFieldShape,
-                colors = appTextFieldColors(),
+            AppTextField(
                 label = { Text(stringResource(id = R.string.notes)) },
                 value = contact.notes,
                 onValueChange = { newValue ->

@@ -8,7 +8,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import ch.abwesend.privatecontacts.view.components.inputs.AppTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,9 +37,7 @@ fun PasswordField(
     @StringRes val iconDescriptionRes = if (passwordVisible) R.string.hide_password else R.string.show_password
     val transformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation()
 
-    OutlinedTextField(
-        shape = appTextFieldShape,
-        colors = appTextFieldColors(),
+    AppTextField(
         label = { Text(stringResource(id = label)) },
         value = value,
         onValueChange = onValueChange,

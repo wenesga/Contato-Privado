@@ -13,13 +13,13 @@ import ch.abwesend.privatecontacts.domain.model.backup.NumberOfBackupsToKeep
 import ch.abwesend.privatecontacts.domain.model.contact.ContactAccount
 import ch.abwesend.privatecontacts.domain.model.contact.ContactType
 import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
-import ch.abwesend.privatecontacts.domain.settings.AccentColor
 import ch.abwesend.privatecontacts.domain.settings.AppLanguage
 import ch.abwesend.privatecontacts.domain.settings.AppTheme
-import ch.abwesend.privatecontacts.domain.settings.DarkBackground
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.domain.settings.SettingsRepository
 import ch.abwesend.privatecontacts.domain.settings.SettingsState
+import com.wenes.tema.CorDestaque
+import com.wenes.tema.FundoEscuro
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.time.LocalDate
@@ -29,8 +29,9 @@ data class TestSettings(
     override val settings: Flow<ISettingsState> = flow { emit(currentSettings) },
 ) : SettingsRepository {
     override var appTheme: AppTheme = currentSettings.appTheme
-    override var accentColor: AccentColor = currentSettings.accentColor
-    override var darkBackground: DarkBackground = currentSettings.darkBackground
+    override var accentColor: CorDestaque = currentSettings.accentColor
+    override var darkBackground: FundoEscuro = currentSettings.darkBackground
+    override var classicColorStyle: Boolean = currentSettings.classicColorStyle
     override var appLanguage: AppLanguage = currentSettings.appLanguage
     override var orderByFirstName: Boolean = currentSettings.orderByFirstName
     override var showContactTypeInList: Boolean = currentSettings.showContactTypeInList

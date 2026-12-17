@@ -9,7 +9,7 @@ package ch.abwesend.privatecontacts.view.screens.contactgroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.OutlinedTextField
+import ch.abwesend.privatecontacts.view.components.inputs.AppTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,8 +26,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.model.contactgroup.IContactGroup
-import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldColors
-import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldShape
 
 enum class ContactGroupValidity {
     VALID,
@@ -41,9 +39,7 @@ fun ContactGroupEditComponent(contactGroup: IContactGroup, groupValidity: Contac
     var dirty: Boolean by remember { mutableStateOf(false) }
 
     Column {
-        OutlinedTextField(
-            shape = appTextFieldShape,
-            colors = appTextFieldColors(),
+        AppTextField(
             label = { Text(stringResource(id = R.string.contact_group_name)) },
             value = contactGroup.id.name,
             singleLine = true,
@@ -54,9 +50,7 @@ fun ContactGroupEditComponent(contactGroup: IContactGroup, groupValidity: Contac
             modifier = Modifier.focusRequester(focusRequester)
         )
 
-        OutlinedTextField(
-            shape = appTextFieldShape,
-            colors = appTextFieldColors(),
+        AppTextField(
             label = { Text(stringResource(id = R.string.contact_group_notes)) },
             value = contactGroup.notes,
             onValueChange = { newValue ->

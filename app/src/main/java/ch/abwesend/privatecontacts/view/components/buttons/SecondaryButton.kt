@@ -32,7 +32,7 @@ fun SecondaryButton(
             containerColor = colors.primaryContainer,
             contentColor = colors.onPrimaryContainer,
         ),
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(12.dp),
         elevation = null,
         // the soft tone vanishes on a dark card without an outline
         border = if (isDarkTheme) BorderStroke(1.dp, colors.onPrimaryContainer.copy(alpha = 0.35f)) else null,

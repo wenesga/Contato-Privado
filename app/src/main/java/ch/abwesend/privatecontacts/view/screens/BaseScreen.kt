@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -47,6 +48,8 @@ import kotlin.contracts.ExperimentalContracts
 
 private val hidden: @Composable () -> Unit = {}
 
+private val DRAWER_WIDTH = 280.dp
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalContracts::class)
 @Composable
 fun BaseScreen(
@@ -58,6 +61,8 @@ fun BaseScreen(
     drawerState: DrawerState = rememberDrawerState(DrawerValue.Closed),
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
     topBarActions: @Composable RowScope.() -> Unit = {},
+    /** troca a ação da seta de voltar da barra (por padrão sai da tela) */
+    onBackClick: (() -> Unit)? = null,
     topBar: @Composable () -> Unit = {
         BaseTopBar(
             screenContext = screenContext,
@@ -66,6 +71,7 @@ fun BaseScreen(
             coroutineScope = coroutineScope,
             allowFullNavigation = allowFullNavigation && isGenericNavigationAllowed(screenContext),
             actions = topBarActions,
+            onBackClick = onBackClick,
         )
     },
     floatingActionButton: @Composable () -> Unit = {},
@@ -78,7 +84,8 @@ fun BaseScreen(
         gesturesEnabled = enableSideDrawer,
         drawerContent = {
             if (enableSideDrawer) {
-                ModalDrawerSheet {
+                // estreito, para a lista aparecer atrás e o menu não parecer uma tela
+                ModalDrawerSheet(modifier = Modifier.width(DRAWER_WIDTH)) {
                     SideDrawerContent(
                         selectedScreen = selectedScreen,
                         drawerState = drawerState,
@@ -129,6 +136,7 @@ private fun BaseTopBar(
     coroutineScope: CoroutineScope,
     allowFullNavigation: Boolean,
     actions: @Composable RowScope.() -> Unit = {},
+    onBackClick: (() -> Unit)? = null,
 ) {
     TopAppBar(
         title = { Text(text = stringResource(id = selectedScreen.titleRes)) },
@@ -136,7 +144,7 @@ private fun BaseTopBar(
             if (allowFullNavigation) {
                 MenuButton(drawerState = drawerState, coroutineScope = coroutineScope)
             } else {
-                MenuBackButton(onBackButtonClicked = screenContext::navigateUp)
+                MenuBackButton(onBackButtonClicked = { onBackClick?.invoke() ?: screenContext.navigateUp() })
             }
         },
         actions = actions,

@@ -1,52 +1,49 @@
+/*
+ * Tela Sobre: marca, descrição e versão em cima; embaixo, cartões com créditos do projeto
+ * original (exigidos pela licença Apache 2.0) e aviso legal.
+ */
+
 package ch.abwesend.privatecontacts.view.screens.about
 
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import ch.abwesend.privatecontacts.BuildConfig
 import ch.abwesend.privatecontacts.R
-import ch.abwesend.privatecontacts.domain.lib.logging.UserFeedbackPseudoException
-import ch.abwesend.privatecontacts.domain.lib.logging.logger
-import ch.abwesend.privatecontacts.view.components.BulletPointListItem
-import ch.abwesend.privatecontacts.view.components.LinkText
-import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldColors
-import ch.abwesend.privatecontacts.view.components.inputs.appTextFieldShape
-import ch.abwesend.privatecontacts.view.components.text.SectionSubtitle
-import ch.abwesend.privatecontacts.view.components.text.SectionTitle
 import ch.abwesend.privatecontacts.view.model.screencontext.IScreenContextBase
 import ch.abwesend.privatecontacts.view.routing.Screen.AboutTheApp
 import ch.abwesend.privatecontacts.view.screens.BaseScreen
-import ch.abwesend.privatecontacts.view.util.bringIntoViewDelayed
-import ch.abwesend.privatecontacts.view.util.getCurrentActivity
 import ch.abwesend.privatecontacts.view.util.openLink
-import ch.abwesend.privatecontacts.view.util.sendEmailMessage
-import ch.abwesend.privatecontacts.view.util.showAndroidReview
-import kotlinx.coroutines.launch
 import kotlin.contracts.ExperimentalContracts
+
+private const val ORIGINAL_PROJECT_URL = "https://github.com/fgubler/PrivateContacts"
 
 @ExperimentalFoundationApi
 @ExperimentalContracts
@@ -56,148 +53,107 @@ object AboutScreen {
         val context = LocalContext.current
         BaseScreen(screenContext = screenContext, selectedScreen = AboutTheApp) { padding ->
             Column(
+                verticalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier
                     .padding(padding)
-                    .padding(10.dp)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-                AboutTheApp(context)
-                ContactDevelopers(context)
+                Header()
+                Credits(context)
                 LegalDisclaimer()
             }
         }
     }
 
     @Composable
-    private fun AboutTheApp(context: Context) {
-        val activity = getCurrentActivity()
-        val coroutineScope = rememberCoroutineScope()
+    private fun Header() {
+        val version = remember { BuildConfig.VERSION_NAME }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 16.dp),
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.app_logo),
+                contentDescription = stringResource(id = R.string.app_name),
+                modifier = Modifier
+                    .size(88.dp)
+                    .clip(RoundedCornerShape(24.dp)),
+            )
+            Text(text = stringResource(id = R.string.app_name), style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = stringResource(id = R.string.about_app_description),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
+            Text(
+                text = "${stringResource(id = R.string.version)} $version",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 
-        SectionTitle(titleRes = R.string.about_app_title, addTopPadding = false)
-        Text(text = stringResource(id = R.string.about_app_description))
-        Spacer(modifier = Modifier.height(5.dp))
-        Column {
-            BulletPointListItem {
-                LinkText(text = stringResource(id = R.string.play_store_entry)) {
-                    openLink(
-                        context,
-                        "https://play.google.com/store/apps/details?id=ch.abwesend.privatecontacts"
+    @Composable
+    private fun Credits(context: Context) {
+        AboutCard(title = R.string.about_credit_title) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .clickable { openLink(context, ORIGINAL_PROJECT_URL) }
+                    .padding(16.dp),
+            ) {
+                Text(text = stringResource(id = R.string.about_credit_text))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = stringResource(id = R.string.about_credit_link),
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.titleSmall,
                     )
                 }
             }
-            activity?.let { activity ->
-                BulletPointListItem {
-                    LinkText(text = stringResource(id = R.string.in_app_review)) {
-                        coroutineScope.launch {
-                            activity.showAndroidReview()
-                        }
-                    }
-                }
-            }
-            BulletPointListItem {
-                LinkText(text = stringResource(id = R.string.github_page)) {
-                    openLink(context, "https://github.com/fgubler/PrivateContacts")
-                }
-            }
-            BulletPointListItem {
-                LinkText(text = stringResource(id = R.string.user_guide)) {
-                    openLink(context, "https://github.com/fgubler/PrivateContacts/blob/master/README.md#user-guide")
-                }
-            }
-            BulletPointListItem {
-                LinkText(text = stringResource(id = R.string.technical_explanations)) {
-                    openLink(context, "https://github.com/fgubler/PrivateContacts/blob/master/README.md#technical-background")
-                }
-            }
-            BulletPointListItem {
-                LinkText(text = stringResource(id = R.string.privacy_title)) {
-                    openLink(context, "https://www.abwesend.ch/PrivateContacts/PrivacyPolicy.html")
-                }
-            }
-        }
-    }
-
-    @Composable
-    private fun ContactDevelopers(context: Context) {
-        SectionTitle(titleRes = R.string.contact_developers_title)
-        Text(text = stringResource(id = R.string.contact_developers_text))
-        Spacer(modifier = Modifier.height(5.dp))
-        Column {
-            BulletPointListItem {
-                LinkText(text = stringResource(id = R.string.report_error_github)) {
-                    openLink(context, "https://github.com/fgubler/PrivateContacts/issues/new")
-                }
-            }
-            BulletPointListItem {
-                LinkText(text = stringResource(id = R.string.write_email)) {
-                    sendEmailMessage(context, "2Gusoft@gmail.com")
-                }
-            }
-
-            ReportBugField()
-        }
-    }
-
-    @Composable
-    private fun ReportBugField() {
-        var errorText: String by remember { mutableStateOf("") }
-        val context = LocalContext.current
-
-        val viewRequester = remember { BringIntoViewRequester() }
-        val coroutineScope = rememberCoroutineScope()
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(top = 10.dp)
-        ) {
-            OutlinedTextField(
-                shape = appTextFieldShape,
-                colors = appTextFieldColors(),
-                label = { Text(text = stringResource(id = R.string.report_error)) },
-                value = errorText,
-                onValueChange = { newValue -> errorText = newValue },
-                singleLine = false,
-                modifier = Modifier
-                    .heightIn(min = 100.dp)
-                    .weight(1F)
-                    .onFocusChanged {
-                        if (it.isFocused) {
-                            coroutineScope.launch {
-                                viewRequester.bringIntoViewDelayed()
-                            }
-                        }
-                    }
-            )
-            Button(
-                modifier = Modifier.padding(start = 5.dp),
-                enabled = errorText.isNotEmpty(),
-                onClick = {
-                    sendUserReportAsException(errorText)
-                    Toast.makeText(context, R.string.error_report_sent_confirmation, Toast.LENGTH_SHORT).show()
-                    errorText = ""
-                },
-            ) {
-                Text(text = stringResource(id = R.string.send))
-            }
-        }
-    }
-
-    private fun sendUserReportAsException(text: String) {
-        if (text.isNotEmpty()) {
-            val fullText = "Received user-feedback: $text"
-            logger.warning(fullText)
-            logger.logToCrashlytics(UserFeedbackPseudoException(fullText), overridePreferences = true)
         }
     }
 
     @Composable
     private fun LegalDisclaimer() {
-        SectionTitle(titleRes = R.string.legal_disclaimer_title)
-        Text(text = stringResource(id = R.string.legal_disclaimer_text), fontStyle = FontStyle.Italic)
-        Spacer(modifier = Modifier.height(5.dp))
-        SectionSubtitle(titleRes = R.string.legal_disclaimer_whatsapp_title)
-        Text(text = stringResource(id = R.string.legal_disclaimer_whatsapp_text), fontStyle = FontStyle.Italic)
-        SectionSubtitle(titleRes = R.string.privacy_advertisement_id_title)
-        Text(text = stringResource(id = R.string.advertisement_id_information_text))
+        AboutCard(title = R.string.legal_disclaimer_title) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(16.dp)) {
+                Text(text = stringResource(id = R.string.legal_disclaimer_text), fontStyle = FontStyle.Italic)
+                Text(
+                    text = stringResource(id = R.string.legal_disclaimer_whatsapp_title),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(text = stringResource(id = R.string.legal_disclaimer_whatsapp_text), fontStyle = FontStyle.Italic)
+            }
+        }
+    }
+
+    /** Título fora do cartão, cartão com sombra, como nas outras telas */
+    @Composable
+    private fun AboutCard(title: Int, content: @Composable () -> Unit) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(id = title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
+            )
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                shadowElevation = 3.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) { content() }
+        }
     }
 }

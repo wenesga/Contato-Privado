@@ -73,7 +73,7 @@ object ImportContactsFromIntentComponents {
         val settings = screenContext.settings
         var targetType by remember { mutableStateOf(settings.defaultContactType) }
         var selectedAccount by remember { mutableStateOf(settings.defaultExternalContactAccount) }
-        var replaceExistingContacts by remember { mutableStateOf(false) }
+        var replaceExistingContacts by remember { mutableStateOf(true) }
         var importStarted by remember { mutableStateOf(false) }
 
         if (!importStarted) {

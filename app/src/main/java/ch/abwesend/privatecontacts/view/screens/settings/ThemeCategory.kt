@@ -8,9 +8,9 @@ package ch.abwesend.privatecontacts.view.screens.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,30 +32,33 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.R
-import ch.abwesend.privatecontacts.domain.settings.AccentColor
 import ch.abwesend.privatecontacts.domain.settings.AppTheme
-import ch.abwesend.privatecontacts.domain.settings.DarkBackground
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.domain.settings.SettingsRepository
 import ch.abwesend.privatecontacts.view.components.SegmentedOption
 import ch.abwesend.privatecontacts.view.components.SegmentedSelector
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsCategory
-import ch.abwesend.privatecontacts.view.theme.color
-import ch.abwesend.privatecontacts.view.theme.isAutomaticAccentSupported
-import ch.abwesend.privatecontacts.view.theme.tones
+import ch.abwesend.privatecontacts.view.theme.toThemeMode
+import com.wenes.tema.CorDestaque
+import com.wenes.tema.EstilosDeCor
+import com.wenes.tema.FundoEscuro
+import com.wenes.tema.amostraDe
+import com.wenes.tema.amostraDoFundo
+import com.wenes.tema.escuro
+
+private val DOT_SIZE = 40.dp
+private val MIN_DOT_GAP = 6.dp
 
 @Composable
 fun ThemeCategory(settingsRepository: SettingsRepository, currentSettings: ISettingsState) {
-    val isDark = when (currentSettings.appTheme) {
-        AppTheme.LIGHT_MODE -> false
-        AppTheme.DARK_MODE -> true
-        AppTheme.SYSTEM_SETTINGS -> isSystemInDarkTheme()
-    }
+    val isDark = currentSettings.appTheme.toThemeMode().escuro()
     val themeOptions = listOf(AppTheme.SYSTEM_SETTINGS, AppTheme.LIGHT_MODE, AppTheme.DARK_MODE).map { theme ->
         SegmentedOption(value = theme, label = stringResource(id = theme.labelRes))
     }
+    val styleOptions = EstilosDeCor.map { (classic, label) -> SegmentedOption(value = classic, label = label) }
 
     SettingsCategory(titleRes = R.string.settings_category_theme) {
         Column(
@@ -72,19 +75,30 @@ fun ThemeCategory(settingsRepository: SettingsRepository, currentSettings: ISett
                 DarkBackgroundPicker(currentSettings.darkBackground) { settingsRepository.darkBackground = it }
             }
 
-            AccentColorPicker(currentSettings.accentColor, isDark) { settingsRepository.accentColor = it }
+            SegmentedSelector(
+                options = styleOptions,
+                selected = currentSettings.classicColorStyle,
+                onSelected = { settingsRepository.classicColorStyle = it },
+            )
+
+            AccentColorPicker(
+                selected = currentSettings.accentColor,
+                isDark = isDark,
+                classicStyle = currentSettings.classicColorStyle,
+            ) { settingsRepository.accentColor = it }
         }
     }
 }
 
 @Composable
-private fun DarkBackgroundPicker(selected: DarkBackground, onSelected: (DarkBackground) -> Unit) {
-    PickerRow(title = R.string.dark_background_label, selectedName = selected.labelRes) {
-        DarkBackground.entries.forEach { background ->
+private fun DarkBackgroundPicker(selected: FundoEscuro, onSelected: (FundoEscuro) -> Unit) {
+    PickerRow(title = stringResource(id = R.string.dark_background_label), selectedName = selected.rotulo, dotCount = FundoEscuro.entries.size) { dotSize ->
+        FundoEscuro.entries.forEach { background ->
             val isSelected = background == selected
             ColorDot(
-                color = background.color,
-                name = stringResource(id = background.labelRes),
+                color = amostraDoFundo(background),
+                name = background.rotulo,
+                size = dotSize,
                 selected = isSelected,
                 borderWidth = if (isSelected) 3 else 1,
                 onClick = { onSelected(background) },
@@ -94,46 +108,54 @@ private fun DarkBackgroundPicker(selected: DarkBackground, onSelected: (DarkBack
 }
 
 @Composable
-private fun AccentColorPicker(selected: AccentColor, isDark: Boolean, onSelected: (AccentColor) -> Unit) {
+private fun AccentColorPicker(
+    selected: CorDestaque,
+    isDark: Boolean,
+    classicStyle: Boolean,
+    onSelected: (CorDestaque) -> Unit,
+) {
     val context = LocalContext.current
 
-    PickerRow(title = R.string.accent_color_label, selectedName = selected.labelRes) {
-        AccentColor.entries
-            .filter { it != AccentColor.AUTOMATIC || isAutomaticAccentSupported }
-            .forEach { accent ->
-                val isSelected = accent == selected
-                ColorDot(
-                    color = accent.tones(context, isDark).primary,
-                    name = stringResource(id = accent.labelRes),
-                    selected = isSelected,
-                    borderWidth = if (isSelected) 3 else 0,
-                    onClick = { onSelected(accent) },
-                ) {
-                    if (accent == AccentColor.AUTOMATIC) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = if (isDark) Color(0xFF1A1A1A) else Color.White,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
+    PickerRow(title = stringResource(id = R.string.accent_color_label), selectedName = selected.rotulo, dotCount = CorDestaque.disponiveis().size) { dotSize ->
+        CorDestaque.disponiveis().forEach { accent ->
+            val isSelected = accent == selected
+            ColorDot(
+                color = amostraDe(accent, isDark, context, classicStyle),
+                name = accent.rotulo,
+                size = dotSize,
+                selected = isSelected,
+                borderWidth = if (isSelected) 3 else 0,
+                onClick = { onSelected(accent) },
+            ) {
+                if (accent == CorDestaque.AUTOMATICA) {
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        tint = if (isDark) Color(0xFF1A1A1A) else Color.White,
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
             }
+        }
     }
 }
 
 @Composable
-private fun PickerRow(title: Int, selectedName: Int, dots: @Composable () -> Unit) {
+private fun PickerRow(title: String, selectedName: String, dotCount: Int, dots: @Composable (Dp) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            text = "${stringResource(id = title)} - ${stringResource(id = selectedName)}",
+            text = "$title · $selectedName",
             style = MaterialTheme.typography.bodyLarge,
         )
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            dots()
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            // as bolinhas encolhem se não couberem, com folga mínima entre elas
+            val dotSize = minOf(DOT_SIZE, (maxWidth - MIN_DOT_GAP * (dotCount - 1)) / dotCount)
+            Row(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                dots(dotSize)
+            }
         }
     }
 }
@@ -142,6 +164,7 @@ private fun PickerRow(title: Int, selectedName: Int, dots: @Composable () -> Uni
 private fun ColorDot(
     color: Color,
     name: String,
+    size: Dp,
     selected: Boolean,
     borderWidth: Int,
     onClick: () -> Unit,
@@ -152,7 +175,7 @@ private fun ColorDot(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(40.dp)
+            .size(size)
             .clip(CircleShape)
             .background(color)
             .then(if (borderWidth > 0) Modifier.border(borderWidth.dp, borderColor, CircleShape) else Modifier)

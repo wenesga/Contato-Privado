@@ -23,8 +23,9 @@ private val dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE
 
 internal fun Preferences.createSettingsState(): ISettingsState = SettingsState(
     appTheme = tryGetEnumValue(appThemeEntry),
-    accentColor = tryGetEnumValue(accentColorEntry),
-    darkBackground = tryGetEnumValue(darkBackgroundEntry),
+    accentColor = migrateAccentColor(getValue(accentColorEntry)),
+    darkBackground = migrateDarkBackground(getValue(darkBackgroundEntry)),
+    classicColorStyle = getValue(classicColorStyleEntry),
     appLanguage = tryGetEnumValue(appLanguageEntry),
     orderByFirstName = getValue(orderByFirstNameEntry),
     showContactTypeInList = getValue(showContactTypeInListEntry),

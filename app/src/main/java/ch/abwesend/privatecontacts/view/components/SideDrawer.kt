@@ -68,8 +68,6 @@ fun SideDrawerContent(selectedScreen: Screen, drawerState: DrawerState, navigate
         )
 
         SideDrawerElements(selectedScreen, clickListener)
-
-        SideDrawerFooter()
     }
 }
 
@@ -93,29 +91,6 @@ fun SideDrawerHeader() {
             modifier = Modifier.padding(top = 12.dp),
             style = MaterialTheme.typography.titleLarge
         )
-    }
-}
-
-@Composable
-fun SideDrawerFooter() {
-    val version = remember { BuildConfig.VERSION_NAME }
-    Column(
-        verticalArrangement = Arrangement.Bottom,
-        modifier = Modifier.fillMaxHeight()
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            val versionText = "${stringResource(id = R.string.version)} $version"
-            Text(
-                text = versionText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }
 

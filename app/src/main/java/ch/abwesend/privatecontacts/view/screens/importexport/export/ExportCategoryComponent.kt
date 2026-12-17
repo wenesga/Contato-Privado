@@ -69,13 +69,9 @@ object ExportCategoryComponent {
             showInfoButton = false,
         ) { newType -> viewModel.selectSourceType(newType) }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
         VCardVersionField(selectedVersion = viewModel.vCardVersion.value) { newVersion ->
             viewModel.selectVCardVersion(newVersion)
         }
-
-        Spacer(modifier = Modifier.height(10.dp))
 
         ExportButton(viewModel, permissionProvider)
     }
@@ -97,18 +93,13 @@ object ExportCategoryComponent {
 
         exportAction.VisibleComponent()
 
-        SecondaryButton(
+        ImportExportScreenComponents.ActionButton(
             onClick = {
                 exportAction.executeAction(sourceType.androidPermissionRequired) {
                     showFilePickerErrorDialog = !launcher.launch()
                 }
             },
-            content = {
-                Text(
-                    text = stringResource(id = R.string.export_contacts),
-                    textAlign = TextAlign.Center
-                )
-            },
+            text = stringResource(id = R.string.export_contacts),
         )
 
         if (showFilePickerErrorDialog) {

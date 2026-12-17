@@ -6,6 +6,9 @@
 
 package ch.abwesend.privatecontacts.domain.settings
 
+import com.wenes.tema.CorDestaque
+import com.wenes.tema.FundoEscuro
+
 import ch.abwesend.privatecontacts.BuildConfig
 import ch.abwesend.privatecontacts.domain.model.appearance.SecondTabMode
 import ch.abwesend.privatecontacts.domain.model.backup.BackupContactScope
@@ -19,8 +22,9 @@ import java.time.LocalDate
 interface ISettingsState {
     // UX
     val appTheme: AppTheme
-    val accentColor: AccentColor
-    val darkBackground: DarkBackground
+    val accentColor: CorDestaque
+    val darkBackground: FundoEscuro
+    val classicColorStyle: Boolean
     val appLanguage: AppLanguage
 
     val orderByFirstName: Boolean
@@ -109,8 +113,9 @@ interface ISettingsState {
 
 data class SettingsState(
     override val appTheme: AppTheme,
-    override val accentColor: AccentColor,
-    override val darkBackground: DarkBackground,
+    override val accentColor: CorDestaque,
+    override val darkBackground: FundoEscuro,
+    override val classicColorStyle: Boolean,
     override val appLanguage: AppLanguage,
 
     override val orderByFirstName: Boolean,
@@ -164,8 +169,9 @@ data class SettingsState(
     companion object {
         val defaultSettings: ISettingsState = SettingsState(
             appTheme = AppTheme.SYSTEM_SETTINGS,
-            accentColor = AccentColor.BLUE,
-            darkBackground = DarkBackground.NAVY,
+            accentColor = CorDestaque.AZUL,
+            darkBackground = FundoEscuro.MARINHO,
+            classicColorStyle = true,
             appLanguage = AppLanguage.SYSTEM_DEFAULT,
             orderByFirstName = true,
             showContactTypeInList = true,

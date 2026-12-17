@@ -6,6 +6,9 @@
 
 package ch.abwesend.privatecontacts.domain.settings
 
+import com.wenes.tema.CorDestaque
+import com.wenes.tema.FundoEscuro
+
 import ch.abwesend.privatecontacts.domain.model.appearance.SecondTabMode
 import ch.abwesend.privatecontacts.domain.model.backup.BackupContactScope
 import ch.abwesend.privatecontacts.domain.model.backup.BackupFrequency
@@ -23,8 +26,9 @@ interface SettingsRepository : ISettingsState {
 
     // UX
     override var appTheme: AppTheme
-    override var accentColor: AccentColor
-    override var darkBackground: DarkBackground
+    override var accentColor: CorDestaque
+    override var darkBackground: FundoEscuro
+    override var classicColorStyle: Boolean
     override var appLanguage: AppLanguage
 
     override var orderByFirstName: Boolean
