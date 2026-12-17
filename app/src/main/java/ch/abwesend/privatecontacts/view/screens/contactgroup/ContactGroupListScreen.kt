@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +64,10 @@ import ch.abwesend.privatecontacts.domain.model.result.ContactSaveResult
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.view.components.FullScreenError
 import ch.abwesend.privatecontacts.view.components.LoadingIndicatorFullScreen
+import ch.abwesend.privatecontacts.view.components.SegmentedOption
+import ch.abwesend.privatecontacts.view.components.SegmentedSelector
+import ch.abwesend.privatecontacts.view.components.indicatorPosition
+import ch.abwesend.privatecontacts.view.components.rememberTabPager
 import ch.abwesend.privatecontacts.view.components.dialogs.ErrorDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.ResourceFlowProgressAndResultDialog
 import ch.abwesend.privatecontacts.view.model.ContactGroupWithContactCount
@@ -95,14 +100,26 @@ object ContactGroupListScreen {
             },
         ) { padding ->
             Column(modifier = Modifier.padding(padding)) {
-                if (settings.invertTopAndBottomBars) {
-                    Surface(modifier = Modifier.weight(1.0f)) { // let the tabs get their space first
-                        TabContent(viewModel)
+                val tabs = ContactGroupListTab.valuesSorted
+                val pager = rememberTabPager(viewModel.selectedTab.value.index, tabs.size) { page ->
+                    tabs.getOrNull(page)?.let { viewModel.selectTab(it) }
+                }
+                val content: @Composable () -> Unit = {
+                    HorizontalPager(
+                        state = pager,
+                        userScrollEnabled = settings.showAndroidContacts,
+                        verticalAlignment = Alignment.Top,
+                        modifier = Modifier.weight(1.0f).fillMaxWidth(),
+                    ) { page ->
+                        TabContent(viewModel, tabs[page])
                     }
-                    TabBox(viewModel, settings)
+                }
+                if (settings.invertTopAndBottomBars) {
+                    content()
+                    TabBox(viewModel, settings) { pager.indicatorPosition() }
                 } else {
-                    TabBox(viewModel, settings)
-                    TabContent(viewModel)
+                    TabBox(viewModel, settings) { pager.indicatorPosition() }
+                    content()
                 }
             }
         }
@@ -121,9 +138,9 @@ object ContactGroupListScreen {
         FloatingActionButton(
             modifier = Modifier.offset(y = verticalOffset.dp),
             onClick = onClick,
-            containerColor = MaterialTheme.colorScheme.secondary,
-            contentColor = Color.White,
-            shape = CircleShape,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            shape = RoundedCornerShape(8.dp),
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
@@ -151,46 +168,24 @@ object ContactGroupListScreen {
     }
 
     @Composable
-    private fun TabBox(viewModel: ContactGroupListViewModel, settings: ISettingsState) {
+    private fun TabBox(viewModel: ContactGroupListViewModel, settings: ISettingsState, position: () -> Float) {
         if (settings.showAndroidContacts) {
-            val selectedTab = viewModel.selectedTab.value
+            val options = ContactGroupListTab.valuesSorted
+                .map { SegmentedOption(value = it, label = stringResource(id = it.label), icon = it.icon) }
 
-            SecondaryTabRow(selectedTabIndex = selectedTab.index, containerColor = MaterialTheme.colorScheme.surface) {
-                ContactGroupListTab.valuesSorted.forEach { tab ->
-                    Tab(tab = tab, selectedTab = selectedTab, viewModel = viewModel)
-                }
-            }
+            SegmentedSelector(
+                options = options,
+                selected = viewModel.selectedTab.value,
+                onSelected = { viewModel.selectTab(it) },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                position = position,
+            )
         }
     }
 
     @Composable
-    private fun Tab(tab: ContactGroupListTab, selectedTab: ContactGroupListTab, viewModel: ContactGroupListViewModel) {
-        Tab(
-            selected = selectedTab == tab,
-            selectedContentColor = MaterialTheme.colorScheme.primary,
-            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            onClick = { viewModel.selectTab(tab) },
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(vertical = 20.dp),
-            ) {
-                Icon(imageVector = tab.icon, contentDescription = stringResource(id = tab.label))
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = stringResource(id = tab.label),
-                    textAlign = TextAlign.Center,
-                    fontSize = 12.sp,
-                    lineHeight = 13.sp,
-                )
-            }
-        }
-    }
-
-    @Composable
-    private fun TabContent(viewModel: ContactGroupListViewModel) {
-        when (viewModel.selectedTab.value) {
+    private fun TabContent(viewModel: ContactGroupListViewModel, tab: ContactGroupListTab) {
+        when (tab) {
             ContactGroupListTab.SECRET_GROUPS -> SecretContactGroups(viewModel)
             ContactGroupListTab.PUBLIC_GROUPS -> FullScreenError(errorMessage = R.string.public_contact_groups_not_implemented)
         }

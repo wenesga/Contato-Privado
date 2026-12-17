@@ -378,8 +378,8 @@
     <string name="secret_contacts_tab_title">Secretos</string>
     <string name="all_contacts_tab_title">Todos</string>
     <string name="public_contacts_tab_title">Públicos</string>
-    <string name="secret_contact_groups_tab_title">Grupos secretos</string>
-    <string name="public_contact_groups_tab_title">Grupos públicos</string>
+    <string name="secret_contact_groups_tab_title">Secretos</string>
+    <string name="public_contact_groups_tab_title">Públicos</string>
 
     <string name="target_account">Conta de destino</string>
     <string name="app_internal">Neste app</string>

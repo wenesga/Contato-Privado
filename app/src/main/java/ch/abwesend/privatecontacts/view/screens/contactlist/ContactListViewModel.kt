@@ -82,7 +82,14 @@ class ContactListViewModel : ViewModel() {
 
     /** the currently applied search-filter for the list */
     private var currentFilter: String? = null
-    private var contactLoadingJob: Job? = null
+
+    /** each tab keeps its own list, so that swiping between tabs shows both lists at once */
+    private val contactLoadingJobs: MutableMap<ContactListTab, Job> = mutableMapOf()
+    private val contactsPerTab: Map<ContactListTab, MutableResourceStateFlow<List<IContactBase>>> =
+        ContactListTab.entries.associateWith { mutableResourceStateFlow(InactiveResource()) }
+
+    /** the tabs whose lists are kept loaded (the visible tabs that may be read) */
+    private var loadedTabs: Set<ContactListTab> = setOf(ContactListTab.default)
 
     /** the names of the contact-groups by which the list is currently filtered */
     private val _contactGroupFilter = mutableStateOf<Set<String>>(emptySet())
@@ -106,12 +113,11 @@ class ContactListViewModel : ViewModel() {
     private val _selectedTab = mutableStateOf(ContactListTab.default)
     val selectedTab: State<ContactListTab> = _selectedTab
 
-    /**
-     * The [State] is necessary to make sure the view is updated on [reloadContacts]
-     */
-    private val _contacts: MutableResourceStateFlow<List<IContactBase>> =
-        mutableResourceStateFlow(InactiveResource())
-    val contacts: ResourceStateFlow<List<IContactBase>> = _contacts
+    /** the list of the selected tab */
+    val contacts: ResourceStateFlow<List<IContactBase>>
+        get() = contactsOf(selectedTab.value)
+
+    fun contactsOf(tab: ContactListTab): ResourceStateFlow<List<IContactBase>> = contactsPerTab.getValue(tab)
 
     /** implemented as a resource to show a loading-indicator during deletion */
     private val _deleteResult = mutableResourceStateFlow<BulkContactDeleteResult>()
@@ -125,35 +131,52 @@ class ContactListViewModel : ViewModel() {
     private val _exportResult = mutableResourceStateFlow<BulkContactExportResult>()
     val exportResult: ResourceFlow<BulkContactExportResult> = _exportResult
 
-    /** to remember the scrolling-position after returning from an opened contact */
-    val scrollingState: LazyListState =
-        LazyListState(firstVisibleItemIndex = 0, firstVisibleItemScrollOffset = 0)
+    /** to remember the scrolling-position of each tab after returning from an opened contact */
+    private val scrollingStates: Map<ContactListTab, LazyListState> =
+        ContactListTab.entries.associateWith { LazyListState(firstVisibleItemIndex = 0, firstVisibleItemScrollOffset = 0) }
+
+    fun scrollingStateOf(tab: ContactListTab): LazyListState = scrollingStates.getValue(tab)
 
     val hasContactWritePermission: Boolean
         get() = permissionService.hasContactWritePermission()
 
     fun selectTab(tab: ContactListTab) {
         _selectedTab.value = tab
+        loadedTabs = loadedTabs + tab
         // the available groups depend on the tab
-        _contactGroupFilter.value = emptySet()
         _filterableContactGroups.value = emptyList()
-        reloadContacts()
+        if (_contactGroupFilter.value.isNotEmpty()) {
+            _contactGroupFilter.value = emptySet()
+            reloadContacts()
+        } else if (contactsOf(tab).value is InactiveResource) {
+            reloadTab(tab)
+        }
+    }
+
+    /** defines which tabs keep their list loaded; tabs which need a permission are only loaded with it */
+    fun keepTabsLoaded(tabs: Collection<ContactListTab>) {
+        val readable = tabs.filter { !it.requiresPermission || permissionService.hasContactReadPermission() }
+        loadedTabs = (readable + selectedTab.value).toSet()
     }
 
     fun reloadContacts(resetSearch: Boolean = false) {
         if (resetSearch) {
             resetSearch()
         }
-        contactLoadingJob?.cancel()?.also {
-            logger.debug("Cancelling loading-job to reload")
+        loadedTabs.forEach { reloadTab(it) }
+    }
+
+    private fun reloadTab(tab: ContactListTab) {
+        contactLoadingJobs[tab]?.cancel()?.also {
+            logger.debug("Cancelling loading-job of $tab to reload")
         }
-        contactLoadingJob = viewModelScope.launch {
-            val contactsFlow = currentFilter?.let { searchContacts(it) } ?: loadContacts()
+        contactLoadingJobs[tab] = viewModelScope.launch {
+            val contactsFlow = currentFilter?.let { searchContacts(tab, it) } ?: loadContacts(tab)
             val groupFilteredContactsFlow = applyContactGroupFilter(contactsFlow)
             val sortedContactsFlow = groupFilteredContactsFlow.mapReady { contacts ->
                 contacts.sortedBy { it.displayName }
             }
-            _contacts.emitAll(sortedContactsFlow)
+            contactsPerTab.getValue(tab).emitAll(sortedContactsFlow)
         }
     }
 
@@ -215,9 +238,9 @@ class ContactListViewModel : ViewModel() {
     }
 
     /** beware: do not cache the result (when returning from detail-screen we want to reload) */
-    private suspend fun loadContacts(): ResourceFlow<List<IContactBase>> {
-        logger.debug("Loading contacts")
-        return when (selectedTab.value) {
+    private suspend fun loadContacts(tab: ContactListTab): ResourceFlow<List<IContactBase>> {
+        logger.debug("Loading contacts of $tab")
+        return when (tab) {
             ContactListTab.SECRET_CONTACTS -> loadService.loadSecretContacts()
             ContactListTab.PUBLIC_CONTACTS -> loadService.loadAndroidContacts()
             ContactListTab.ALL_CONTACTS -> loadService.loadAllContacts()
@@ -225,9 +248,9 @@ class ContactListViewModel : ViewModel() {
     }
 
     /** beware: do not cache the result (when returning from detail-screen we want to reload) */
-    private suspend fun searchContacts(query: String): ResourceFlow<List<IContactBase>> {
-        logger.debug("Searching contacts with query '$query'")
-        return when (selectedTab.value) {
+    private suspend fun searchContacts(tab: ContactListTab, query: String): ResourceFlow<List<IContactBase>> {
+        logger.debug("Searching contacts of $tab with query '$query'")
+        return when (tab) {
             ContactListTab.SECRET_CONTACTS -> loadService.searchSecretContacts(query)
             ContactListTab.PUBLIC_CONTACTS -> loadService.searchAndroidContacts(query)
             ContactListTab.ALL_CONTACTS -> loadService.searchAllContacts(query)
@@ -287,7 +310,7 @@ class ContactListViewModel : ViewModel() {
     }
 
     fun selectAllContacts() {
-        _contacts.value.valueOrNull?.let { allContacts ->
+        contacts.value.valueOrNull?.let { allContacts ->
             bulkModeSelectedContacts = allContacts.toSet()
         }
     }

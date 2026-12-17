@@ -6,7 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.components
 
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,50 +26,76 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 
 data class SegmentedOption<T>(val value: T, val label: String, val icon: ImageVector? = null)
 
+private val SEGMENT_GAP = 6.dp
+private val SEGMENT_RADIUS = 8.dp
+
+/**
+ * Seletor em pílulas. O destaque desliza entre as opções; com [position] (posição contínua, por exemplo
+ * a de um paginador) ele acompanha o dedo durante o deslize.
+ */
 @Composable
 fun <T> SegmentedSelector(
     options: List<SegmentedOption<T>>,
     selected: T,
     onSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
+    position: (() -> Float)? = null,
 ) {
+    val selectedIndex = options.indexOfFirst { it.value == selected }.coerceAtLeast(0)
+    val ownPosition by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = tween(durationMillis = 280),
+        label = "segmentPosition",
+    )
+    val lastIndex = (options.size - 1).coerceAtLeast(0).toFloat()
+    val currentPosition = { (position?.invoke() ?: ownPosition).coerceIn(0f, lastIndex) }
+    val indicatorColor = MaterialTheme.colorScheme.primary
+    val selectedContent = MaterialTheme.colorScheme.onPrimary
+    val unselectedContent = MaterialTheme.colorScheme.onSurfaceVariant
+
     Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(SEGMENT_GAP),
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .padding(6.dp)
+            .drawBehind {
+                val gap = SEGMENT_GAP.toPx()
+                val count = options.size.coerceAtLeast(1)
+                val itemWidth = (size.width - gap * (count - 1)) / count
+                drawRoundRect(
+                    color = indicatorColor,
+                    topLeft = Offset(currentPosition() * (itemWidth + gap), 0f),
+                    size = Size(itemWidth, size.height),
+                    cornerRadius = CornerRadius(SEGMENT_RADIUS.toPx()),
+                )
+            }
     ) {
-        options.forEach { option ->
-            val isSelected = option.value == selected
-            val background by animateColorAsState(
-                targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                animationSpec = tween(durationMillis = 320),
-                label = "segmentBackground",
-            )
-            val contentColor by animateColorAsState(
-                targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-                animationSpec = tween(durationMillis = 320),
-                label = "segmentContent",
-            )
+        options.forEachIndexed { index, option ->
+            val isSelected = index == selectedIndex
+            val closeness = (1f - abs(index - currentPosition())).coerceIn(0f, 1f)
+            val contentColor = lerp(unselectedContent, selectedContent, closeness)
 
             Row(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(background)
+                    .clip(RoundedCornerShape(SEGMENT_RADIUS))
                     .selectable(selected = isSelected, role = Role.Tab) { onSelected(option.value) }
                     .padding(vertical = 10.dp, horizontal = 8.dp)
             ) {

@@ -10,9 +10,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -47,7 +49,8 @@ import ch.abwesend.privatecontacts.view.components.FullScreenError
 import ch.abwesend.privatecontacts.view.components.LoadingIndicatorFullScreen
 import ch.abwesend.privatecontacts.view.components.SegmentedOption
 import ch.abwesend.privatecontacts.view.components.SegmentedSelector
-import ch.abwesend.privatecontacts.view.components.swipeBetweenTabs
+import ch.abwesend.privatecontacts.view.components.indicatorPosition
+import ch.abwesend.privatecontacts.view.components.rememberTabPager
 import ch.abwesend.privatecontacts.view.components.contactmenu.ChangeContactTypeErrorDialog
 import ch.abwesend.privatecontacts.view.components.contactmenu.ChangeContactTypeLoadingDialog
 import ch.abwesend.privatecontacts.view.components.contactmenu.DeleteContactsLoadingDialog
@@ -85,6 +88,9 @@ object ContactListScreen {
             ContactListTab.valuesSorted.filter { it.isVisible(settings) }
         } else emptyList()
         val selectedPosition = visibleTabs.indexOf(viewModel.selectedTab.value)
+        val pager = rememberTabPager(selectedPosition, visibleTabs.size) { page ->
+            visibleTabs.getOrNull(page)?.let(selectTab)
+        }
 
         BaseScreen(
             screenContext = screenContext,
@@ -111,26 +117,24 @@ object ContactListScreen {
             ) {
                 val tabs: @Composable () -> Unit = {
                     AnimatedVisibility(visible = bulkMode == null) {
-                        TabBox(viewModel, visibleTabs, selectTab)
+                        TabBox(viewModel, visibleTabs, selectTab) { pager.indicatorPosition() }
                     }
                 }
 
                 if (!settings.invertTopAndBottomBars) {
                     tabs()
                 }
-                Box(
-                    contentAlignment = Alignment.TopCenter,
+                HorizontalPager(
+                    state = pager,
+                    userScrollEnabled = bulkMode == null && visibleTabs.size > 1,
+                    verticalAlignment = Alignment.Top,
                     modifier = Modifier
                         .weight(1.0f) // let the tabs and the actions get their space first
-                        .fillMaxWidth()
-                        .swipeBetweenTabs(
-                            canSwipeLeft = bulkMode == null && selectedPosition in 0 until visibleTabs.lastIndex,
-                            canSwipeRight = bulkMode == null && selectedPosition > 0,
-                            onSwipeLeft = { selectTab(visibleTabs[selectedPosition + 1]) },
-                            onSwipeRight = { selectTab(visibleTabs[selectedPosition - 1]) },
-                        )
-                ) {
-                    ContactListContent(screenContext)
+                        .fillMaxWidth(),
+                ) { page ->
+                    Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize()) {
+                        ContactListContent(screenContext, visibleTabs.getOrNull(page) ?: ContactListTab.default)
+                    }
                 }
                 AnimatedVisibility(visible = bulkMode != null) {
                     ContactSelectionBar(viewModel, bulkMode?.selectedContacts.orEmpty())
@@ -144,6 +148,10 @@ object ContactListScreen {
 
     private fun initializeScreen(viewModel: ContactListViewModel, settings: ISettingsState) {
         val selectedTab = viewModel.selectedTab.value
+        val visibleTabs = if (settings.showAndroidContacts) {
+            ContactListTab.valuesSorted.filter { it.isVisible(settings) }
+        } else listOf(ContactListTab.default)
+        viewModel.keepTabsLoaded(visibleTabs)
 
         if (!selectedTab.isVisible(settings)) { // typically after a settings-change
             viewModel.selectTab(ContactListTab.default)
@@ -192,6 +200,7 @@ object ContactListScreen {
         viewModel: ContactListViewModel,
         visibleTabs: List<ContactListTab>,
         onSelectTab: (ContactListTab) -> Unit,
+        position: () -> Float,
     ) {
         if (visibleTabs.isNotEmpty()) {
             val options = visibleTabs
@@ -202,6 +211,7 @@ object ContactListScreen {
                 selected = viewModel.selectedTab.value,
                 onSelected = onSelectTab,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                position = position,
             )
         }
     }
@@ -224,23 +234,23 @@ object ContactListScreen {
     }
 
     @Composable
-    private fun ContactListContent(screenContext: IContactListScreenContext) {
+    private fun ContactListContent(screenContext: IContactListScreenContext, tab: ContactListTab) {
         val viewModel = screenContext.contactListViewModel
-        val contactsResource = viewModel.contacts.collectAsStateWithLifecycle(initialValue = InactiveResource()).value
+        val contactsResource = viewModel.contactsOf(tab).collectAsStateWithLifecycle(initialValue = InactiveResource()).value
 
         val screenState = viewModel.screenState.value
         val bulkMode = screenState is ContactListScreenState.BulkMode
         val selectedContacts = (screenState as? ContactListScreenState.BulkMode)
             ?.selectedContacts.orEmpty().map { it.id }.toSet()
 
-        val showTypeIcons = viewModel.selectedTab.value.showContactTypeIcons &&
+        val showTypeIcons = tab.showContactTypeIcons &&
             screenContext.settings.showContactTypeInList
 
         val showContactList: @Composable (contacts: List<IContactBase>) -> Unit = { contacts ->
             ContactList(
                 contacts = contacts,
                 selectedContacts = selectedContacts,
-                scrollingState = viewModel.scrollingState,
+                scrollingState = viewModel.scrollingStateOf(tab),
                 showTypeIcons = showTypeIcons,
                 onContactClicked = { contact -> selectContact(screenContext, contact, bulkMode) },
                 onContactLongClicked = { contact -> longClickContact(screenContext, contact) }
