@@ -46,6 +46,7 @@ import ch.abwesend.privatecontacts.view.components.inputs.DropDownComponent
 import ch.abwesend.privatecontacts.view.model.DropDownOption
 import ch.abwesend.privatecontacts.view.util.disabledContentColor
 import ch.abwesend.privatecontacts.view.util.normalContentColor
+import com.wenes.tema.textoDestaque
 
 object SettingsComponents {
     @Composable
@@ -177,7 +178,7 @@ object SettingsComponents {
                         Text(
                             text = it.getLabel(),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (enabled) MaterialTheme.colorScheme.primary else textColor,
+                            color = if (enabled) textoDestaque() else textColor,
                         )
                     }
                     Spacer(modifier = Modifier.height(2.dp))

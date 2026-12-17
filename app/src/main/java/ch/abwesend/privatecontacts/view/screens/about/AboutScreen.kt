@@ -42,6 +42,7 @@ import ch.abwesend.privatecontacts.view.routing.Screen.AboutTheApp
 import ch.abwesend.privatecontacts.view.screens.BaseScreen
 import ch.abwesend.privatecontacts.view.util.openLink
 import kotlin.contracts.ExperimentalContracts
+import com.wenes.tema.textoDestaque
 
 private const val ORIGINAL_PROJECT_URL = "https://github.com/fgubler/PrivateContacts"
 
@@ -112,12 +113,12 @@ object AboutScreen {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = textoDestaque(),
                         modifier = Modifier.size(20.dp),
                     )
                     Text(
                         text = stringResource(id = R.string.about_credit_link),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = textoDestaque(),
                         style = MaterialTheme.typography.titleSmall,
                     )
                 }

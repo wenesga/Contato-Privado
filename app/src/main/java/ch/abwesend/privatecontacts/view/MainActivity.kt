@@ -9,6 +9,7 @@ package ch.abwesend.privatecontacts.view
 import android.content.Intent
 import android.graphics.Color.TRANSPARENT
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -85,6 +86,7 @@ import ch.abwesend.privatecontacts.view.util.observeAsNullableState
 import ch.abwesend.privatecontacts.view.util.tryChangeAppLanguage
 import kotlinx.coroutines.FlowPreview
 import kotlin.contracts.ExperimentalContracts
+import com.wenes.tema.textoDestaque
 
 private const val FILE_PERMISSION_FLAG = Intent.FLAG_GRANT_READ_URI_PERMISSION
 
@@ -149,6 +151,10 @@ class MainActivity : AppCompatActivity() {
     private fun applySystemBarStyle(isDarkTheme: Boolean) {
         val style = SystemBarStyle.auto(lightScrim = TRANSPARENT, darkScrim = TRANSPARENT) { isDarkTheme }
         enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        // sem isso, o Android pinta uma faixa branca atrás da barra de gestos no tema claro
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -286,7 +292,7 @@ class MainActivity : AppCompatActivity() {
             Text(
                 text = stringResource(id = R.string.app_name),
                 modifier = Modifier.padding(top = 10.dp),
-                color = MaterialTheme.colorScheme.primary,
+                color = textoDestaque(),
                 style = MaterialTheme.typography.titleLarge
             )
             Spacer(modifier = Modifier.height(20.dp))
