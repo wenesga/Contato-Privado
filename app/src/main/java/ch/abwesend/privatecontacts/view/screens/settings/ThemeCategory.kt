@@ -131,7 +131,7 @@ private fun AccentColorPicker(
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = null,
-                        tint = if (isDark) Color(0xFF1A1A1A) else Color.White,
+                        tint = if (isDark) Color.White else Color(0xFF1A1A1A),
                         modifier = Modifier.size(20.dp),
                     )
                 }

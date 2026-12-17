@@ -51,6 +51,7 @@ import androidx.compose.ui.window.Dialog
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.model.contact.IContact
 import ch.abwesend.privatecontacts.view.components.ContactAvatar
+import ch.abwesend.privatecontacts.view.components.buttons.secondaryButtonColors
 import ch.abwesend.privatecontacts.view.theme.AppColors
 import ch.abwesend.privatecontacts.view.util.color
 import ch.abwesend.privatecontacts.view.util.getFullBitmapImage
@@ -157,12 +158,7 @@ private fun StatusChip(@StringRes label: Int, icon: ImageVector, color: Color) {
 
 @Composable
 private fun QuickActionButton(action: ContactQuickAction, isMain: Boolean, modifier: Modifier = Modifier) {
-    val colors =
-        if (isMain) ButtonDefaults.buttonColors()
-        else ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
+    val colors = if (isMain) ButtonDefaults.buttonColors() else secondaryButtonColors()
 
     // ícone em cima e nome embaixo: com três ou quatro botões, o nome cabe inteiro mesmo com fonte grande
     Button(
