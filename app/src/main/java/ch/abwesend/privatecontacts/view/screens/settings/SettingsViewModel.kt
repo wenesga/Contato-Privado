@@ -12,14 +12,12 @@ import ch.abwesend.privatecontacts.domain.model.importexport.googledrive.toDrive
 import ch.abwesend.privatecontacts.domain.model.result.generic.ErrorResult
 import ch.abwesend.privatecontacts.domain.model.result.generic.SuccessResult
 import ch.abwesend.privatecontacts.domain.repository.IEncryptionRepository
-import ch.abwesend.privatecontacts.domain.service.DatabaseService
 import ch.abwesend.privatecontacts.domain.service.GoogleDriveSetupService
 import ch.abwesend.privatecontacts.domain.service.LauncherAppearanceService
 import ch.abwesend.privatecontacts.domain.service.interfaces.IBackupScheduler
 import ch.abwesend.privatecontacts.domain.service.interfaces.PermissionService
 import ch.abwesend.privatecontacts.domain.settings.SettingsRepository
 import ch.abwesend.privatecontacts.domain.util.injectAnywhere
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,7 +25,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class SettingsViewModel : ViewModel() {
-    private val databaseService: DatabaseService by injectAnywhere()
     private val launcherAppearanceService: LauncherAppearanceService by injectAnywhere()
     private val permissionService: PermissionService by injectAnywhere()
     private val backupScheduler: IBackupScheduler by injectAnywhere()
@@ -45,12 +42,6 @@ class SettingsViewModel : ViewModel() {
             settingsRepository.showAndroidContacts = false
             settingsRepository.defaultContactType = ContactType.Companion.default
         }
-    }
-
-    suspend fun resetDatabase(): Boolean {
-        val result = viewModelScope.async { databaseService.resetDatabase() }
-        delay(2000) // let the user wait a bit
-        return result.await()
     }
 
     fun changeLauncherAppearance(hideAppPurpose: Boolean): Boolean {

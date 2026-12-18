@@ -7,9 +7,14 @@
 package ch.abwesend.privatecontacts.view.screens.contactedit.components
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,20 +58,29 @@ object ContactEditCommonComponents {
     ) {
         var expanded by remember { mutableStateOf(initiallyExpanded) }
 
-        Column(
-            modifier = modifier.animateContentSize(
-                animationSpec = tween(durationMillis = ANIMATION_MILLIS, easing = FastOutSlowInEasing)
-            )
-        ) {
-            if (expanded) {
-                SectionHeader(title = categoryTitle) { expanded = false }
-                CustomCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        content()
-                    }
+        // SizeTransform sem recorte: o animateContentSize cortaria a sombra do cartão
+        AnimatedContent(
+            targetState = expanded,
+            modifier = modifier,
+            transitionSpec = {
+                val tempo = tween<Float>(durationMillis = ANIMATION_MILLIS, easing = FastOutSlowInEasing)
+                (fadeIn(tempo) togetherWith fadeOut(tempo)) using SizeTransform(clip = false) { _, _ ->
+                    tween(durationMillis = ANIMATION_MILLIS, easing = FastOutSlowInEasing)
                 }
-            } else {
-                CollapsedSection(title = categoryTitle, icon = icon) { expanded = true }
+            },
+            label = "contactCategory",
+        ) { isExpanded ->
+            Column {
+                if (isExpanded) {
+                    SectionHeader(title = categoryTitle) { expanded = false }
+                    CustomCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            content()
+                        }
+                    }
+                } else {
+                    CollapsedSection(title = categoryTitle, icon = icon) { expanded = true }
+                }
             }
         }
     }

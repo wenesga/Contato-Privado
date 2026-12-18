@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactdetail.components
 
+import com.wenes.tema.relevoBotao
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -166,7 +167,7 @@ private fun QuickActionButton(action: ContactQuickAction, isMain: Boolean, modif
         shape = RoundedCornerShape(12.dp),
         colors = colors,
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-        modifier = modifier.heightIn(min = 64.dp),
+        modifier = modifier.heightIn(min = 64.dp).relevoBotao(RoundedCornerShape(12.dp)),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(imageVector = action.icon, contentDescription = null, modifier = Modifier.size(22.dp))

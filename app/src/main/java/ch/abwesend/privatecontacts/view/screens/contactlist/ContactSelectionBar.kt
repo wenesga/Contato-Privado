@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +35,7 @@ import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.model.contact.ContactType
 import ch.abwesend.privatecontacts.domain.model.contact.IContactBase
 import ch.abwesend.privatecontacts.domain.model.contact.withAccountInformation
+import ch.abwesend.privatecontacts.view.components.BottomBarFrame
 import ch.abwesend.privatecontacts.view.components.contactmenu.ChangeContactTypeConfirmationDialog
 import ch.abwesend.privatecontacts.view.components.contactmenu.DeleteContactConfirmationDialog
 import ch.abwesend.privatecontacts.view.components.contactmenu.ExportContactConfirmationDialog
@@ -56,15 +55,11 @@ fun ContactSelectionBar(
     var deleteDialogVisible by remember { mutableStateOf(false) }
     var targetType: ContactType? by remember { mutableStateOf(null) }
 
-    Surface(
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 6.dp,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    BottomBarFrame {
         Row(
             horizontalArrangement = Arrangement.SpaceEvenly,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 6.dp),
         ) {
             BarAction(
                 label = R.string.export_title,
@@ -142,7 +137,7 @@ private fun RowScope.BarAction(
             .weight(1f)
             .clip(RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 8.dp),
+            .padding(vertical = 6.dp),
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = color)
         Text(

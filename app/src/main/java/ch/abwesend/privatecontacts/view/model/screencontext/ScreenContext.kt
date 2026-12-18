@@ -48,9 +48,6 @@ data class ScreenContext(
             false
         }
 
-    /** from [IScreenContextWithGenericNavigation] */
-    override fun navigateToTab(screen: Screen): Boolean = genericRouter.navigateToTab(screen)
-
     /** from [IContactListScreenContext] */
     override fun navigateToContactDetailScreen(contact: IContactBase): Boolean {
         ContactDetailInitializationWorkaround.hasOpenedContact = true
@@ -79,10 +76,6 @@ data class ScreenContext(
         }
         return genericRouter.navigateUp()
     }
-
-    /** from [IContactImportExportScreenContext] */
-    override fun navigateToSettingsScreen(): Boolean =
-        genericRouter.navigateToScreen(Screen.Settings)
 
     override fun refreshSettingsScreen(): Boolean {
         val navOptions = NavOptions.Builder()

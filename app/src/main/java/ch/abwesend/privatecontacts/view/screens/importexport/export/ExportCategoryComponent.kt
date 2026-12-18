@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.model.contact.ContactType
@@ -33,7 +32,6 @@ import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
 import ch.abwesend.privatecontacts.domain.model.result.generic.BinaryResult
 import ch.abwesend.privatecontacts.domain.model.result.generic.ErrorResult
 import ch.abwesend.privatecontacts.domain.model.result.generic.SuccessResult
-import ch.abwesend.privatecontacts.view.components.buttons.SecondaryButton
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.ResourceFlowProgressAndResultDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.SimpleProgressDialog
@@ -66,7 +64,7 @@ object ExportCategoryComponent {
         ContactTypeField(
             labelRes = R.string.contact_type_to_export,
             selectedType = selectedType,
-            showInfoButton = false,
+            showExplanation = false,
         ) { newType -> viewModel.selectSourceType(newType) }
 
         VCardVersionField(selectedVersion = viewModel.vCardVersion.value) { newVersion ->

@@ -34,9 +34,6 @@ interface SettingsRepository : ISettingsState {
     override var orderByFirstName: Boolean
     override var showContactTypeInList: Boolean
 
-    override var showExtraButtonsInEditScreen: Boolean
-    override var invertTopAndBottomBars: Boolean
-
     override var showInitialAppInfoDialog: Boolean // invisible
 
     override var showWhatsAppButtons: Boolean
@@ -71,6 +68,7 @@ interface SettingsRepository : ISettingsState {
     override var backupContactScope: BackupContactScope
     override var backupFolder: String
     override var lastBackupDate: LocalDate
+    override var lastSuccessfulBackupDate: LocalDate
     override var backupEncryptionEnabled: Boolean
     override var backupPasswordEncrypted: String
     override var numberOfBackupsToKeep: NumberOfBackupsToKeep

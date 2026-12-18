@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.settings
 
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -14,104 +15,40 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.unit.IntOffset
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ch.abwesend.privatecontacts.BuildConfig
 import ch.abwesend.privatecontacts.R
-import ch.abwesend.privatecontacts.domain.lib.logging.logger
-import ch.abwesend.privatecontacts.domain.model.appearance.SecondTabMode
-import ch.abwesend.privatecontacts.domain.model.backup.BackupContactScope
-import ch.abwesend.privatecontacts.domain.model.backup.BackupFrequency
-import ch.abwesend.privatecontacts.domain.model.backup.NumberOfBackupsToKeep
-import ch.abwesend.privatecontacts.domain.model.contact.ContactType
-import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
-import ch.abwesend.privatecontacts.domain.model.importexport.googledrive.GoogleDriveSetupState
 import ch.abwesend.privatecontacts.domain.settings.AppLanguage
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.domain.settings.Settings
 import ch.abwesend.privatecontacts.domain.settings.SettingsRepository
-import ch.abwesend.privatecontacts.domain.util.FlavorConstants
 import ch.abwesend.privatecontacts.domain.util.callIdentificationPossible
-import ch.abwesend.privatecontacts.view.components.RefreshIcon
-import ch.abwesend.privatecontacts.view.components.buttons.EditIconButton
-import ch.abwesend.privatecontacts.view.components.dialogs.ErrorDialog
-import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
-import ch.abwesend.privatecontacts.view.components.dialogs.OkDialogTexts
-import ch.abwesend.privatecontacts.view.components.dialogs.PasswordInputDialog
-import ch.abwesend.privatecontacts.view.components.dialogs.SimpleProgressDialog
-import ch.abwesend.privatecontacts.view.components.dialogs.YesNoDialog
-import ch.abwesend.privatecontacts.view.components.inputs.AccountSelectionDropDownField
-import ch.abwesend.privatecontacts.view.components.inputs.VCardVersionInfoButton
-import ch.abwesend.privatecontacts.view.initialization.CallPermissionHandler
-import ch.abwesend.privatecontacts.view.model.AuthenticationStatus
-import ch.abwesend.privatecontacts.view.model.AuthenticationStatus.CANCELLED
-import ch.abwesend.privatecontacts.view.model.AuthenticationStatus.DENIED
-import ch.abwesend.privatecontacts.view.model.AuthenticationStatus.ERROR
-import ch.abwesend.privatecontacts.view.model.AuthenticationStatus.NOT_AUTHENTICATED
-import ch.abwesend.privatecontacts.view.model.AuthenticationStatus.NO_DEVICE_AUTHENTICATION_REGISTERED
-import ch.abwesend.privatecontacts.view.model.AuthenticationStatus.SUCCESS
 import ch.abwesend.privatecontacts.view.model.ResDropDownOption
 import ch.abwesend.privatecontacts.view.model.screencontext.ISettingsScreenContext
-import ch.abwesend.privatecontacts.view.permission.IPermissionProvider
-import ch.abwesend.privatecontacts.view.routing.Screen.Settings as SettingsScreen
+import ch.abwesend.privatecontacts.view.routing.Screen
+import ch.abwesend.privatecontacts.view.routing.Screen.Settings as SettingsRoute
 import ch.abwesend.privatecontacts.view.screens.BaseScreen
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsCategory
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsCategorySpacer
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsCheckbox
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsDropDown
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsEntryDivider
-import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsLabel
-import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsPadding
-import ch.abwesend.privatecontacts.view.util.authenticateWithBiometrics
-import ch.abwesend.privatecontacts.view.util.canUseBiometrics
-import ch.abwesend.privatecontacts.view.util.getCurrentActivity
-import ch.abwesend.privatecontacts.view.util.normalContentColor
 import ch.abwesend.privatecontacts.view.util.tryChangeAppLanguage
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlin.contracts.ExperimentalContracts
 
 @ExperimentalContracts
@@ -135,10 +72,7 @@ object SettingsScreen {
 
         BaseScreen(
             screenContext = screenContext,
-            selectedScreen = SettingsScreen,
-            topBarActions = {
-                SettingsActions(screenContext.settingsViewModel) { screenContext.navigateToSelfInitializingScreen(it) }
-            },
+            selectedScreen = SettingsRoute,
             onBackClick = openPage?.let { { openPage = null } },
         ) { padding ->
             AnimatedContent(
@@ -164,7 +98,13 @@ object SettingsScreen {
                         .verticalScroll(if (page == null) scrollState else rememberScrollState())
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                 ) {
-                    if (page == null) SettingsHome(currentSettings) { openPage = it }
+                    if (page == null) SettingsHome(
+                        currentSettings = currentSettings,
+                        onOpenPage = { openPage = it },
+                        onOpenBackup = { screenContext.navigateToSelfInitializingScreen(Screen.ImportExport) },
+                        onOpenGroups = { screenContext.navigateToSelfInitializingScreen(Screen.ContactGroups) },
+                        onOpenAbout = { screenContext.navigateToSelfInitializingScreen(Screen.AboutTheApp) },
+                    )
                     else SettingsPageContent(page, screenContext, callDetectionPossible)
                     SettingsCategorySpacer() // makes sure the last card is not cut off
                 }
@@ -256,26 +196,6 @@ object SettingsScreen {
             SettingsEntryDivider()
 
             SettingsCheckbox(
-                label = R.string.settings_entry_show_extra_buttons_in_edit_screen,
-                description = null,
-                value = currentSettings.showExtraButtonsInEditScreen,
-                onValueChanged = { settingsRepository.showExtraButtonsInEditScreen = it },
-            )
-            SettingsEntryDivider()
-
-            SettingsCheckbox(
-                label = R.string.settings_entry_invert_top_and_bottom_bars,
-                description = null,
-                value = currentSettings.invertTopAndBottomBars,
-                onValueChanged = {
-                    settingsRepository.invertTopAndBottomBars = it
-                    settingsRepository.showExtraButtonsInEditScreen = !it // the buttons don't make sense if true
-                },
-            )
-
-            SettingsEntryDivider()
-
-            SettingsCheckbox(
                 label = R.string.settings_entry_show_whatsapp_buttons,
                 description = R.string.settings_entry_show_whatsapp_buttons_description,
                 value = currentSettings.showWhatsAppButtons,
@@ -283,367 +203,4 @@ object SettingsScreen {
             )
         }
     }
-
-    @Composable
-    private fun CallDetectionCategory(
-        permissionProvider: IPermissionProvider,
-        settingsRepository: SettingsRepository,
-        currentSettings: ISettingsState,
-    ) {
-        var requestPermissions: Boolean by remember { mutableStateOf(false) }
-
-        SettingsCategory(titleRes = R.string.settings_category_call_detection, infoPopupText = R.string.settings_info_dialog_call_detection) {
-            SettingsCheckbox(
-                label = R.string.settings_entry_call_detection,
-                description = R.string.settings_entry_call_detection_description,
-                value = currentSettings.observeIncomingCalls,
-            ) {
-                settingsRepository.observeIncomingCalls = it
-                settingsRepository.requestIncomingCallPermissions = true
-                if (it) { requestPermissions = true }
-            }
-
-            SettingsEntryDivider()
-
-            SettingsCheckbox(
-                label = R.string.settings_entry_show_calls_on_lockscreen,
-                description = R.string.settings_entry_show_calls_on_lockscreen_description,
-                value = currentSettings.observeIncomingCalls && currentSettings.showIncomingCallsOnLockScreen,
-                enabled = currentSettings.observeIncomingCalls,
-            ) { settingsRepository.showIncomingCallsOnLockScreen = it }
-
-            SettingsEntryDivider()
-
-            SettingsCheckbox(
-                label = R.string.settings_entry_block_unknown_calls,
-                description = R.string.settings_entry_block_unknown_calls_description,
-                infoDialogTexts = OkDialogTexts(
-                    title = R.string.settings_entry_block_unknown_calls_info_dialog_title,
-                    text = R.string.settings_entry_block_unknown_calls_info_dialog_message,
-                ),
-                value = currentSettings.observeIncomingCalls &&
-                    currentSettings.blockIncomingCallsFromUnknownNumbers,
-                enabled = currentSettings.observeIncomingCalls,
-            ) { newValue ->
-                if (newValue) {
-                    permissionProvider.contactPermissionHelper.requestAndroidContactPermissions { result ->
-                        logger.debug("Android contact permissions: $result")
-                        settingsRepository.blockIncomingCallsFromUnknownNumbers = result.usable
-                    }
-                } else {
-                    settingsRepository.blockIncomingCallsFromUnknownNumbers = false
-                }
-            }
-
-            SettingsEntryDivider()
-
-            SettingsCheckbox(
-                label = R.string.settings_entry_allow_blocking_contacts,
-                description = R.string.block_contact_info_text,
-                value = currentSettings.observeIncomingCalls && currentSettings.allowBlockingContacts,
-                enabled = currentSettings.observeIncomingCalls,
-            ) { settingsRepository.allowBlockingContacts = it }
-        }
-
-        if (requestPermissions) {
-            getCurrentActivity()?.CallPermissionHandler(
-                settings = currentSettings,
-                permissionHelper = permissionProvider.callPermissionHelper,
-                roleHelper = permissionProvider.callScreeningRoleHelper,
-            ) {
-                requestPermissions = false
-            } ?: logger.warning("Activity not found: cannot ask for permissions")
-        }
-    }
-
-    @Composable
-    private fun CallDetectionCategoryDummy() {
-        SettingsCategory(titleRes = R.string.settings_category_call_detection) {
-            SettingsPadding { Text(text = stringResource(id = R.string.settings_category_call_detection_excuse)) }
-        }
-    }
-
-    @Composable
-    private fun AndroidContactsCategory(
-        permissionProvider: IPermissionProvider,
-        settingsRepository: SettingsRepository,
-        currentSettings: ISettingsState,
-    ) {
-        var showThirdPartyWarningDialog by remember { mutableStateOf(false) }
-
-        // TODO this will be automatically set to true in some cases when the user grants the permission
-        //   probably that is not desired in some/most cases...
-        SettingsCategory(
-            titleRes = R.string.settings_category_contacts,
-            infoPopupText = R.string.settings_info_dialog_android_contacts_permission,
-            hideInfoPopup = currentSettings.showAndroidContacts,
-        ) {
-            val secondTabOptions = remember {
-                SecondTabMode.entries.map { ResDropDownOption(labelRes = it.labelRes, value = it) }
-            }
-
-            SettingsCheckbox(
-                label = R.string.settings_entry_show_android_contacts,
-                description = R.string.settings_entry_show_android_contacts_description,
-                value = currentSettings.showAndroidContacts,
-            ) { newValue -> onShowAndroidContactsChanged(permissionProvider, settingsRepository, newValue) }
-
-            SettingsEntryDivider()
-
-            SettingsCheckbox(
-                label = R.string.settings_entry_show_third_party_contact_accounts,
-                description = R.string.settings_entry_show_third_party_contact_accounts_description,
-                infoDialogTexts = OkDialogTexts(
-                    title = R.string.settings_entry_show_third_party_accounts_info_dialog_title,
-                    text = R.string.settings_entry_show_third_party_accounts_info_dialog_message,
-                ),
-                value = currentSettings.showThirdPartyContactAccounts,
-                enabled = currentSettings.showAndroidContacts,
-            ) { newValue ->
-                if (newValue) {
-                    showThirdPartyWarningDialog = true
-                } else {
-                    settingsRepository.showThirdPartyContactAccounts = false
-                }
-            }
-
-            SettingsEntryDivider()
-
-            SettingsDropDown(
-                label = R.string.settings_entry_second_tab,
-                description = R.string.settings_entry_second_tab_description,
-                value = currentSettings.secondTabMode,
-                options = secondTabOptions,
-                enabled = currentSettings.showAndroidContacts, // second tab is not shown, otherwise
-                onValueChanged = { settingsRepository.secondTabMode = it },
-            )
-        }
-
-        if (showThirdPartyWarningDialog) {
-            YesNoDialog(
-                title = R.string.settings_entry_show_third_party_accounts_warning_dialog_title,
-                text = R.string.settings_entry_show_third_party_accounts_warning_dialog_message,
-                onYes = {
-                    settingsRepository.showThirdPartyContactAccounts = true
-                    showThirdPartyWarningDialog = false
-                },
-                onNo = {
-                    showThirdPartyWarningDialog = false
-                },
-            )
-        }
-    }
-
-    private fun onShowAndroidContactsChanged(
-        permissionProvider: IPermissionProvider,
-        settingsRepository: SettingsRepository,
-        newValue: Boolean,
-    ) {
-        if (newValue) {
-            permissionProvider.contactPermissionHelper.requestAndroidContactPermissions { result ->
-                logger.debug("Android contact permissions: $result")
-                settingsRepository.showAndroidContacts = result.usable
-            }
-        } else {
-            settingsRepository.showAndroidContacts = false
-        }
-    }
-
-    @Composable
-    private fun DefaultValuesCategory(
-        permissionProvider: IPermissionProvider,
-        settingsRepository: SettingsRepository,
-        currentSettings: ISettingsState,
-    ) {
-        SettingsCategory(titleRes = R.string.settings_category_default_values) {
-            DefaultContactTypeField(permissionProvider, settingsRepository, currentSettings)
-            SettingsEntryDivider()
-            DefaultContactAccountField(settingsRepository, currentSettings)
-            SettingsEntryDivider()
-            DefaultVCardVersionField(settingsRepository, currentSettings)
-        }
-    }
-
-    @Composable
-    private fun DefaultContactTypeField(
-        permissionProvider: IPermissionProvider,
-        settingsRepository: SettingsRepository,
-        currentSettings: ISettingsState,
-    ) {
-        val contactTypeOptions = remember {
-            ContactType.entries.map { ResDropDownOption(labelRes = it.label, value = it) }
-        }
-        var requestPermissionsFor: ContactType? by remember { mutableStateOf(null) }
-
-        SettingsDropDown(
-            label = R.string.settings_entry_default_contact_type,
-            description = R.string.settings_entry_default_contact_type_description,
-            value = currentSettings.defaultContactType,
-            options = contactTypeOptions,
-            onValueChanged = {
-                if (!it.androidPermissionRequired) {
-                    settingsRepository.defaultContactType = it
-                } else {
-                    requestPermissionsFor = it
-                }
-            },
-        )
-
-        val targetType = requestPermissionsFor
-        if (targetType != null) {
-            permissionProvider.contactPermissionHelper.requestAndroidContactPermissions {
-                logger.debug("Android contact permissions: $it")
-                requestPermissionsFor = null
-                if (it.usable) {
-                    settingsRepository.defaultContactType = targetType
-                }
-            }
-        }
-    }
-
-    @Composable
-    private fun DefaultContactAccountField(
-        settingsRepository: SettingsRepository,
-        currentSettings: ISettingsState,
-    ) {
-        AccountSelectionDropDownField(
-            settings = settingsRepository,
-            selectedAccount = currentSettings.defaultExternalContactAccount,
-            onValueChanged = { settingsRepository.defaultExternalContactAccount = it },
-        ) { options, selectedOption, onOptionSelected ->
-            SettingsDropDown(
-                label = R.string.settings_entry_default_external_contact_account,
-                description = R.string.settings_entry_default_external_contact_account_description,
-                value = selectedOption.value,
-                options = options,
-                onValueChanged = onOptionSelected,
-            )
-        }
-    }
-
-    @Composable
-    private fun DefaultVCardVersionField(settingsRepository: SettingsRepository, currentSettings: ISettingsState) {
-        val options = remember {
-            VCardVersion.entries.map { ResDropDownOption(labelRes = it.label, value = it) }
-        }
-
-        SettingsDropDown(
-            label = R.string.settings_entry_default_vcard_version,
-            description = R.string.settings_entry_default_vcard_version_description,
-            value = currentSettings.defaultVCardVersion,
-            options = options,
-            trailingContent = { VCardVersionInfoButton() },
-            onValueChanged = { settingsRepository.defaultVCardVersion = it },
-        )
-    }
-
-    @Composable
-    private fun SecurityCategory(settingsRepository: SettingsRepository, currentSettings: ISettingsState) {
-        SettingsCategory(titleRes = R.string.settings_category_security) {
-            AuthenticationField(settingsRepository, currentSettings)
-        }
-    }
-
-    @Composable
-    private fun AuthenticationField(settingsRepository: SettingsRepository, currentSettings: ISettingsState) {
-        var errorDialogTextRes: Int? by remember { mutableStateOf(null) }
-        var fieldEnabled: Boolean by remember { mutableStateOf(true) }
-
-        val activity = getCurrentActivity() ?: return
-        val coroutineScope = rememberCoroutineScope()
-        val confirmationTitle = stringResource(R.string.enable_authentication_confirmation_title)
-        val confirmationDescription = stringResource(R.string.authentication_registration_prompt_description)
-
-        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-            val canEnableAuthentication = activity.canUseBiometrics()
-            fieldEnabled = canEnableAuthentication
-
-            if (!canEnableAuthentication) {
-                settingsRepository.authenticationRequired = false
-            }
-        }
-
-        val onValueChanged: (Boolean) -> Unit = { newValue ->
-            coroutineScope.launch {
-                val authenticationStatus = authenticateWithBiometrics(
-                    activity,
-                    confirmationTitle,
-                    confirmationDescription,
-                ).firstOrNull()
-
-                if (authenticationStatus == null) {
-                    errorDialogTextRes = R.string.authentication_registration_error_unknown
-                } else if (authenticationStatus.canEnableAuthentication) {
-                    settingsRepository.authenticationRequired = newValue
-                } else {
-                    errorDialogTextRes = authenticationStatus.authenticationErrorTextRes
-                }
-            }
-        }
-
-        SettingsCheckbox(
-            label = R.string.settings_entry_enable_authentication,
-            description = R.string.settings_entry_enable_authentication_description,
-            infoDialogTexts = OkDialogTexts(
-                title = R.string.settings_entry_enable_authentication,
-                text = R.string.settings_entry_enable_authentication_info_dialog,
-            ),
-            enabled = fieldEnabled,
-            value = currentSettings.authenticationRequired,
-            onValueChanged = onValueChanged,
-        )
-
-        errorDialogTextRes?.let {
-            OkDialog(
-                title = R.string.authentication_registration_failed_title,
-                text = it,
-            ) { errorDialogTextRes = null }
-        }
-    }
-
-    @Composable
-    private fun PrivacyCategory(
-        settingsRepository: SettingsRepository,
-        currentSettings: ISettingsState,
-        viewModel: SettingsViewModel,
-    ) {
-        val context = LocalContext.current
-        SettingsCategory(titleRes = R.string.settings_category_privacy) {
-            SettingsCheckbox(
-                label = R.string.settings_entry_use_alternative_icon,
-                description = R.string.settings_entry_use_alternative_icon_description,
-                infoDialogTexts = OkDialogTexts(
-                    title = R.string.settings_entry_use_alternative_icon,
-                    text = R.string.settings_entry_use_alternative_icon_info_dialog_text,
-                ),
-                value = currentSettings.useAlternativeAppIcon,
-                onValueChanged = {
-                    settingsRepository.useAlternativeAppIcon = it
-                    val success = viewModel.changeLauncherAppearance(it)
-                    showAppearanceChangeResultToast(context, success)
-                },
-            )
-        }
-    }
-
-    private fun showAppearanceChangeResultToast(context: Context, success: Boolean) {
-        val message = if (success) R.string.settings_use_alternative_icon_and_name_success_confirmation
-        else R.string.settings_use_alternative_icon_and_name_failure_confirmation
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-    }
 }
-
-private val AuthenticationStatus.canEnableAuthentication: Boolean
-    get() = when (this) {
-        SUCCESS -> true
-        NO_DEVICE_AUTHENTICATION_REGISTERED, CANCELLED, NOT_AUTHENTICATED, DENIED, ERROR -> false
-    }
-
-private val AuthenticationStatus.authenticationErrorTextRes: Int?
-    get() = when (this) {
-        SUCCESS -> null
-        CANCELLED -> null
-        NO_DEVICE_AUTHENTICATION_REGISTERED -> R.string.authentication_registration_error_none_registered
-        DENIED -> R.string.authentication_failed
-        NOT_AUTHENTICATED, ERROR -> R.string.authentication_registration_error_unknown
-    }

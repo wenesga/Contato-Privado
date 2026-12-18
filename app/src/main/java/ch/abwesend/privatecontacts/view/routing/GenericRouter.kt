@@ -17,20 +17,6 @@ class GenericRouter(private val navController: NavHostController) {
 
     fun navigateUp(): Boolean = navController.navigateUp()
 
-    /** troca de aba: a pilha fica sempre com Contatos embaixo, então voltar leva para Contatos e depois sai */
-    fun navigateToTab(screen: Screen): Boolean =
-        if (screen == Screen.ContactList) {
-            navController.popBackStack(Screen.ContactList.key, inclusive = false)
-        } else {
-            tryNavigate(
-                screen,
-                NavOptions.Builder()
-                    .setPopUpTo(Screen.ContactList.key, inclusive = false)
-                    .setLaunchSingleTop(true)
-                    .build()
-            )
-        }
-
     private fun tryNavigate(screen: Screen, navOptions: NavOptions? = null): Boolean =
         try {
             navController.navigate(screen.key, navOptions)

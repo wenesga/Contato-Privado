@@ -6,6 +6,8 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactgroup
 
+import androidx.compose.material3.FloatingActionButtonDefaults
+import com.wenes.tema.relevoBotao
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -114,13 +115,8 @@ object ContactGroupListScreen {
                         TabContent(viewModel, tabs[page])
                     }
                 }
-                if (settings.invertTopAndBottomBars) {
-                    content()
-                    TabBox(viewModel, settings) { pager.indicatorPosition() }
-                } else {
-                    TabBox(viewModel, settings) { pager.indicatorPosition() }
-                    content()
-                }
+                TabBox(viewModel, settings) { pager.indicatorPosition() }
+                content()
             }
         }
 
@@ -134,13 +130,13 @@ object ContactGroupListScreen {
 
     @Composable
     private fun AddContactGroupButton(settings: ISettingsState, onClick: () -> Unit) {
-        val verticalOffset = if (settings.invertTopAndBottomBars) -45 else 0 // space for tab-headers
         FloatingActionButton(
-            modifier = Modifier.offset(y = verticalOffset.dp),
             onClick = onClick,
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             shape = RoundedCornerShape(8.dp),
+            elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+            modifier = Modifier.relevoBotao(RoundedCornerShape(8.dp)),
         ) {
             Icon(
                 imageVector = Icons.Default.Add,

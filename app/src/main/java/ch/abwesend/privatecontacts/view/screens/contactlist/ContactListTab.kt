@@ -6,17 +6,16 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactlist
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.ui.graphics.vector.ImageVector
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.model.appearance.SecondTabMode
-import ch.abwesend.privatecontacts.domain.model.contact.ContactType
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 
 enum class ContactListTab(
     val index: Int, // ascending
     @param:StringRes val label: Int,
-    val icon: ImageVector,
+    @param:DrawableRes val icon: Int,
     val showContactTypeIcons: Boolean,
     val requiresPermission: Boolean,
     val isVisible: (ISettingsState) -> Boolean,
@@ -24,7 +23,7 @@ enum class ContactListTab(
     SECRET_CONTACTS(
         index = 0,
         label = R.string.secret_contacts_tab_title,
-        icon = ContactType.SECRET.icon,
+        icon = R.drawable.ic_tab_secret,
         showContactTypeIcons = false,
         requiresPermission = false,
         isVisible = { true }
@@ -32,7 +31,7 @@ enum class ContactListTab(
     PUBLIC_CONTACTS(
         index = 1,
         label = R.string.public_contacts_tab_title,
-        icon = ContactType.PUBLIC.icon,
+        icon = R.drawable.ic_tab_public,
         showContactTypeIcons = true,
         requiresPermission = true,
         isVisible = { settings -> settings.secondTabMode == SecondTabMode.PUBLIC_CONTACTS }
@@ -40,7 +39,7 @@ enum class ContactListTab(
     ALL_CONTACTS(
         index = 1, // same index as public-contacts because always only one of them is visible
         label = R.string.all_contacts_tab_title,
-        icon = ContactType.PUBLIC.icon,
+        icon = R.drawable.ic_tab_public,
         showContactTypeIcons = true,
         requiresPermission = true,
         isVisible = { settings -> settings.secondTabMode == SecondTabMode.ALL_CONTACTS }
@@ -52,3 +51,9 @@ enum class ContactListTab(
         val default: ContactListTab by lazy { valuesSorted.first() }
     }
 }
+
+/** as listas que viram abas no topo: sem os contatos do celular, só a dos secretos */
+fun visibleContactListTabs(settings: ISettingsState): List<ContactListTab> =
+    if (settings.showAndroidContacts) {
+        ContactListTab.valuesSorted.filter { it.isVisible(settings) }
+    } else listOf(ContactListTab.default)

@@ -30,12 +30,6 @@ interface ISettingsState {
     val orderByFirstName: Boolean
     val showContactTypeInList: Boolean
 
-    /** show extra save and cancel buttons at the bottom of the edit-screen */
-    val showExtraButtonsInEditScreen: Boolean
-
-    /** show the top-bar at the bottom */
-    val invertTopAndBottomBars: Boolean
-
     val showInitialAppInfoDialog: Boolean
 
     /** shows a button to open a phone-number in WhatsApp */
@@ -93,6 +87,7 @@ interface ISettingsState {
     val backupContactScope: BackupContactScope
     val backupFolder: String
     val lastBackupDate: LocalDate
+    val lastSuccessfulBackupDate: LocalDate
     val backupEncryptionEnabled: Boolean
     val backupPasswordEncrypted: String
     val numberOfBackupsToKeep: NumberOfBackupsToKeep
@@ -121,9 +116,6 @@ data class SettingsState(
     override val orderByFirstName: Boolean,
     override val showContactTypeInList: Boolean,
 
-    override val showExtraButtonsInEditScreen: Boolean,
-    override val invertTopAndBottomBars: Boolean,
-
     override val showInitialAppInfoDialog: Boolean,
 
     override val showWhatsAppButtons: Boolean,
@@ -151,6 +143,7 @@ data class SettingsState(
     override val backupContactScope: BackupContactScope,
     override val backupFolder: String,
     override val lastBackupDate: LocalDate,
+    override val lastSuccessfulBackupDate: LocalDate,
     override val backupEncryptionEnabled: Boolean,
     override val backupPasswordEncrypted: String,
     override val numberOfBackupsToKeep: NumberOfBackupsToKeep,
@@ -175,8 +168,6 @@ data class SettingsState(
             appLanguage = AppLanguage.SYSTEM_DEFAULT,
             orderByFirstName = true,
             showContactTypeInList = true,
-            showExtraButtonsInEditScreen = true,
-            invertTopAndBottomBars = false,
             showIncomingCallsOnLockScreen = true,
             showInitialAppInfoDialog = true,
             showWhatsAppButtons = true,
@@ -194,6 +185,7 @@ data class SettingsState(
             backupContactScope = BackupContactScope.default,
             backupFolder = "",
             lastBackupDate = LocalDate.MIN,
+            lastSuccessfulBackupDate = LocalDate.MIN,
             backupEncryptionEnabled = false,
             backupPasswordEncrypted = "",
             numberOfBackupsToKeep = NumberOfBackupsToKeep.default,

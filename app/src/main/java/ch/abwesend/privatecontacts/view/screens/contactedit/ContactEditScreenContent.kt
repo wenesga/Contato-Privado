@@ -7,80 +7,41 @@
 package ch.abwesend.privatecontacts.view.screens.contactedit
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.SpeakerNotes
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import ch.abwesend.privatecontacts.view.components.inputs.AppTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization.Companion.Sentences
 import androidx.compose.ui.text.input.KeyboardCapitalization.Companion.Words
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ch.abwesend.privatecontacts.R
-import ch.abwesend.privatecontacts.domain.lib.flow.AsyncResource
-import ch.abwesend.privatecontacts.domain.lib.flow.ErrorResource
 import ch.abwesend.privatecontacts.domain.lib.flow.InactiveResource
-import ch.abwesend.privatecontacts.domain.lib.flow.LoadingResource
-import ch.abwesend.privatecontacts.domain.lib.flow.ReadyResource
 import ch.abwesend.privatecontacts.domain.lib.logging.logger
-import ch.abwesend.privatecontacts.domain.model.ModelStatus
-import ch.abwesend.privatecontacts.domain.model.contact.ContactAccount
 import ch.abwesend.privatecontacts.domain.model.contact.ContactType
 import ch.abwesend.privatecontacts.domain.model.contact.IContactEditable
 import ch.abwesend.privatecontacts.domain.model.contactdata.ContactData
 import ch.abwesend.privatecontacts.domain.model.contactdata.ContactDataType
-import ch.abwesend.privatecontacts.domain.model.contactgroup.ContactGroup
-import ch.abwesend.privatecontacts.domain.model.contactgroup.IContactGroup
-import ch.abwesend.privatecontacts.domain.model.contactgroup.IContactGroupId
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
-import ch.abwesend.privatecontacts.view.components.AddIcon
-import ch.abwesend.privatecontacts.view.components.LoadingIndicatorFullScreen
-import ch.abwesend.privatecontacts.view.components.buttons.EditIconButton
-import ch.abwesend.privatecontacts.view.components.buttons.InfoIconButton
-import ch.abwesend.privatecontacts.view.components.buttons.SecondaryButton
 import ch.abwesend.privatecontacts.view.components.dialogs.EditTextDialog
-import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
-import ch.abwesend.privatecontacts.view.components.dialogs.SaveCancelDialog
-import ch.abwesend.privatecontacts.view.components.inputs.AccountSelectionDropDownField
-import ch.abwesend.privatecontacts.view.components.inputs.ContactTypeField
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDataEditComponents.Companies
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDataEditComponents.EmailAddresses
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDataEditComponents.EventDates
@@ -90,13 +51,8 @@ import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDa
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactDataEditComponents.Websites
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactEditCommonComponents.ContactCategory
 import ch.abwesend.privatecontacts.view.screens.contactedit.components.ContactEditCommonComponents.textFieldModifier
-import ch.abwesend.privatecontacts.view.screens.contactgroup.ContactGroupEditDialog
-import ch.abwesend.privatecontacts.view.util.accountSelectionRequired
 import ch.abwesend.privatecontacts.view.util.addOrReplace
-import ch.abwesend.privatecontacts.view.util.bringIntoViewDelayed
 import ch.abwesend.privatecontacts.view.util.createKeyboardAndFocusManager
-import ch.abwesend.privatecontacts.view.util.joinFilteredGroupsToString
-import kotlinx.coroutines.launch
 import kotlin.contracts.ExperimentalContracts
 
 @ExperimentalContracts
@@ -335,96 +291,6 @@ object ContactEditScreenContent {
     }
 
     @Composable
-    private fun Visibility(contact: IContactEditable, onChanged: (IContactEditable) -> Unit) {
-        ContactCategory(
-            categoryTitle = R.string.visibility,
-            icon = Icons.Default.Visibility,
-            initiallyExpanded = contact.isNew,
-        ) {
-            Column {
-                ContactTypeField(contact, onChanged)
-                AccountSelectionField(contact, onChanged)
-            }
-        }
-    }
-
-    @Composable
-    private fun CallBlocking(
-        contact: IContactEditable,
-        settings: ISettingsState,
-        onChanged: (IContactEditable) -> Unit
-    ) {
-        val showCallBlocking = contact.type == ContactType.SECRET &&
-                (settings.allowBlockingContacts || contact.isBlocked)
-        if (!showCallBlocking) return
-
-        var showInfoDialog by remember { mutableStateOf(false) }
-
-        ContactCategory(
-            categoryTitle = R.string.call_blocking,
-            icon = Icons.Default.Block,
-            initiallyExpanded = contact.isBlocked,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(id = R.string.block_contact),
-                    modifier = Modifier.weight(1f),
-                )
-                InfoIconButton { showInfoDialog = true }
-                Switch(
-                    checked = contact.isBlocked,
-                    onCheckedChange = { newValue ->
-                        contact.isBlocked = newValue
-                        onChanged(contact)
-                    },
-                )
-            }
-        }
-
-        if (showInfoDialog) {
-            OkDialog(
-                title = R.string.block_contact_info_title,
-                text = R.string.block_contact_info_text,
-                onClose = { showInfoDialog = false },
-            )
-        }
-    }
-
-    @Composable
-    private fun ContactTypeField(contact: IContactEditable, onChanged: (IContactEditable) -> Unit) {
-        ContactTypeField(selectedType = contact.type) { newValue ->
-            val oldValue = contact.type
-            contact.type = newValue
-            adaptSaveInAccount(contact, oldValue, newValue)
-            onChanged(contact)
-        }
-    }
-
-    private fun adaptSaveInAccount(
-        contact: IContactEditable,
-        oldType: ContactType,
-        newType: ContactType,
-    ) {
-        if (oldType != newType) {
-            val newAccount = ContactAccount.currentDefaultForContactType(newType)
-            contact.saveInAccount = newAccount
-        }
-    }
-
-    @Composable
-    private fun AccountSelectionField(
-        contact: IContactEditable,
-        onChanged: (IContactEditable) -> Unit,
-    ) {
-        if (contact.type.accountSelectionRequired) {
-            AccountSelectionDropDownField(selectedAccount = contact.saveInAccount) { newValue ->
-                contact.saveInAccount = newValue
-                onChanged(contact)
-            }
-        }
-    }
-
-    @Composable
     private fun ContactDataTypeCustomValueDialog(
         visible: Boolean,
         initialText: String,
@@ -438,212 +304,6 @@ object ContactEditScreenContent {
                 initialValue = initialText,
                 onCancel = hideDialog,
                 onSave = onCustomTypeDefined,
-            )
-        }
-    }
-
-    @Composable
-    private fun Groups(
-        contact: IContactEditable,
-        onChanged: (IContactEditable) -> Unit,
-        allContactGroups: AsyncResource<List<IContactGroup>>,
-        onCreateContactGroup: (IContactGroup) -> Unit,
-    ) {
-        ContactCategory(
-            categoryTitle = R.string.contact_groups,
-            icon = Icons.Default.Groups,
-            initiallyExpanded = contact.contactGroups.isNotEmpty(),
-        ) {
-            val emptyText = stringResource(id = R.string.no_contact_groups_set)
-            val hasNoGroups = remember(contact) { contact.contactGroups.isEmpty() }
-
-            val groups = remember(contact) { contact.joinFilteredGroupsToString() }
-            val text = groups.ifEmpty { emptyText }
-
-            var showDialog by remember { mutableStateOf(false) }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = text,
-                    fontStyle = FontStyle.Italic.takeIf { hasNoGroups },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                )
-                EditIconButton { showDialog = true }
-            }
-
-            if (showDialog) {
-                var groupsOfContact by remember { mutableStateOf(contact.contactGroups.toList()) }
-                val onGroupSelectionChanged: (group: IContactGroup, selected: Boolean) -> Unit =
-                    { group, selected ->
-                        val otherGroups = groupsOfContact.filterNot { it.id == group.id }
-                        val newStatus = if (selected) ModelStatus.NEW else ModelStatus.DELETED
-                        val changedGroup = group.changeStatus(newStatus)
-                        groupsOfContact = otherGroups + changedGroup
-                    }
-
-                SaveCancelDialog(
-                    title = R.string.add_contact_to_groups_title,
-                    content = @Composable {
-                        GroupRelationsEditComponent(
-                            allContactGroups = allContactGroups,
-                            selectedContactGroupIds = groupsOfContact
-                                .filterNot { it.modelStatus == ModelStatus.DELETED }
-                                .map { it.id }
-                                .toSet(),
-                            onCreateContactGroup = { newGroup ->
-                                onCreateContactGroup(newGroup)
-                                onGroupSelectionChanged(newGroup, true)
-                            },
-                            onGroupSelectionChanged = onGroupSelectionChanged,
-                        )
-                    },
-                    onCancel = { showDialog = false },
-                    onSave = {
-                        val contactGroups = groupsOfContact.toList().sortedBy { it.id.name }
-                        contact.contactGroups.clear()
-                        contact.contactGroups.addAll(contactGroups)
-                        onChanged(contact)
-                        showDialog = false
-                    },
-                )
-            }
-        }
-    }
-
-    @Composable
-    private fun GroupRelationsEditComponent(
-        allContactGroups: AsyncResource<List<IContactGroup>>,
-        selectedContactGroupIds: Set<IContactGroupId>,
-        onGroupSelectionChanged: (group: IContactGroup, selected: Boolean) -> Unit,
-        onCreateContactGroup: (IContactGroup) -> Unit,
-    ) {
-        when (allContactGroups) {
-            is ErrorResource<*>, is InactiveResource<*> -> Text(text = stringResource(R.string.contact_groups_load_error))
-            is LoadingResource<*> -> LoadingIndicatorFullScreen()
-            is ReadyResource<List<IContactGroup>> -> {
-                Column(modifier = Modifier.padding(top = 30.dp, bottom = 10.dp)) {
-                    CreateGroupButton(allContactGroups.value, onCreateContactGroup)
-                    GroupsList(
-                        allContactGroups = allContactGroups.value,
-                        selectedContactGroupIds = selectedContactGroupIds,
-                        onGroupSelectionChanged = onGroupSelectionChanged,
-                    )
-                }
-            }
-        }
-    }
-
-    @Composable
-    private fun CreateGroupButton(
-        existingGroups: Collection<IContactGroup>,
-        onCreateContactGroup: (IContactGroup) -> Unit,
-    ) {
-        var showDialog by remember { mutableStateOf(false) }
-
-        SecondaryButton(
-            onClick = { showDialog = true },
-            modifier = Modifier.fillMaxWidth().height(48.dp),
-            content = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AddIcon()
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(R.string.create_contact_group))
-                }
-            },
-        )
-
-        if (showDialog) {
-            ContactGroupEditDialog(
-                title = R.string.new_contact_group_title,
-                originalGroup = ContactGroup.new(""),
-                allGroups = existingGroups,
-                onSave = { contactGroup ->
-                    onCreateContactGroup(contactGroup)
-                    showDialog = false
-                },
-                onCancel = { showDialog = false },
-            )
-        }
-    }
-
-    @Composable
-    private fun GroupsList(
-        allContactGroups: List<IContactGroup>,
-        selectedContactGroupIds: Set<IContactGroupId>,
-        onGroupSelectionChanged: (group: IContactGroup, selected: Boolean) -> Unit,
-    ) {
-        if (allContactGroups.isEmpty()) {
-            Text(text = stringResource(R.string.no_contact_groups_exist))
-        } else {
-            LazyColumn {
-                items(allContactGroups, key = { it.id.name }) { group ->
-                    val selected = selectedContactGroupIds.contains(group.id)
-                    ContactGroupEntry(group.id.name, selected) {
-                        onGroupSelectionChanged(group, !selected)
-                    }
-                }
-            }
-        }
-    }
-
-    @Composable
-    private fun ContactGroupEntry(groupName: String, selected: Boolean, onToggle: () -> Unit) {
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 10.dp),
-        ) {
-            Icon(
-                Icons.Default.Groups,
-                contentDescription = stringResource(R.string.contact_group),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = groupName,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 20.dp, end = 20.dp),
-            )
-            Checkbox(checked = selected, onCheckedChange = { onToggle() })
-        }
-    }
-
-    @Composable
-    private fun Notes(
-        contact: IContactEditable,
-        onChanged: (IContactEditable) -> Unit,
-    ) {
-        val viewRequester = remember { BringIntoViewRequester() }
-        val coroutineScope = rememberCoroutineScope()
-
-        ContactCategory(
-            categoryTitle = R.string.notes,
-            icon = Icons.AutoMirrored.Default.SpeakerNotes,
-            modifier = Modifier.bringIntoViewRequester(viewRequester),
-        ) {
-            AppTextField(
-                label = { Text(stringResource(id = R.string.notes)) },
-                value = contact.notes,
-                onValueChange = { newValue ->
-                    contact.notes = newValue
-                    onChanged(contact)
-                },
-                singleLine = false,
-                maxLines = 10,
-                keyboardOptions = KeyboardOptions.Default.copy(capitalization = Sentences),
-                modifier = Modifier
-                    .heightIn(min = 100.dp)
-                    .fillMaxWidth()
-                    .onFocusChanged {
-                        if (it.isFocused) {
-                            coroutineScope.launch {
-                                viewRequester.bringIntoViewDelayed()
-                            }
-                        }
-                    },
             )
         }
     }

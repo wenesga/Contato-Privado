@@ -48,14 +48,6 @@ internal val showContactTypeInListEntry = SettingsEntry(
     key = booleanPreferencesKey("showContactTypeInList"),
     defaultValue = defaultSettings.showContactTypeInList
 )
-internal val showExtraButtonsInEditScreenEntry = SettingsEntry(
-    key = booleanPreferencesKey("showExtraButtonsInEditScreen"),
-    defaultValue = defaultSettings.showExtraButtonsInEditScreen
-)
-internal val invertTopAndBottomBarsEntry = SettingsEntry(
-    key = booleanPreferencesKey("invertTopAndBottomBars"),
-    defaultValue = defaultSettings.invertTopAndBottomBars
-)
 internal val incomingCallsOnLockScreenEntry = SettingsEntry(
     key = booleanPreferencesKey("showIncomingCallsOnLockScreen"),
     defaultValue = defaultSettings.showIncomingCallsOnLockScreen
@@ -168,6 +160,11 @@ internal val backupFolderEntry = SettingsEntry(
 )
 internal val lastBackupDateEntry = DateSettingsEntry(
     key = stringPreferencesKey("lastBackupDate"),
+    defaultValue = LocalDate.MIN
+)
+
+internal val lastSuccessfulBackupDateEntry = DateSettingsEntry(
+    key = stringPreferencesKey("lastSuccessfulBackupDate"),
     defaultValue = LocalDate.MIN
 )
 internal val backupEncryptionEnabledEntry = SettingsEntry(

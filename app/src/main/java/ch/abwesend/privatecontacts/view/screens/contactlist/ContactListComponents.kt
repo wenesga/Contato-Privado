@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactlist
 
+import com.wenes.tema.relevoCartao
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -216,10 +217,10 @@ private fun Contact(
     Surface(
         shape = shape,
         color = background,
-        shadowElevation = 3.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .clipShadowBetweenRows(isFirst = isFirst, isLast = row.isLastOfGroup),
+            .clipShadowBetweenRows(isFirst = isFirst, isLast = row.isLastOfGroup)
+            .relevoCartao(shape, topo = isFirst, base = row.isLastOfGroup),
     ) {
         Column(
             modifier = Modifier.combinedClickable(

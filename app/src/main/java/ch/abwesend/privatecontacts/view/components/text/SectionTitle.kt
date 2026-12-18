@@ -26,15 +26,6 @@ fun SectionTitle(@StringRes titleRes: Int, addTopPadding: Boolean = true) {
 }
 
 @Composable
-fun SectionSubtitle(@StringRes titleRes: Int, addTopPadding: Boolean = true) {
-    SectionTitleLike(
-        titleRes = titleRes,
-        style = MaterialTheme.typography.titleLarge,
-        addTopPadding = addTopPadding,
-    )
-}
-
-@Composable
 private fun SectionTitleLike(
     @StringRes titleRes: Int,
     style: TextStyle,

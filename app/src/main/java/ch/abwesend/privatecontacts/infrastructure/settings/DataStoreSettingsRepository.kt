@@ -90,14 +90,6 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         get() = currentSettings.showContactTypeInList
         set(value) = dataStore.setValue(showContactTypeInListEntry, value)
 
-    override var showExtraButtonsInEditScreen: Boolean
-        get() = currentSettings.showExtraButtonsInEditScreen
-        set(value) { dataStore.setValue(showExtraButtonsInEditScreenEntry, value) }
-
-    override var invertTopAndBottomBars: Boolean
-        get() = currentSettings.invertTopAndBottomBars
-        set(value) { dataStore.setValue(invertTopAndBottomBarsEntry, value) }
-
     override var showIncomingCallsOnLockScreen: Boolean
         get() = currentSettings.showIncomingCallsOnLockScreen
         set(value) = dataStore.setValue(incomingCallsOnLockScreenEntry, value)
@@ -166,6 +158,12 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         get() = currentSettings.lastBackupDate
         set(value) {
             dataStore.setDateValue(lastBackupDateEntry, value)
+        }
+
+    override var lastSuccessfulBackupDate: LocalDate
+        get() = currentSettings.lastSuccessfulBackupDate
+        set(value) {
+            dataStore.setDateValue(lastSuccessfulBackupDateEntry, value)
         }
 
     override var backupEncryptionEnabled: Boolean
@@ -240,8 +238,6 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         appLanguage = settings.appLanguage
         orderByFirstName = settings.orderByFirstName
         showContactTypeInList = settings.showContactTypeInList
-        showExtraButtonsInEditScreen = settings.showExtraButtonsInEditScreen
-        invertTopAndBottomBars = settings.invertTopAndBottomBars
         showIncomingCallsOnLockScreen = settings.showIncomingCallsOnLockScreen
         showInitialAppInfoDialog = settings.showInitialAppInfoDialog
         showWhatsAppButtons = settings.showWhatsAppButtons
@@ -261,6 +257,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         backupContactScope = settings.backupContactScope
         backupFolder = settings.backupFolder
         lastBackupDate = settings.lastBackupDate
+        lastSuccessfulBackupDate = settings.lastSuccessfulBackupDate
         backupEncryptionEnabled = settings.backupEncryptionEnabled
         backupPasswordEncrypted = settings.backupPasswordEncrypted
         numberOfBackupsToKeep = settings.numberOfBackupsToKeep

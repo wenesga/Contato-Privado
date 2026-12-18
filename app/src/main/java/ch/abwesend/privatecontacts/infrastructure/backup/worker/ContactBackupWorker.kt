@@ -126,6 +126,7 @@ class ContactBackupWorker(
 
             if (success) {
                 logger.debug("Periodic backup completed successfully")
+                Settings.repository.lastSuccessfulBackupDate = LocalDate.now()
                 cleanupOldBackups(settings.numberOfBackupsToKeep, documentFolder)
                 Result.success()
             } else {

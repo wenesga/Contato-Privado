@@ -6,7 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.settings
 
-import androidx.compose.foundation.layout.Box
+import com.wenes.tema.relevoCartao
 import ch.abwesend.privatecontacts.view.components.inputs.DropDownField
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
@@ -21,17 +21,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,13 +35,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.domain.util.doIf
-import ch.abwesend.privatecontacts.view.components.buttons.InfoIconButton
-import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
-import ch.abwesend.privatecontacts.view.components.dialogs.OkDialogTexts
 import ch.abwesend.privatecontacts.view.model.DropDownOption
 import ch.abwesend.privatecontacts.view.util.disabledContentColor
 import ch.abwesend.privatecontacts.view.util.normalContentColor
-import com.wenes.tema.textoDestaque
 
 object SettingsComponents {
     @Composable
@@ -63,12 +55,8 @@ object SettingsComponents {
     @Composable
     fun SettingsCategory(
         @StringRes titleRes: Int,
-        @StringRes infoPopupText: Int? = null,
-        hideInfoPopup: Boolean = false,
         content: @Composable ColumnScope.() -> Unit,
     ) {
-        var showInfoPopup: Boolean by remember { mutableStateOf(false) }
-
         Column {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -81,27 +69,16 @@ object SettingsComponents {
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
-                infoPopupText?.takeIf { !hideInfoPopup }?.let {
-                    InfoIconButton { showInfoPopup = true }
-                }
             }
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = 3.dp,
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxWidth().relevoCartao(RoundedCornerShape(16.dp))
                     .animateContentSize(animationSpec = tween(durationMillis = 320)),
             ) {
                 Column(content = content)
             }
-        }
-
-        if (showInfoPopup && infoPopupText != null) {
-            OkDialog(
-                title = titleRes,
-                text = infoPopupText,
-            ) { showInfoPopup = false }
         }
     }
 
@@ -111,11 +88,9 @@ object SettingsComponents {
         @StringRes description: Int?,
         value: Boolean,
         enabled: Boolean = true,
-        infoDialogTexts: OkDialogTexts? = null,
         onValueChanged: (Boolean) -> Unit,
     ) {
         val textColor = if (enabled) normalContentColor() else disabledContentColor()
-        var showInfoDialog: Boolean by remember { mutableStateOf(false) }
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -130,20 +105,12 @@ object SettingsComponents {
                 description?.let { SettingsDescription(descriptionRes = it, textColor = textColor) }
             }
 
-            if (infoDialogTexts != null) {
-                InfoIconButton { showInfoDialog = true }
-            }
-
             Switch(
                 checked = value,
                 enabled = enabled,
                 onCheckedChange = onValueChanged,
                 modifier = Modifier.padding(start = 10.dp)
             )
-        }
-
-        if (infoDialogTexts != null && showInfoDialog) {
-            OkDialog(texts = infoDialogTexts) { showInfoDialog = false }
         }
     }
 
@@ -154,25 +121,19 @@ object SettingsComponents {
         value: T,
         options: List<DropDownOption<T>>,
         enabled: Boolean = true,
-        trailingContent: (@Composable () -> Unit)? = null,
         onValueChanged: (T) -> Unit,
     ) {
         val textColor = if (enabled) normalContentColor() else disabledContentColor()
 
         // caixa de seleção igual à dos formulários (Importar como): seta para baixo e lista suspensa
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.weight(1f)) {
-                    DropDownField(
-                        labelRes = label,
-                        value = value,
-                        options = options,
-                        enabled = enabled,
-                        onValueChanged = onValueChanged,
-                    )
-                }
-                trailingContent?.invoke()
-            }
+            DropDownField(
+                labelRes = label,
+                value = value,
+                options = options,
+                enabled = enabled,
+                onValueChanged = onValueChanged,
+            )
             description?.let {
                 Spacer(modifier = Modifier.height(4.dp))
                 SettingsDescription(descriptionRes = it, textColor = textColor)

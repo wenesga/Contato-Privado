@@ -10,9 +10,13 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,16 +30,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.wenes.tema.relevoBotao
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 data class SegmentedOption<T>(val value: T, val label: String, val icon: ImageVector? = null)
 
@@ -66,56 +69,64 @@ fun <T> SegmentedSelector(
     val selectedContent = MaterialTheme.colorScheme.onPrimary
     val unselectedContent = MaterialTheme.colorScheme.onSurfaceVariant
 
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(SEGMENT_GAP),
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .padding(6.dp)
-            .drawBehind {
-                val gap = SEGMENT_GAP.toPx()
-                val count = options.size.coerceAtLeast(1)
-                val itemWidth = (size.width - gap * (count - 1)) / count
-                drawRoundRect(
-                    color = indicatorColor,
-                    topLeft = Offset(currentPosition() * (itemWidth + gap), 0f),
-                    size = Size(itemWidth, size.height),
-                    cornerRadius = CornerRadius(SEGMENT_RADIUS.toPx()),
-                )
-            }
     ) {
-        options.forEachIndexed { index, option ->
-            val isSelected = index == selectedIndex
-            val closeness = (1f - abs(index - currentPosition())).coerceIn(0f, 1f)
-            val contentColor = lerp(unselectedContent, selectedContent, closeness)
-
-            Row(
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+        // o destaque é uma peça própria, atrás dos nomes, para receber o relevo
+        BoxWithConstraints(modifier = Modifier.matchParentSize()) {
+            val count = options.size.coerceAtLeast(1)
+            val itemWidth = (maxWidth - SEGMENT_GAP * (count - 1)) / count
+            val shape = RoundedCornerShape(SEGMENT_RADIUS)
+            Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(SEGMENT_RADIUS))
-                    .selectable(selected = isSelected, role = Role.Tab) { onSelected(option.value) }
-                    .padding(vertical = 10.dp, horizontal = 8.dp)
-            ) {
-                option.icon?.let { icon ->
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = contentColor,
-                        modifier = Modifier.size(18.dp),
+                    .offset { IntOffset((currentPosition() * (itemWidth + SEGMENT_GAP).toPx()).roundToInt(), 0) }
+                    .width(itemWidth)
+                    .fillMaxHeight()
+                    .relevoBotao(shape)
+                    .clip(shape)
+                    .background(indicatorColor)
+            )
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(SEGMENT_GAP),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            options.forEachIndexed { index, option ->
+                val isSelected = index == selectedIndex
+                val closeness = (1f - abs(index - currentPosition())).coerceIn(0f, 1f)
+                val contentColor = lerp(unselectedContent, selectedContent, closeness)
+
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(SEGMENT_RADIUS))
+                        .selectable(selected = isSelected, role = Role.Tab) { onSelected(option.value) }
+                        .padding(vertical = 10.dp, horizontal = 8.dp)
+                ) {
+                    option.icon?.let { icon ->
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = contentColor,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                    Text(
+                        text = option.label,
+                        color = contentColor,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
                 }
-                Text(
-                    text = option.label,
-                    color = contentColor,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
         }
     }

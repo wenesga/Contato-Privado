@@ -56,12 +56,11 @@ data class TestSettings(
     override var showReviewDialog: Boolean = currentSettings.showReviewDialog
     override var defaultExternalContactAccount: ContactAccount = currentSettings.defaultExternalContactAccount
     override var defaultVCardVersion: VCardVersion = currentSettings.defaultVCardVersion
-    override var showExtraButtonsInEditScreen: Boolean = currentSettings.showExtraButtonsInEditScreen
-    override var invertTopAndBottomBars: Boolean = currentSettings.invertTopAndBottomBars
     override var backupFrequency: BackupFrequency = currentSettings.backupFrequency
     override var backupContactScope: BackupContactScope = currentSettings.backupContactScope
     override var backupFolder: String = currentSettings.backupFolder
     override var lastBackupDate: LocalDate = currentSettings.lastBackupDate
+    override var lastSuccessfulBackupDate: LocalDate = currentSettings.lastSuccessfulBackupDate
     override var backupEncryptionEnabled: Boolean = currentSettings.backupEncryptionEnabled
     override var backupPasswordEncrypted: String = currentSettings.backupPasswordEncrypted
     override var numberOfBackupsToKeep: NumberOfBackupsToKeep = currentSettings.numberOfBackupsToKeep

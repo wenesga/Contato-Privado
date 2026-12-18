@@ -1,5 +1,6 @@
 package ch.abwesend.privatecontacts.view.components
 
+import com.wenes.tema.relevoCartao
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,18 +13,19 @@ import androidx.compose.ui.unit.dp
 
 /**
  * A [Card] with the app-wide customizations applied: rounded corners, [MaterialTheme.colorScheme.surfaceContainerHigh]
- * as container color, a slight elevation and a small outer padding.
+ * as container color, a matte relief and a small outer padding.
  */
 @Composable
 fun CustomCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val shape = RoundedCornerShape(16.dp)
     Card(
-        modifier = modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(16.dp),
+        modifier = modifier.padding(horizontal = 8.dp, vertical = 6.dp).relevoCartao(shape),
+        shape = shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         content = content,
     )
 }

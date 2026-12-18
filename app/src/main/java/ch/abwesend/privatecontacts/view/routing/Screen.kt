@@ -7,35 +7,30 @@
 package ch.abwesend.privatecontacts.view.routing
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.Output
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import ch.abwesend.privatecontacts.R
 
 /**
  * [selfInitializing] if false, the screen needs data to be passed from the previous screen.
- * [isTab] should only be true if [selfInitializing] is true.
  */
 enum class Screen(
     val titleRes: Int,
     val icon: ImageVector,
     val key: String,
     val selfInitializing: Boolean,
-    /** aparece na barra de abas de baixo */
-    val isTab: Boolean,
 ) {
     ContactList(
         titleRes = R.string.screen_contact_list,
         icon = Icons.Default.Contacts,
         key = "ContactListScreen",
         selfInitializing = true,
-        isTab = true,
     ),
 
     ContactGroups(
@@ -43,7 +38,6 @@ enum class Screen(
         icon = Icons.Filled.Groups,
         key = "ContactGroupsScreen",
         selfInitializing = true,
-        isTab = true,
     ),
 
     ImportExport(
@@ -51,7 +45,6 @@ enum class Screen(
         icon = Icons.Default.Backup,
         key = "ImportExportScreen",
         selfInitializing = true,
-        isTab = true,
     ),
 
     Settings(
@@ -59,7 +52,6 @@ enum class Screen(
         icon = Icons.Default.Settings,
         key = "SettingsScreen",
         selfInitializing = true,
-        isTab = true,
     ),
 
     Introduction(
@@ -67,7 +59,6 @@ enum class Screen(
         icon = Icons.Default.Lightbulb,
         key = "Introduction",
         selfInitializing = true,
-        isTab = false,
     ),
 
     AboutTheApp(
@@ -75,7 +66,6 @@ enum class Screen(
         icon = Icons.Default.Info,
         key = "AboutTheAppScreen",
         selfInitializing = true,
-        isTab = false,
     ),
 
     ContactDetail(
@@ -83,7 +73,6 @@ enum class Screen(
         icon = Icons.Default.ContactPage,
         key = "ContactDetailScreen",
         selfInitializing = false,
-        isTab = false,
     ),
 
     ContactEdit(
@@ -91,11 +80,5 @@ enum class Screen(
         icon = Icons.Default.ContactPage,
         key = "ContactEditScreen",
         selfInitializing = false,
-        isTab = false,
     );
-
-    companion object {
-        val tabScreens: List<Screen> =
-            entries.filter { it.isTab && it.selfInitializing }
-    }
 }

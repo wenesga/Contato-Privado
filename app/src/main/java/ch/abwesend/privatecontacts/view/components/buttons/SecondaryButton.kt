@@ -6,6 +6,8 @@
 
 package ch.abwesend.privatecontacts.view.components.buttons
 
+import androidx.compose.foundation.layout.heightIn
+import com.wenes.tema.relevoBotao
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -31,12 +33,13 @@ fun SecondaryButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val shape = RoundedCornerShape(12.dp)
     Button(
         colors = secondaryButtonColors(),
-        shape = RoundedCornerShape(12.dp),
+        shape = shape,
         elevation = null,
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = 48.dp).relevoBotao(shape, enabled),
         enabled = enabled,
         content = content,
     )

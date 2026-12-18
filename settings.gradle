@@ -16,6 +16,6 @@ rootProject.name = "Contato Privado"
 include ":app"
 include ':google_address_lib'
 
-// Módulo de tema padrão dos apps do Wenes (pasta ao lado, em D:\REPOSITÓRIO\Tema-Padrao)
+// Módulo de tema padrão dos apps do Wenes (pasta ao lado, em D:\REPOSITORIO\Tema-Padrao)
 include ':tema'
 project(':tema').projectDir = file('../Tema-Padrao/tema')

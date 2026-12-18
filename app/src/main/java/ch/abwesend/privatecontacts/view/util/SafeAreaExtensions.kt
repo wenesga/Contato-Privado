@@ -20,10 +20,6 @@ import androidx.compose.ui.unit.dp
 fun getSafeAreaPadding(): PaddingValues = WindowInsets.safeContent.asPaddingValues()
 
 @Composable
-fun getSafeAreaPaddingTop(safeAreaPadding: PaddingValues = getSafeAreaPadding()): Dp =
-    safeAreaPadding.calculateTopPadding()
-
-@Composable
 fun getSafeAreaPaddingStart(safeAreaPadding: PaddingValues = getSafeAreaPadding()): Dp =
     safeAreaPadding.calculateStartPadding(LocalLayoutDirection.current)
 
@@ -32,34 +28,12 @@ fun getSafeAreaPaddingEnd(safeAreaPadding: PaddingValues = getSafeAreaPadding())
     safeAreaPadding.calculateEndPadding(LocalLayoutDirection.current)
 
 @Composable
-fun getSafeAreaPaddingBottom(safeAreaPadding: PaddingValues = getSafeAreaPadding()): Dp =
-    safeAreaPadding.calculateBottomPadding()
-
-@Composable
-fun Modifier.setTopBarSafeAreaPadding(
-    invertTopAndBottomBars: Boolean,
-    addHorizontalPadding: Boolean,
-    safeArea: PaddingValues = getSafeAreaPadding()
-): Modifier {
-    return background(MaterialTheme.colorScheme.surface)
-        .padding(
-            top = if (invertTopAndBottomBars) 0.dp else getSafeAreaPaddingTop(safeArea),
-            start = if (addHorizontalPadding) getSafeAreaPaddingStart(safeArea) else 0.dp,
-            end = if (addHorizontalPadding) getSafeAreaPaddingEnd(safeArea) else 0.dp,
-            bottom = if (invertTopAndBottomBars) getSafeAreaPaddingBottom(safeArea) else 0.dp
-        )
-}
-
-@Composable
 fun Modifier.setMainContentSafeAreaPadding(
-    invertTopAndBottomBars: Boolean,
     addHorizontalPadding: Boolean,
-    bottomBarHandlesInsets: Boolean = invertTopAndBottomBars,
+    bottomBarHandlesInsets: Boolean = false,
     safeArea: PaddingValues = getSafeAreaPadding()
 ): Modifier {
-    // In inverted mode the nav bar is handled by a Spacer inside the bottom bar, so only add
-    // IME padding to push the content above the keyboard. In normal mode safeArea already unions
-    // the IME inset, so its bottom padding covers the keyboard case.
+    // safeArea already unions the IME inset, so its bottom padding covers the keyboard case
     val bottomPadding = if (bottomBarHandlesInsets) {
         WindowInsets.ime.asPaddingValues().calculateBottomPadding()
     } else {
@@ -67,7 +41,6 @@ fun Modifier.setMainContentSafeAreaPadding(
     }
     return background(MaterialTheme.colorScheme.background)
         .padding(
-            top = if (invertTopAndBottomBars) safeArea.calculateTopPadding() else 0.dp,
             start = if (addHorizontalPadding) getSafeAreaPaddingStart(safeArea) else 0.dp,
             end = if (addHorizontalPadding) getSafeAreaPaddingEnd(safeArea) else 0.dp,
             bottom = bottomPadding,

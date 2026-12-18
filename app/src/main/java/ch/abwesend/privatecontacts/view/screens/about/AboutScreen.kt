@@ -5,6 +5,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.about
 
+import com.wenes.tema.relevoCartao
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -37,8 +38,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.BuildConfig
 import ch.abwesend.privatecontacts.R
-import ch.abwesend.privatecontacts.view.model.screencontext.IScreenContextBase
+import ch.abwesend.privatecontacts.view.model.screencontext.IScreenContextWithGenericNavigation
 import ch.abwesend.privatecontacts.view.routing.Screen.AboutTheApp
+import ch.abwesend.privatecontacts.view.routing.Screen.Introduction
 import ch.abwesend.privatecontacts.view.screens.BaseScreen
 import ch.abwesend.privatecontacts.view.util.openLink
 import kotlin.contracts.ExperimentalContracts
@@ -50,7 +52,7 @@ private const val ORIGINAL_PROJECT_URL = "https://github.com/fgubler/PrivateCont
 @ExperimentalContracts
 object AboutScreen {
     @Composable
-    fun Screen(screenContext: IScreenContextBase) {
+    fun Screen(screenContext: IScreenContextWithGenericNavigation) {
         val context = LocalContext.current
         BaseScreen(screenContext = screenContext, selectedScreen = AboutTheApp) { padding ->
             Column(
@@ -61,6 +63,7 @@ object AboutScreen {
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 Header()
+                IntroductionEntry { screenContext.navigateToSelfInitializingScreen(Introduction) }
                 Credits(context)
                 LegalDisclaimer()
             }
@@ -96,6 +99,26 @@ object AboutScreen {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+
+    @Composable
+    private fun IntroductionEntry(onClick: () -> Unit) {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth().relevoCartao(RoundedCornerShape(16.dp)),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier
+                    .clickable(onClick = onClick)
+                    .padding(16.dp),
+            ) {
+                Icon(imageVector = Introduction.icon, contentDescription = null)
+                Text(text = stringResource(id = Introduction.titleRes))
+            }
         }
     }
 
@@ -152,8 +175,7 @@ object AboutScreen {
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().relevoCartao(RoundedCornerShape(16.dp)),
             ) { content() }
         }
     }

@@ -9,7 +9,6 @@
 <resources>
     <string name="app_name">Contactos Privados</string>
     <string name="app_name_calculator">Calculadora</string>
-    <string name="greetings_from_the_developer">Un saludo del desarrollador, Florian.</string>
 
     <string name="screen_contact_list">Contactos</string>
     <string name="screen_contact_groups">Grupos de contacto</string>
@@ -17,7 +16,6 @@
     <string name="screen_about_the_app">Acerca de</string>
     <string name="screen_introduction">Introducción</string>
     <string name="screen_import_export">Importar / Exportar</string>
-    <string name="screen_import_from_intent">Importar contactos</string>
     <string name="screen_contact_details">Detalles del contacto</string>
     <string name="screen_contact_edit">Editar contacto</string>
     <string name="screen_contact_edit_create">Crear contacto</string>
@@ -28,7 +26,6 @@
     <string name="no_contact_selected_error">No se pudo cargar el contacto</string>
     <string name="failed_to_import_contacts">No se pudieron importar los contactos</string>
 
-    <string name="menu">Abrir menú</string>
     <string name="save">Guardar</string>
     <string name="cancel">Cancelar</string>
     <string name="remove">Eliminar</string>
@@ -37,28 +34,20 @@
     <string name="yes">Sí</string>
     <string name="no">No</string>
     <string name="search">Buscar</string>
-    <string name="info">Información</string>
     <string name="back">Atrás</string>
     <string name="edit">Editar</string>
     <string name="done">Hecho</string>
     <string name="important">Importante</string>
-    <string name="more_actions">Más acciones</string>
     <string name="expand">Expandir</string>
-    <string name="compress">Contraer</string>
     <string name="add">Añadir</string>
-    <string name="send">Enviar</string>
-    <string name="success">Éxito</string>
-    <string name="failure">Error</string>
     <string name="copied_to_clipboard">Copiado al portapapeles</string>
     <string name="try_again">Intentar de nuevo</string>
     <string name="refresh">Actualizar</string>
-    <string name="login">Iniciar sesión</string>
     <string name="error">Error</string>
     <string name="errors">Errores</string>
     <string name="unknown_error">Error desconocido</string>
     <string name="unexpected_error">Error inesperado</string>
     <string name="unexpected_error_apology">Se ha producido un error inesperado. Lamentamos los inconvenientes.</string>
-    <string name="validation_error">Error de validación</string>
     <string name="validation_errors">Errores de validación</string>
     <string name="unable_to_delete_contact">No se pudo eliminar el contacto</string>
     <string name="unable_to_save_contact">No se pudo guardar el contacto</string>
@@ -66,13 +55,10 @@
     <string name="unable_to_resolve_existing_contact">No se pudo resolver el contacto existente</string>
     <string name="contact_creation_id_collision">Ya existe un contacto con este ID: probablemente se trate de un problema interno de la aplicación. Lamentamos las molestias.</string>
     <string name="unable_to_resolve_contact">No se pudo cargar el contacto</string>
-    <string name="unable_to_create_contact_groups">Uno o varios grupos de contacto no se pudieron añadir</string>
     <string name="unable_to_update_contact_group">No se pudo guardar el grupo de contacto</string>
     <string name="unable_to_delete_contact_group">No se pudo eliminar el grupo de contacto</string>
     <string name="not_yet_implemented_for_external_error">Lo sentimos, esta función aún no está disponible para contactos “normales” de Android</string>
     <string name="not_yet_implemented_for_internal_error">Lo sentimos, esta función aún no está disponible para contactos secretos</string>
-    <string name="error_report_sent_confirmation">Informe de error enviado a los desarrolladores</string>
-    <string name="feature_not_yet_implemented">Lo sentimos, esta función aún no está implementada</string>
     <string name="please_wait">Por favor, espera</string>
 
     <string name="do_not_show_again">No volver a mostrar</string>
@@ -85,7 +71,6 @@
     <string name="public_contact_explanation">Los contactos públicos se guardan en la base de datos estándar de Android y pueden ser accedidos por otras apps</string>
     <string name="type_personal">Personal</string>
     <string name="type_business">Profesional</string>
-    <string name="type_mobile_business">Móvil profesional</string>
     <string name="type_mobile">Móvil</string>
     <string name="type_other">Otro</string>
     <string name="type_custom">Personalizado</string>
@@ -108,9 +93,6 @@
 
     <string name="define_custom_type">Definir tipo personalizado</string>
 
-    <string name="navigation">Navegación</string>
-    <string name="loading_contacts">Cargando contactos</string>
-    <string name="loading_contact">Cargando contacto</string>
     <string name="reload_data">Recargar datos</string>
     <string name="reload_contact">Recargar contacto</string>
 
@@ -122,23 +104,15 @@
     <string name="middle_name">Segundo nombre</string>
     <string name="name_prefix">Prefijo</string>
     <string name="name_suffix">Sufijo</string>
-    <string name="first_name_colon">Nombre:</string>
-    <string name="last_name_colon">Apellido:</string>
-    <string name="nickname_colon">Apodo:</string>
-    <string name="middle_name_colon">Segundo nombre:</string>
-    <string name="name_prefix_colon">Prefijo:</string>
-    <string name="name_suffix_colon">Sufijo:</string>
     <string name="image">Imagen</string>
     <string name="notes">Notas</string>
     <string name="contact_groups">Grupos</string>
     <string name="visibility">Visibilidad</string>
     <string name="call_blocking">Bloqueo de llamadas</string>
     <string name="block_contact">Bloquear contacto</string>
-    <string name="block_contact_info_title">Contacto bloqueado</string>
     <string name="block_contact_info_text">Las llamadas de un contacto marcado como \"bloqueado\" se bloquearán automáticamente.</string>
     <string name="contact_blocked">El contacto está bloqueado</string>
     <string name="settings_entry_allow_blocking_contacts">Permitir bloquear contactos</string>
-    <string name="visibility_colon">Visibilidad:</string>
 
     <string name="phone_number">Número de teléfono</string>
     <string name="phone_numbers">Números de teléfono</string>
@@ -155,7 +129,6 @@
     <string name="month">Mes</string>
     <string name="day">Día</string>
     <string name="year_optional">Año (opcional)</string>
-    <string name="invalid_date">Fecha inválida</string>
     <string name="add_event_date">Añadir fecha de evento</string>
     <string name="edit_event_date">Editar fecha de evento</string>
     <string name="no_year">Sin año</string>
@@ -164,10 +137,8 @@
 
     <string name="no_contact_groups_set">Este contacto no pertenece a ningún grupo</string>
     <string name="no_contact_groups_exist">No hay grupos de contacto definidos. Crea uno.</string>
-    <string name="add_contact_to_groups_title">Añadir a grupos</string>
     <string name="contact_groups_load_error">No se pudieron cargar los grupos de contacto. Inténtalo de nuevo</string>
     <string name="create_contact_group">Crear grupo de contactos</string>
-    <string name="contact_group">Grupo de contactos</string>
     <string name="filter">Filtro</string>
     <string name="clear_filter">Quitar filtro</string>
     <string name="new_contact_group_title">Nuevo grupo de contactos</string>
@@ -190,7 +161,6 @@
 
     <string name="contact_list_bulk_mode_title">%1$s elementos seleccionados</string>
 
-    <string name="show_additional_fields">Mostrar campos adicionales</string>
     <string name="whatsapp_confirmation_title">¿Abrir WhatsApp?</string>
     <string name="whatsapp_confirmation_text">¿Deseas iniciar un chat de WhatsApp con este número?\n\nSolo se compartirá el número con WhatsApp. Ningún otro dato del contacto será transmitido.</string>
 
@@ -234,7 +204,6 @@
     <string name="make_contacts_public_title">Hacer contactos “Públicos”</string>
 
     <string name="type_change_progress">Cambiando visibilidad del contacto</string>
-    <string name="type_change_partial_error">Ocurrió un error. %1$s de %2$s contactos no se modificaron.</string>
     <string name="type_change_full_error">Ningún contacto se pudo modificar.</string>
 
     <string name="type_change_create_new_contact_error">No se pudo crear el nuevo contacto. El anterior se conserva para evitar pérdida de datos.</string>
@@ -255,33 +224,14 @@
     <string name="show_caller_information_text">Para mostrar información del contacto durante llamadas entrantes, se requieren permisos específicos.\n\nSe utilizarán únicamente para identificar números mediante los contactos guardados.</string>
     <string name="activate_feature">¿Quieres activar esta función ahora?</string>
 
-    <string name="privacy_advertisement_id_title">ID publicitario</string>
-    <string name="advertisement_id_information_text">Es posible que hayas notado que la app accede al “ID publicitario” de tu dispositivo. Sabemos que esto puede parecer contradictorio para una aplicación centrada en la privacidad.\n\nLamentablemente, esta ID es requerida por Crashlytics para recibir informes de errores. Sin dichos informes, no podemos corregir fallos. Este ID no se usa para anuncios ni rastreo.\n\nRecomendamos restablecer este identificador desde los ajustes del sistema para mejorar tu privacidad general.</string>
-
-    <string name="show_android_contacts">¿Mostrar contactos públicos?</string>
-    <string name="show_android_contacts_text">Para gestionar también los contactos de la aplicación de contactos estándar de Android, se necesitan permisos adicionales.\n\nSi solo utilizas esta app para contactos secretos, esos permisos no son necesarios.</string>
-
     <string name="incoming_call_title">Llamada entrante</string>
     <string name="incoming_call_text_single_match">“%1$s” te está llamando.</string>
     <string name="incoming_call_text_multiple_matches">%1$s o %2$s te llama. El número %3$s coincide con estos contactos.</string>
     <string name="incoming_call_channel_title">Llamada entrante</string>
     <string name="incoming_call_channel_description">Notificaciones para llamadas que coinciden con contactos almacenados.</string>
-    <string name="blocked_call_notification_title">Llamada bloqueada</string>
     <string name="blocked_call_notification_text">La llamada de %1$s ha sido bloqueada porque el número está bloqueado o no está en tus contactos.</string>
 
-    <string name="about_app_title">Acerca de la app</string>
     <string name="about_app_description">Esta app está diseñada para guardar contactos que no deben ser compartidos con otras apps de tu teléfono.</string>
-    <string name="contact_developers_title">Contactar con los desarrolladores</string>
-    <string name="contact_developers_text">Agradecemos tus comentarios para poder seguir mejorando la app.</string>
-    <string name="play_store_entry">Entrada en Play Store</string>
-    <string name="in_app_review">Calificar la app</string>
-    <string name="github_page">Página en GitHub</string>
-    <string name="user_guide">Guía de usuario</string>
-    <string name="technical_explanations">Explicaciones técnicas</string>
-    <string name="report_error_github">Informar de un error en GitHub</string>
-    <string name="report_error">Informar de un error</string>
-    <string name="write_email">Escribir un correo</string>
-    <string name="privacy_title">Declaración de privacidad</string>
     <string name="legal_disclaimer_title">Aviso legal</string>
     <string name="legal_disclaimer_text">Este software se proporciona “tal cual”. Los desarrolladores no se responsabilizan de posibles daños derivados del uso de la app.</string>
     <string name="legal_disclaimer_whatsapp_title">WhatsApp</string>
@@ -307,25 +257,18 @@
     <string name="settings_category_ux">Apariencia</string>
     <string name="settings_category_contacts">Lista de contactos</string>
     <string name="settings_category_default_values">Valores predeterminados</string>
-    <string name="settings_category_miscellaneous">Varios</string>
     <string name="settings_category_security">Seguridad</string>
     <string name="settings_category_periodic_backup">Copia de seguridad periódica</string>
     <string name="settings_category_call_detection">Detección de llamadas</string>
     <string name="settings_category_call_detection_excuse">Lamentablemente, la detección de llamadas no está disponible en Android 9 debido a las restricciones impuestas por Google. Esta función funciona en otras versiones. Lamentamos el inconveniente.</string>
     <string name="settings_category_privacy">Privacidad</string>
 
-    <string name="settings_info_dialog_call_detection">La detección de llamadas depende del fabricante del teléfono y de la versión de Android.\n\nPor tanto, puede que no sea tan fiable como otras funciones. Si notas algún comportamiento extraño, háznoslo saber (ver la pantalla “Acerca de”).\n\nGracias y disculpas por cualquier molestia.</string>
     <string name="settings_info_dialog_android_contacts_permission">Si anteriormente rechazaste este permiso desde el sistema Android, algunas versiones no volverán a mostrar la solicitud automáticamente.\n\nEn ese caso, ve a los Ajustes del sistema, abre “Aplicaciones”, selecciona esta app y concede el permiso manualmente.\n\nLamentamos los inconvenientes.</string>
-    <string name="settings_entry_app_theme">Tema de la aplicación</string>
     <string name="settings_entry_app_language">Idioma de la aplicación</string>
-    <string name="settings_entry_add_safe_area_padding">Usar solo áreas seguras</string>
-    <string name="settings_entry_add_safe_area_padding_description">Agrega márgenes alrededor del contenido para garantizar la visibilidad y accesibilidad.</string>
     <string name="settings_entry_second_tab">Segunda pestaña</string>
     <string name="settings_entry_second_tab_description">La primera pestaña muestra solo contactos secretos. Esta configuración define el contenido de la segunda.</string>
     <string name="settings_entry_order_by_first_name">Ordenar por nombre</string>
     <string name="settings_entry_show_contact_types_on_contact_list">Mostrar tipo de contacto en la lista</string>
-    <string name="settings_entry_show_extra_buttons_in_edit_screen">Mostrar botón de guardado adicional</string>
-    <string name="settings_entry_invert_top_and_bottom_bars">Mostrar barra de navegación abajo</string>
     <string name="settings_entry_show_whatsapp_buttons">Mostrar botones de WhatsApp</string>
     <string name="settings_entry_show_whatsapp_buttons_description">Añade botones en los detalles del contacto para iniciar chat por WhatsApp.</string>
     <string name="settings_entry_default_contact_type">Tipo de contacto predeterminado</string>
@@ -338,44 +281,22 @@
     <string name="settings_entry_show_calls_on_lockscreen_description">Muestra información de llamadas incluso cuando la pantalla está bloqueada.</string>
     <string name="settings_entry_block_unknown_calls">Bloquear llamadas de números desconocidos</string>
     <string name="settings_entry_block_unknown_calls_description">Bloquea llamadas entrantes de números que no están en tus contactos.</string>
-    <string name="settings_entry_block_unknown_calls_info_dialog_title">Bloqueo de llamadas desconocidas</string>
-    <string name="settings_entry_block_unknown_calls_info_dialog_message">Para bloquear llamadas de números desconocidos, la app debe tener en cuenta los números guardados tanto en tus contactos secretos como en tus contactos públicos.\n\nPara ello necesitamos el permiso para leer los contactos de tu teléfono. Sin este permiso no podemos determinar de forma fiable si un número es desconocido y podríamos bloquear demasiadas llamadas.\n\nPor ese motivo, esta función solo está disponible si concedes ese permiso. Lamentamos las molestias.</string>
     <string name="settings_entry_show_android_contacts">Mostrar contactos de Android</string>
     <string name="settings_entry_show_android_contacts_description">También muestra contactos guardados en la app estándar de contactos de Android.</string>
     <string name="settings_entry_show_third_party_contact_accounts">Mostrar cuentas de contactos de terceros</string>
     <string name="settings_entry_show_third_party_contact_accounts_description">Mostrar cuentas de contactos además de Google y los contactos locales.</string>
     <string name="settings_entry_show_third_party_accounts_warning_dialog_title">Habilitar Cuentas de Contactos de Terceros</string>
     <string name="settings_entry_show_third_party_accounts_warning_dialog_message">Cuidado: ¡esta configuración es peligrosa y solo debería habilitarse si sabes lo que estás haciendo!\n\nHabilitarla te permitirá elegir CUALQUIER cuenta como destino para almacenar contactos públicos.\n\nEl problema es que la aplicación no puede determinar de manera confiable si una cuenta es realmente capaz de almacenar tus contactos.\n\nSi intentas almacenar un contacto en una cuenta que no admite hacerlo, esto podría llevarte a perder tus datos.\n\n¿Quieres continuar?</string>
-    <string name="settings_entry_show_third_party_accounts_info_dialog_title">Cuentas de Contactos de Terceros</string>
-    <string name="settings_entry_show_third_party_accounts_info_dialog_message">Cada vez que creas un contacto público o cuando cambias un contacto privado para hacerlo público, debes elegir la cuenta (por ejemplo, Google) en la que deseas almacenar el contacto público.\n\nEsta función avanzada te permite seleccionar cuentas de contacto de terceros proveedores en lugar de solo Google y los contactos locales del teléfono.</string>
-    <string name="settings_entry_error_reports">Enviar informes de error anónimos</string>
-    <string name="settings_entry_error_reports_description">Sin estos informes, no se pueden detectar fallos ni solucionarlos.</string>
     <string name="settings_entry_use_alternative_icon">Ocultar nombre e ícono de la app</string>
-    <string name="settings_entry_use_alternative_icon_description">Usa nombre e ícono alternativos para ocultar la finalidad real de la app (experimental).</string>
-    <string name="settings_entry_use_alternative_icon_info_dialog_text">Cambia el ícono y el nombre en el menú de aplicaciones y pantalla de inicio para disfrazar la app. Ten en cuenta que el nombre original seguirá visible en ajustes del sistema.\n\nLa app se mostrará como “Calculadora” con un ícono correspondiente.\n\nCambiar esta opción puede cerrar la aplicación.</string>
+    <string name="settings_entry_use_alternative_icon_info_dialog_text">Cambia el ícono y el nombre en el menú de aplicaciones y pantalla de inicio para disfrazar la app. Ten en cuenta que el nombre original seguirá visible en ajustes del sistema. La app se mostrará como “Calculadora” con un ícono correspondiente. Cambiar esta opción puede cerrar la aplicación.</string>
     <string name="settings_use_alternative_icon_and_name_success_confirmation">Nombre e ícono cambiados correctamente</string>
     <string name="settings_use_alternative_icon_and_name_failure_confirmation">No se pudo cambiar el nombre o el ícono</string>
     <string name="settings_entry_default_vcard_version">Versión VCF</string>
     <string name="settings_entry_default_vcard_version_description">Los contactos pueden exportarse en formato VCF.</string>
 
-    <string name="settings_action_copy_logs">Copiar registros al portapapeles</string>
-    <string name="export_logfile_today">Exportar registros de hoy</string>
-    <string name="log_file_exported">Registros exportados correctamente</string>
-    <string name="log_file_export_failed">No se pudo exportar el archivo de registro</string>
-
     <string name="settings_entry_enable_authentication">Bloqueo de la app</string>
     <string name="settings_entry_enable_authentication_description">Se requiere autenticación para usar esta aplicación.</string>
-    <string name="settings_entry_enable_authentication_info_dialog">Si se activa, se utilizará el sistema de desbloqueo de Android para la autenticación.\n\nSolo disponible si ya has configurado algún tipo de bloqueo en el dispositivo.</string>
 
-    <string name="settings_action_restore_default">Restablecer ajustes</string>
-    <string name="settings_action_restore_default_confirmation">¿Estás seguro de que deseas restablecer todos los ajustes predeterminados?</string>
-
-    <string name="settings_action_reset_database">Restablecer base de datos de contactos</string>
-    <string name="settings_action_reset_database_confirmation">¿Estás seguro de que deseas eliminar todos los contactos secretos? Los contactos públicos no se verán afectados.</string>
-
-    <string name="resetting_database">Restableciendo base de datos</string>
-    <string name="resetting_database_successful">Base de datos restablecida correctamente.</string>
-    <string name="resetting_database_failed">No se pudo restablecer la base de datos. Vuelve a intentarlo o contacta con los desarrolladores. También puedes borrar todos los datos de la app desde los ajustes del sistema.\n\nLamentamos los inconvenientes.</string>
     <string name="run_in_background">Ejecutar en segundo plano</string>
     <string name="version">Versión</string>
 
@@ -396,7 +317,6 @@
     <string name="import_contacts">Importar contactos</string>
     <string name="replace_existing_contacts_label">Reemplazar contactos existentes</string>
     <string name="replace_existing_contacts_description">Reemplaza un contacto existente si coincide con uno importado (mismo nombre e ID).</string>
-    <string name="select_file_to_import">Selecciona un archivo .vcf para importar</string>
     <string name="import_contacts_as">Importar contactos como</string>
     <string name="import_contacts_progress">Importando contactos</string>
     <string name="import_complete_title">Importación completada</string>
@@ -422,9 +342,7 @@
     <string name="export_title">Exportar</string>
     <string name="export_contact">Exportar contacto</string>
     <string name="export_contacts">Exportar contactos</string>
-    <string name="select_file_to_export_to">Selecciona un archivo .vcf para exportar</string>
     <string name="contact_type_to_export">Tipo de contacto a exportar</string>
-    <string name="export_file_selected">Archivo de exportación seleccionado</string>
     <string name="file_writing_failed">No se pudo escribir el archivo</string>
     <string name="no_contacts_to_export">No hay contactos para exportar</string>
     <string name="export_failed_title">Error al exportar</string>
@@ -433,7 +351,6 @@
     <string name="export_complete_title">Exportación completada</string>
     <string name="export_failed_contacts">Contactos no exportados:</string>
 
-    <string name="backup_title">Copia de seguridad periódica</string>
     <string name="backup_frequency_label">Frecuencia de copia de seguridad</string>
     <string name="backup_frequency_disabled">Desactivada</string>
     <string name="backup_frequency_daily">Diaria</string>
@@ -468,17 +385,12 @@
     <string name="backup_file_creation_failed_error">Copia de seguridad automática fallida: no se pudo crear el archivo de copia de seguridad.</string>
     <string name="backup_worker_failed_unexpectedly_error">%1$s falló inesperadamente.</string>
     <string name="backup_encryption_enabled_label">Cifrar copias de seguridad</string>
-    <string name="backup_encryption_enabled_description">Proteger los archivos de copia de seguridad con una contraseña</string>
-    <string name="backup_encryption_info_dialog_title">Copias de seguridad cifradas</string>
     <string name="backup_encryption_info_dialog_message">Los archivos de copia de seguridad pueden protegerse con una contraseña de tu elección.\n\nIMPORTANTE: No existe ningún mecanismo para restablecer la contraseña. Si olvidas la contraseña, los datos de los archivos de copia de seguridad cifrados se perderán de forma permanente.</string>
     <string name="backup_encryption_password_dialog_title">Contraseña de cifrado de copia de seguridad</string>
     <string name="backup_encryption_password_label">Contraseña</string>
     <string name="backup_encryption_password_confirmation_label">Confirmar contraseña</string>
     <string name="password_confirmation_mismatch_error">Las contraseñas deben ser idénticas</string>
-    <string name="backup_encryption_password_empty_error">Por favor, introduce una contraseña para activar el cifrado.</string>
     <string name="backup_encryption_password_recovery_failed_error">No se ha podido recuperar la contraseña de cifrado para las copias de seguridad periódicas. Se ha desactivado el cifrado: establece una nueva contraseña para volver a activarlo.</string>
-    <string name="backup_manage_in_settings_description">Las copias de seguridad periódicas se pueden configurar en los Ajustes.</string>
-    <string name="backup_go_to_settings">Ir a Ajustes</string>
     <string name="backup_validate_description">Las copias de seguridad y exportaciones pueden validarse aquí sin importar los contactos.</string>
     <string name="backup_validate_button">Validar copia de seguridad</string>
     <string name="backup_validate_progress">Validando archivo de copia de seguridad</string>
@@ -486,31 +398,20 @@
     <string name="backup_validate_success_title">Validación exitosa</string>
     <string name="backup_validate_contacts_found">Contactos encontrados: %1$d</string>
     <string name="backup_validate_parsing_errors">Errores de lectura: %1$d</string>
-    <string name="backup_decryption_password_dialog_title">Introducir contraseña de descifrado</string>
 
     <string name="drive_backup_title">Copia de seguridad en Google Drive</string>
     <string name="drive_backup_description">Sube las copias de seguridad locales a Google Drive para mayor seguridad</string>
-    <string name="drive_backup_info_dialog_title">Copia de seguridad en Google Drive</string>
-    <string name="drive_backup_info_dialog_message">La copia de seguridad local más reciente de cada tipo se sube periódicamente a Google Drive.\n\nRecomendamos activar la copia de seguridad en Google Drive solo junto con el cifrado de copias de seguridad para mayor privacidad.\n\nLa aplicación creará una nueva carpeta en tu Google Drive para almacenar sus copias de seguridad. No se tocará ningún otro archivo o carpeta.\n\nDesactivar la copia de seguridad en Google Drive no eliminará las copias de seguridad existentes en tu Google Drive.\n\nPara cambiar las copias de seguridad a otra cuenta de Google Drive, desactiva la copia de seguridad en Google Drive y vuelve a activarla.\n\nLa dirección de correo electrónico de la cuenta de Google Drive solo se almacena localmente para mostrarse aquí. Nunca se envía a ningún servidor.</string>
-    <string name="drive_backup_enabled_label">Subir copias de seguridad a Google Drive</string>
-    <string name="drive_backup_enabled_description">Subir automáticamente las copias de seguridad locales a Google Drive</string>
     <string name="drive_backup_account_label">Cuenta de Google</string>
-    <string name="drive_backup_account_not_selected">Ninguna cuenta seleccionada</string>
-    <string name="drive_backup_account_select">Seleccionar cuenta</string>
     <string name="drive_backup_folder_label">Carpeta de Drive</string>
     <string name="drive_backup_folder_open_failed">No se pudo abrir la carpeta de Google Drive.</string>
     <string name="backup_last_run_label">Fecha de la última copia de seguridad</string>
     <string name="backup_last_run_never">Nunca</string>
-    <string name="drive_backup_folder_creating">Creando carpeta...</string>
     <string name="drive_backup_folder_not_configured_warning">Copia de seguridad en Google Drive omitida: no hay carpeta de Drive configurada.</string>
     <string name="drive_backup_account_not_signed_in_error">Copia de seguridad en Google Drive fallida: no hay cuenta de Google conectada.</string>
     <string name="drive_backup_local_folder_not_configured_warning">Copia de seguridad en Google Drive omitida: no se ha configurado una carpeta de copia de seguridad local.</string>
     <string name="drive_backup_local_folder_unreadable_error">Copia de seguridad en Google Drive fallida: no se puede leer la carpeta de copia de seguridad local.</string>
     <string name="drive_backup_no_local_file_warning">No se encontró archivo de copia de seguridad local para contactos %1$s.</string>
-    <string name="drive_backup_upload_failed_error">La copia de seguridad en Google Drive falló inesperadamente.</string>
     <string name="drive_backup_upload_file_failed_error">Copia de seguridad en Google Drive: error al subir archivo: %1$s</string>
-    <string name="drive_backup_sign_in_failed">Error al iniciar sesión en la cuenta de Google.</string>
-    <string name="drive_backup_folder_creation_failed">No se pudo crear la carpeta de Google Drive.</string>
     <string name="drive_backup_setup_in_progress">Configurando la copia de seguridad de Google Drive</string>
     <string name="drive_backup_setup_failed_title">Error en la configuración de Google Drive</string>
     <string name="drive_backup_setup_error_authorization">Error de autorización con Google Drive. Inténtelo de nuevo.</string>
@@ -519,21 +420,12 @@
     <string name="drive_backup_setup_error_folder_access">No se pudo verificar el acceso a la carpeta existente de Google Drive. Inténtelo de nuevo.</string>
     <string name="drive_backup_setup_error_folder_creation">No se pudo crear la carpeta de copia de seguridad en Google Drive. Inténtelo de nuevo.</string>
     <string name="drive_backup_setup_error_unknown">Se produjo un error inesperado al configurar la copia de seguridad de Google Drive. Inténtelo de nuevo.</string>
-    <string name="disable">Desactivar</string>
     <string name="show_password">Mostrar contraseña</string>
     <string name="hide_password">Ocultar contraseña</string>
-
-    <string name="failed_to_select_file">No se pudo seleccionar el archivo</string>
-    <string name="new_something">Nuevo</string>
 
     <string name="vcard_v3_label">Versión 3</string>
     <string name="vcard_v4_label">Versión 4</string>
     <string name="vcard_version_label">Versión VCF</string>
-    <string name="vcard_versions_label">Versiones VCF</string>
-    <string name="vcard_v3_info_text">es compatible con la mayoría de apps de contactos, pero no admite todos los campos. Algunos datos podrían perderse al exportar.</string>
-    <string name="vcard_v3_info_text_relationships">- Relaciones (por ejemplo: “hermana”)</string>
-    <string name="vcard_v3_info_text_events">- Eventos (por ejemplo: “aniversario”)</string>
-    <string name="vcard_v4_info_text">admite todos los campos, por lo que no se pierde información. Sin embargo, no todas las apps lo soportan.</string>
 
     <string name="exported_contacts">Contactos exportados:</string>
     <string name="failed_to_export_contacts">Contactos no exportados:</string>

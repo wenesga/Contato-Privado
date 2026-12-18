@@ -1,5 +1,7 @@
 package ch.abwesend.privatecontacts.view.screens.importexport.shared
 
+import com.wenes.tema.relevoBotao
+import com.wenes.tema.relevoCartao
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import ch.abwesend.privatecontacts.view.components.dialogs.BottomCardDialog
@@ -42,8 +44,7 @@ object ImportExportScreenComponents {
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().relevoCartao(RoundedCornerShape(16.dp)),
             ) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -60,7 +61,7 @@ object ImportExportScreenComponents {
             onClick = onClick,
             shape = RoundedCornerShape(12.dp),
             colors = corBotao(),
-            modifier = Modifier.fillMaxWidth().height(48.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp).relevoBotao(RoundedCornerShape(12.dp)),
         ) { Text(text = text, textAlign = TextAlign.Center) }
     }
 

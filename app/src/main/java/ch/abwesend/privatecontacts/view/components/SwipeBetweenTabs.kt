@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.drop
 
 /**
  * Paginador das abas. Segue [selectedIndex] (toque na aba) e, quando o deslize termina numa página
@@ -29,7 +30,8 @@ fun rememberTabPager(selectedIndex: Int, pageCount: Int, onSettled: (Int) -> Uni
         }
     }
     LaunchedEffect(pager) {
-        snapshotFlow { pager.settledPage }.collect { page ->
+        // o primeiro valor é a página restaurada, que pode estar velha: a escolha pode ter mudado em outra tela
+        snapshotFlow { pager.settledPage }.drop(1).collect { page ->
             if (page != currentSelected) {
                 currentOnSettled(page)
             }

@@ -107,10 +107,6 @@ object ContactEditScreen {
                         settings = screenContext.settings,
                         modifier = Modifier.weight(1F),
                     )
-
-                    if (screenContext.settings.showExtraButtonsInEditScreen) {
-                        ButtonFooter(screenContext, contact) { showDiscardConfirmationDialog = true }
-                    }
                 }
 
                 // Dialogs
@@ -140,37 +136,6 @@ object ContactEditScreen {
         } ?: NoContactLoaded(viewModel)
     }
 
-    @Composable
-    private fun ButtonFooter(
-        screenContext: IContactEditScreenContext,
-        contact: IContactEditable,
-        modifier: Modifier = Modifier,
-        showDiscardDialog: () -> Unit,
-    ) {
-        val buttonModifier = remember { GlobalModifiers.buttonHeightLarge }
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(15.dp),
-        ) {
-            SecondaryButton(
-                onClick = { onDiscard(screenContext, showDiscardDialog) },
-                modifier = buttonModifier.weight(1F),
-            ) {
-                Text(text = stringResource(id = R.string.cancel))
-            }
-            Spacer(modifier = Modifier.width(10.dp))
-            PrimaryButton(
-                onClick = { onSave(screenContext.contactEditViewModel, contact) },
-                modifier = buttonModifier.weight(1F),
-            ) {
-                Text(text = stringResource(id = R.string.save))
-            }
-        }
-    }
-
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun ContactEditTopBar(
@@ -189,9 +154,7 @@ object ContactEditScreen {
             actions = {
                 PrimaryButton(
                     onClick = { onSave(screenContext.contactEditViewModel, contact) },
-                    modifier = Modifier
-                        .padding(end = 12.dp)
-                        .height(40.dp),
+                    modifier = Modifier.padding(end = 12.dp),
                 ) {
                     Text(text = stringResource(id = R.string.save))
                 }
