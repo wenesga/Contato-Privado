@@ -169,7 +169,7 @@ fun BottomCardDialog(
                                     .padding(top = 24.dp),
                             ) {
                                 dismissButton?.let { button ->
-                                    PillButton(
+                                    DialogActionButton(
                                         button = button,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier.weight(1f),
@@ -177,7 +177,7 @@ fun BottomCardDialog(
                                     )
                                 }
                                 confirmButton?.let { button ->
-                                    PillButton(
+                                    DialogActionButton(
                                         button = button,
                                         filled = true,
                                         color = if (button.destructive) MaterialTheme.colorScheme.onError
@@ -208,7 +208,7 @@ fun DialogText(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PillButton(
+private fun DialogActionButton(
     button: DialogButton,
     color: Color,
     onClick: () -> Unit,
@@ -218,7 +218,7 @@ private fun PillButton(
     Surface(
         onClick = onClick,
         enabled = button.enabled,
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(12.dp),
         color = when {
             !filled -> MaterialTheme.colorScheme.surfaceContainerHighest
             button.destructive -> MaterialTheme.colorScheme.error

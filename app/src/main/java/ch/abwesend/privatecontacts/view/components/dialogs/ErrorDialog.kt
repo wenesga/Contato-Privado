@@ -7,7 +7,6 @@
 package ch.abwesend.privatecontacts.view.components.dialogs
 
 import androidx.annotation.StringRes
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import ch.abwesend.privatecontacts.R
 
@@ -18,5 +17,5 @@ fun ErrorDialog(
     @StringRes okButtonLabel: Int = R.string.close,
     onClose: () -> Unit,
 ) = OkDialog(title = title, okButtonLabel = okButtonLabel, onClose = onClose) {
-    Text(text = errorMessage)
+    DialogText(text = errorMessage)
 }

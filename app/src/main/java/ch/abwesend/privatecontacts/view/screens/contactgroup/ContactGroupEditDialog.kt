@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactgroup
 
+import ch.abwesend.privatecontacts.view.components.dialogs.DialogText
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -85,7 +86,7 @@ fun ContactGroupEditDialog(
     onDelete?.takeIf { showDeleteConfirmation }?.let { delete ->
         YesNoDialog(
             title = R.string.delete_contact_group_title,
-            text = { Text(stringResource(id = R.string.delete_contact_group_text, originalGroup.id.name)) },
+            text = { DialogText(stringResource(id = R.string.delete_contact_group_text, originalGroup.id.name)) },
             onYes = {
                 showDeleteConfirmation = false
                 delete()

@@ -3,7 +3,6 @@ package ch.abwesend.privatecontacts.view.components.contactmenu
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +38,7 @@ fun ChangeContactTypeConfirmationDialog(
             title = titleRes,
             text = {
                 Column {
-                    Text(text = stringResource(id = config.confirmationDialogTextRes))
+                    DialogText(text = stringResource(id = config.confirmationDialogTextRes))
                     config.ConfirmationDialogAdditionalContent(contacts = contacts) { enabled ->
                         saveButtonEnabled = enabled
                     }

@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.importexport
 
+import ch.abwesend.privatecontacts.view.components.dialogs.DialogText
 import android.net.Uri
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -134,9 +135,9 @@ object PeriodicBackupCategoryComponent {
                 val contactCount = data.successfulContacts.size
                 val parsingErrors = data.numberOfFailedContacts
                 OkDialog(title = R.string.backup_validate_success_title, onClose = onClose) {
-                    Text(text = stringResource(id = R.string.backup_validate_contacts_found, contactCount))
+                    DialogText(text = stringResource(id = R.string.backup_validate_contacts_found, contactCount))
                     if (parsingErrors > 0) {
-                        Text(text = stringResource(id = R.string.backup_validate_parsing_errors, parsingErrors))
+                        DialogText(text = stringResource(id = R.string.backup_validate_parsing_errors, parsingErrors))
                     }
                 }
             }

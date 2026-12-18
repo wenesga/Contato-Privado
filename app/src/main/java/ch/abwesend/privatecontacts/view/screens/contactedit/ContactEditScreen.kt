@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactedit
 
+import ch.abwesend.privatecontacts.view.components.dialogs.DialogText
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -236,7 +237,7 @@ object ContactEditScreen {
                 }
 
                 Column {
-                    Text(text = description)
+                    DialogText(text = description)
 
                     if (errors.contains(UNABLE_TO_RESOLVE_EXISTING_CONTACT)) {
                         UnableToResolveExistingContactExplanation(
@@ -259,7 +260,7 @@ object ContactEditScreen {
         Spacer(modifier = Modifier.height(10.dp))
         HorizontalDivider()
         Spacer(modifier = Modifier.height(10.dp))
-        Text(text = stringResource(id = R.string.saving_data_error_change_to_new_contact))
+        DialogText(text = stringResource(id = R.string.saving_data_error_change_to_new_contact))
         Spacer(modifier = Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             SecondaryButton(
@@ -289,7 +290,7 @@ object ContactEditScreen {
             OkDialog(title = R.string.data_validation_errors, onClose = onClose) {
                 Column {
                     validationErrors.forEach { error ->
-                        Text(stringResource(id = error.label))
+                        DialogText(stringResource(id = error.label))
                         Spacer(modifier = Modifier.height(5.dp))
                     }
                 }

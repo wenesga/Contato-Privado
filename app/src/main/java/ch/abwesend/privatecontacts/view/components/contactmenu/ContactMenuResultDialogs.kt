@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.components.contactmenu
 
+import ch.abwesend.privatecontacts.view.components.dialogs.DialogText
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -40,7 +41,7 @@ fun DeleteContactsResultDialog(
         }
 
         OkDialog(title = R.string.error, onClose = onClose) {
-            Text(text = description)
+            DialogText(text = description)
         }
     }
 }
@@ -81,7 +82,7 @@ fun ChangeContactTypeErrorDialog(
 
             val scrollState = rememberScrollState()
             Column(modifier = Modifier.verticalScroll(scrollState)) {
-                Text(text = mainText)
+                DialogText(text = mainText)
                 ErrorsChapter(title = errorsTitle, errorTexts = errorDescriptions)
                 ErrorsChapter(title = validationErrorsTitle, errorTexts = validationErrorDescriptions)
             }
@@ -119,14 +120,14 @@ fun ExportContactsResultDialog(
         }
 
         OkDialog(title = R.string.error, onClose = onClose) {
-            Text(text = description)
+            DialogText(text = description)
         }
     } else {
         val descriptionRes =
             if (numberOfAttemptedChanges > 1) R.string.contacts_export_success else R.string.contact_export_success
 
         OkDialog(title = R.string.export_complete_title, onClose = onClose) {
-            Text(text = stringResource(id = descriptionRes))
+            DialogText(text = stringResource(id = descriptionRes))
         }
     }
 }

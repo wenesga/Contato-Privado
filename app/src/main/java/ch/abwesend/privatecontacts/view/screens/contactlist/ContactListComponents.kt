@@ -30,8 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.PersonSearch
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,12 +87,12 @@ private fun NoResults() {
         modifier = Modifier.fillMaxSize()
     ) {
         Icon(
-            imageVector = Icons.Outlined.PersonSearch,
+            painter = painterResource(id = R.drawable.app_icon_monochrome),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(64.dp),
+            // a arte ocupa só a metade do meio do desenho
+            modifier = Modifier.size(128.dp),
         )
-        Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = stringResource(id = R.string.no_contacts_found),
             style = MaterialTheme.typography.bodyLarge,

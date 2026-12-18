@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactdetail
 
+import ch.abwesend.privatecontacts.view.components.dialogs.DialogText
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -18,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -200,7 +200,7 @@ object ContactDetailScreenContent {
 
         YesNoDialog(
             title = R.string.whatsapp_confirmation_title,
-            text = { Text(stringResource(id = R.string.whatsapp_confirmation_text)) },
+            text = { DialogText(stringResource(id = R.string.whatsapp_confirmation_text)) },
             onNo = { closeDialog() },
             onYes = {
                 val result = phoneNumber.tryNavigateToWhatsApp(context, whatsAppClickCounter)

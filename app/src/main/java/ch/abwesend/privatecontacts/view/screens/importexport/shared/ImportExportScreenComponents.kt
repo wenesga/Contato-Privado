@@ -1,5 +1,6 @@
 package ch.abwesend.privatecontacts.view.screens.importexport.shared
 
+import ch.abwesend.privatecontacts.view.components.dialogs.DialogText
 import com.wenes.tema.relevoBotao
 import com.wenes.tema.relevoCartao
 import androidx.activity.compose.BackHandler
@@ -93,13 +94,14 @@ object ImportExportScreenComponents {
             onClose = closeDialog
         ) {
             Column {
-                Text(text = stringResource(id = R.string.import_export_permission_required_explanation))
+                DialogText(text = stringResource(id = R.string.import_export_permission_required_explanation))
                 Spacer(modifier = Modifier.height(10.dp))
                 HorizontalDivider()
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = stringResource(id = R.string.settings_info_dialog_android_contacts_permission),
                     fontStyle = FontStyle.Italic,
+                    textAlign = TextAlign.Center,
                 )
             }
         }
