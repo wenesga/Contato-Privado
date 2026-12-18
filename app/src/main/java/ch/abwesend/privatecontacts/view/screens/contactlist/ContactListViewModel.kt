@@ -9,7 +9,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ch.abwesend.privatecontacts.domain.lib.flow.Debouncer
 import ch.abwesend.privatecontacts.domain.lib.flow.InactiveResource
+import ch.abwesend.privatecontacts.domain.lib.flow.LoadingResource
 import ch.abwesend.privatecontacts.domain.lib.flow.MutableResourceStateFlow
+import ch.abwesend.privatecontacts.domain.lib.flow.ReadyResource
 import ch.abwesend.privatecontacts.domain.lib.flow.ResourceFlow
 import ch.abwesend.privatecontacts.domain.lib.flow.ResourceStateFlow
 import ch.abwesend.privatecontacts.domain.lib.flow.emitInactive
@@ -35,10 +37,18 @@ import ch.abwesend.privatecontacts.view.model.ContactListScreenState
 import ch.abwesend.privatecontacts.view.model.result.BulkContactDeleteResult
 import ch.abwesend.privatecontacts.view.model.result.BulkContactExportResult
 import ch.abwesend.privatecontacts.view.model.result.BulkOperationResult
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNot
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+
+private const val MINIMUM_REFRESH_MILLIS = 800L
 
 class ContactListViewModel : ViewModel() {
     private val loadService: ContactLoadService by injectAnywhere()
@@ -154,6 +164,23 @@ class ContactListViewModel : ViewModel() {
         loadedTabs = (readable + selectedTab.value).toSet()
     }
 
+    /** true while the refresh-button keeps spinning */
+    private val _isRefreshing = mutableStateOf(false)
+    val isRefreshing: State<Boolean> = _isRefreshing
+
+    /** reload by the refresh-button: the lists stay on screen until the new ones have arrived */
+    fun refreshContacts() {
+        if (!_isRefreshing.value) {
+            _isRefreshing.value = true
+            val loaded = loadedTabs.map { reloadTab(it, keepList = true) }
+            viewModelScope.launch {
+                delay(MINIMUM_REFRESH_MILLIS) // sem isso o giro nem chega a aparecer
+                loaded.awaitAll()
+                _isRefreshing.value = false
+            }
+        }
+    }
+
     fun reloadContacts(resetSearch: Boolean = false) {
         if (resetSearch) {
             resetSearch()
@@ -161,18 +188,27 @@ class ContactListViewModel : ViewModel() {
         loadedTabs.forEach { reloadTab(it) }
     }
 
-    private fun reloadTab(tab: ContactListTab) {
+    /** @return completes when the new list has arrived (or the loading was cancelled) */
+    private fun reloadTab(tab: ContactListTab, keepList: Boolean = false): Deferred<Unit> {
+        val arrived = CompletableDeferred<Unit>()
+        val keepCurrentList = keepList && contactsOf(tab).value is ReadyResource
         contactLoadingJobs[tab]?.cancel()?.also {
             logger.debug("Cancelling loading-job of $tab to reload")
         }
-        contactLoadingJobs[tab] = viewModelScope.launch {
+        val job = viewModelScope.launch {
             val contactsFlow = currentFilter?.let { searchContacts(tab, it) } ?: loadContacts(tab)
             val groupFilteredContactsFlow = groupFilter.apply(contactsFlow)
             val sortedContactsFlow = groupFilteredContactsFlow.mapReady { contacts ->
                 contacts.sortedBy { it.displayName }
             }
-            contactsPerTab.getValue(tab).emitAll(sortedContactsFlow)
+            val shownContactsFlow = sortedContactsFlow
+                .filterNot { keepCurrentList && it is LoadingResource }
+                .onEach { if (it !is LoadingResource) arrived.complete(Unit) }
+            contactsPerTab.getValue(tab).emitAll(shownContactsFlow)
         }
+        job.invokeOnCompletion { arrived.complete(Unit) }
+        contactLoadingJobs[tab] = job
+        return arrived
     }
 
     fun loadFilterableContactGroups() {

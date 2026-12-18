@@ -1,0 +1,15 @@
+Contato Privado é um aplicativo Android para gerenciar contatos com recursos de privacidade e proteção de dados que o aplicativo de contatos do celular não oferece.
+
+Quando um aplicativo (um mensageiro como o WhatsApp, por exemplo) pede acesso aos contatos, a escolha é tudo ou nada: ou ele vê todos, ou nenhum. Mas e o número do seu médico ou do seu terapeuta? Você quer mesmo entregar essa informação a todo aplicativo que pedir?
+
+Recursos:
+- Guardar contatos em segredo, escondidos dos outros aplicativos
+- Identificar chamadas de contatos secretos
+- Ver e editar os contatos normais do celular
+- Mover contatos entre a agenda do Android e o Contato Privado
+- Importar e exportar no formato VCF
+- Backup automático em uma pasta à sua escolha
+- Backup criptografado
+- Backup no Google Drive (recomendado só com criptografia)
+- Bloqueio do aplicativo por biometria
+- Disfarce: o nome e o ícone mudam para os de uma calculadora

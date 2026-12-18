@@ -6,11 +6,19 @@
 
 package ch.abwesend.privatecontacts.view.components.buttons
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import ch.abwesend.privatecontacts.view.components.BackIcon
 import ch.abwesend.privatecontacts.view.components.EditIcon
 import ch.abwesend.privatecontacts.view.components.FilterIcon
@@ -47,8 +55,19 @@ fun FilterIconButton(enabled: Boolean = true, numberOfActiveFilters: Int = 0, on
 }
 
 @Composable
-fun RefreshIconButton(enabled: Boolean = true, onClick: () -> Unit) {
-    IconButton(enabled = enabled, onClick = onClick) { RefreshIcon() }
+fun RefreshIconButton(spinning: Boolean = false, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        val angle = if (spinning) {
+            val rotation = rememberInfiniteTransition(label = "refresh")
+            rotation.animateFloat(
+                initialValue = 0f,
+                targetValue = -360f,
+                animationSpec = infiniteRepeatable(tween(durationMillis = 800, easing = LinearEasing)),
+                label = "refreshAngle",
+            ).value
+        } else 0f
+        Box(modifier = Modifier.graphicsLayer { rotationZ = angle }) { RefreshIcon() }
+    }
 }
 
 /** like settings */

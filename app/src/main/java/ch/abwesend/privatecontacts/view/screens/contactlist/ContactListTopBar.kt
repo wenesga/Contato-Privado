@@ -73,7 +73,6 @@ fun ContactListTopBar(
     when (val screenState = screenStateState.value) {
         is Normal -> NormalTopBar(
             viewModel = viewModel,
-            reloadContacts = { viewModel.reloadContacts() },
             showSearch = { viewModel.showSearch() },
             openSettings = openSettings,
         )
@@ -95,7 +94,6 @@ fun ContactListTopBar(
 @Composable
 private fun NormalTopBar(
     viewModel: ContactListViewModel,
-    reloadContacts: () -> Unit,
     showSearch: () -> Unit,
     openSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -111,7 +109,7 @@ private fun NormalTopBar(
         },
         modifier = modifier,
         actions = {
-            RefreshIconButton { reloadContacts() }
+            RefreshIconButton(spinning = viewModel.isRefreshing.value) { viewModel.refreshContacts() }
             ContactGroupFilterAction(viewModel = viewModel)
             SearchIconButton { showSearch() }
             IconButton(onClick = openSettings) {
