@@ -187,11 +187,12 @@ class ContactListViewModel : ViewModel() {
         }
     }
 
+    /** the lists on screen stay until the new ones arrive: swapping them for the loading-indicator made the screen jump */
     fun reloadContacts(resetSearch: Boolean = false) {
         if (resetSearch) {
             resetSearch()
         }
-        loadedTabs.forEach { reloadTab(it) }
+        loadedTabs.forEach { reloadTab(it, keepList = true) }
     }
 
     /** @return completes when the new list has arrived (or the loading was cancelled) */
