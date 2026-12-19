@@ -2,14 +2,13 @@ package ch.abwesend.privatecontacts.view.screens.importexport.shared
 
 import ch.abwesend.privatecontacts.view.components.dialogs.DialogText
 import com.wenes.tema.relevoBotao
-import com.wenes.tema.relevoCartao
+import com.wenes.tema.CartaoPadrao
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import ch.abwesend.privatecontacts.view.components.dialogs.BottomCardDialog
 import ch.abwesend.privatecontacts.view.components.dialogs.DialogButton
 import com.wenes.tema.corBotao
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
@@ -42,11 +41,7 @@ object ImportExportScreenComponents {
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
             )
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth().relevoCartao(RoundedCornerShape(16.dp)),
-            ) {
+            CartaoPadrao(Modifier.fillMaxWidth()) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.padding(16.dp),

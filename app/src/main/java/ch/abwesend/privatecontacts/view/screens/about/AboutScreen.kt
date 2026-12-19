@@ -5,7 +5,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.about
 
-import com.wenes.tema.relevoCartao
+import com.wenes.tema.CartaoPadrao
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -104,11 +103,7 @@ object AboutScreen {
 
     @Composable
     private fun IntroductionEntry(onClick: () -> Unit) {
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth().relevoCartao(RoundedCornerShape(16.dp)),
-        ) {
+        CartaoPadrao(Modifier.fillMaxWidth()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -172,11 +167,7 @@ object AboutScreen {
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
             )
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth().relevoCartao(RoundedCornerShape(16.dp)),
-            ) { content() }
+            CartaoPadrao(Modifier.fillMaxWidth()) { content() }
         }
     }
 }

@@ -6,7 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.settings
 
-import com.wenes.tema.relevoCartao
+import com.wenes.tema.CartaoPadrao
 import ch.abwesend.privatecontacts.view.components.inputs.DropDownField
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
@@ -20,10 +20,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,12 +68,9 @@ object SettingsComponents {
                     modifier = Modifier.weight(1f),
                 )
             }
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier
-                    .fillMaxWidth().relevoCartao(RoundedCornerShape(16.dp))
-                    .animateContentSize(animationSpec = tween(durationMillis = 320)),
+            CartaoPadrao(
+                modifier = Modifier.fillMaxWidth(),
+                depois = Modifier.animateContentSize(animationSpec = tween(durationMillis = 320)),
             ) {
                 Column(content = content)
             }
