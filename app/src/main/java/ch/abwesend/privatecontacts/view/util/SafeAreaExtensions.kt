@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContent
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -37,7 +38,8 @@ fun Modifier.setMainContentSafeAreaPadding(
     val bottomPadding = if (bottomBarHandlesInsets) {
         WindowInsets.ime.asPaddingValues().calculateBottomPadding()
     } else {
-        safeArea.calculateBottomPadding()
+        // safeContent reserves the whole gesture zone at the bottom, which shows up as an empty strip
+        WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
     }
     return background(MaterialTheme.colorScheme.background)
         .padding(

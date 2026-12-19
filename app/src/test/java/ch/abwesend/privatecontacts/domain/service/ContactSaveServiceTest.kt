@@ -7,6 +7,7 @@
 package ch.abwesend.privatecontacts.domain.service
 
 import ch.abwesend.privatecontacts.domain.model.contact.ContactType.PUBLIC
+import ch.abwesend.privatecontacts.domain.service.interfaces.ISyncScheduler
 import ch.abwesend.privatecontacts.domain.model.contact.ContactType.SECRET
 import ch.abwesend.privatecontacts.domain.model.contact.IContactIdExternal
 import ch.abwesend.privatecontacts.domain.model.contact.IContactIdInternal
@@ -31,6 +32,7 @@ import ch.abwesend.privatecontacts.testutil.databuilders.someExternalContactEdit
 import ch.abwesend.privatecontacts.testutil.databuilders.someExternalContactId
 import ch.abwesend.privatecontacts.testutil.databuilders.someInternalContactId
 import ch.abwesend.privatecontacts.testutil.databuilders.someListOfContactData
+import io.mockk.mockk
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.confirmVerified
@@ -79,6 +81,7 @@ class ContactSaveServiceTest : TestBase() {
 
     override fun setupKoinModule(module: Module) {
         super.setupKoinModule(module)
+        module.single<ISyncScheduler> { mockk(relaxed = true) }
         module.single { contactRepository }
         module.single { contactGroupRepository }
         module.single { androidContactSaveService }

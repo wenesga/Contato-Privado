@@ -27,6 +27,7 @@ import ch.abwesend.privatecontacts.domain.model.result.batch.flattenedErrors
 import ch.abwesend.privatecontacts.domain.repository.IAndroidContactSaveService
 import ch.abwesend.privatecontacts.domain.repository.IContactGroupRepository
 import ch.abwesend.privatecontacts.domain.repository.IContactRepository
+import ch.abwesend.privatecontacts.domain.service.interfaces.ISyncScheduler
 import ch.abwesend.privatecontacts.domain.util.injectAnywhere
 
 class ContactSaveService {
@@ -35,6 +36,7 @@ class ContactSaveService {
     private val contactRepository: IContactRepository by injectAnywhere()
     private val contactGroupRepository: IContactGroupRepository by injectAnywhere()
     private val androidContactService: IAndroidContactSaveService by injectAnywhere()
+    private val syncScheduler: ISyncScheduler by injectAnywhere()
 
     // TODO use proper bulk-processing
     suspend fun saveContacts(contacts: List<IContactEditable>): Map<IContactEditable, ContactSaveResult> {
@@ -72,7 +74,7 @@ class ContactSaveService {
         sanitizingService.sanitizeContact(contact)
 
         return when (contact.type) {
-            ContactType.SECRET -> saveContactInternally(contact)
+            ContactType.SECRET -> saveContactInternally(contact).also { syncScheduler.syncAfterChange() }
             ContactType.PUBLIC -> saveContactExternally(contact)
         }
     }
@@ -138,7 +140,7 @@ class ContactSaveService {
         val externalContactIds = contactIds.filterIsInstance<IContactIdExternal>()
 
         val internalResult = if (internalContactIds.isNotEmpty()) {
-            contactRepository.deleteContacts(internalContactIds)
+            contactRepository.deleteContacts(internalContactIds).also { syncScheduler.syncAfterChange() }
         } else ContactIdBatchChangeResult.empty()
 
         val externalResult = if (externalContactIds.isNotEmpty()) {

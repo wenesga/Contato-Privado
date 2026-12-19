@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -89,7 +90,7 @@ object ContactListScreen {
         BaseScreen(
             screenContext = screenContext,
             selectedScreen = Screen.ContactList,
-            bottomBarHandlesInsets = viewModel.screenState.value is ContactListScreenState.BulkMode,
+            bottomBarHandlesInsets = true, // the list runs down to the edge of the screen
             topBar = {
                 ContactListTopBar(viewModel = viewModel) {
                     screenContext.navigateToSelfInitializingScreen(Screen.Settings)
@@ -103,28 +104,29 @@ object ContactListScreen {
         ) { padding ->
             val bulkMode = viewModel.screenState.value as? ContactListScreenState.BulkMode
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(padding)
-            ) {
-                // na seleção as abas ficam no lugar, apagadas: se sumissem, a lista subiria debaixo do dedo
-                if (visibleTabs.size > 1) {
-                    TabBox(viewModel, visibleTabs, enabled = bulkMode == null, selectTab) { pager.indicatorPosition() }
-                }
-                HorizontalPager(
-                    state = pager,
-                    userScrollEnabled = bulkMode == null && visibleTabs.size > 1,
-                    verticalAlignment = Alignment.Top,
-                    modifier = Modifier
-                        .weight(1.0f) // let the tabs and the actions get their space first
-                        .fillMaxWidth(),
-                ) { page ->
-                    Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize()) {
-                        ContactListContent(screenContext, visibleTabs.getOrNull(page) ?: ContactListTab.default)
+            Box(modifier = Modifier.padding(padding)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // na seleção as abas ficam no lugar, apagadas: se sumissem, a lista subiria debaixo do dedo
+                    if (visibleTabs.size > 1) {
+                        TabBox(viewModel, visibleTabs, enabled = bulkMode == null, selectTab) { pager.indicatorPosition() }
+                    }
+                    HorizontalPager(
+                        state = pager,
+                        userScrollEnabled = bulkMode == null && visibleTabs.size > 1,
+                        verticalAlignment = Alignment.Top,
+                        modifier = Modifier
+                            .weight(1.0f) // let the tabs and the actions get their space first
+                            .fillMaxWidth(),
+                    ) { page ->
+                        Box(contentAlignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize()) {
+                            ContactListContent(screenContext, visibleTabs.getOrNull(page) ?: ContactListTab.default)
+                        }
                     }
                 }
                 if (bulkMode != null) {
-                    ContactSelectionBar(viewModel, bulkMode.selectedContacts)
+                    Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                        ContactSelectionBar(viewModel, bulkMode.selectedContacts)
+                    }
                 }
             }
         }
@@ -182,7 +184,9 @@ object ContactListScreen {
             contentColor = MaterialTheme.colorScheme.onPrimary,
             shape = RoundedCornerShape(8.dp),
             elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-            modifier = Modifier.relevoBotao(RoundedCornerShape(8.dp)),
+            modifier = Modifier
+                .navigationBarsPadding()
+                .relevoBotao(RoundedCornerShape(8.dp)),
         ) {
             Icon(
                 imageVector = Icons.Default.Add,

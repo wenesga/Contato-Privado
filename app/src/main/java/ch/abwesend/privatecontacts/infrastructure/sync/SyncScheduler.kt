@@ -13,8 +13,20 @@ import ch.abwesend.privatecontacts.domain.repository.ISyncPreferences
 import ch.abwesend.privatecontacts.domain.service.interfaces.ISyncScheduler
 import ch.abwesend.privatecontacts.domain.util.injectAnywhere
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class SyncScheduler(private val context: Context) : ISyncScheduler {
+    private companion object {
+        const val DELAY_AFTER_CHANGE_MS = 3_000L
+        val lock = Any()
+        val scope = CoroutineScope(SupervisorJob())
+        var pendingSync: Job? = null
+    }
+
     private val preferences: ISyncPreferences by injectAnywhere()
     private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
@@ -23,6 +35,16 @@ class SyncScheduler(private val context: Context) : ISyncScheduler {
             val request = OneTimeWorkRequestBuilder<ContactSyncWorker>().setConstraints(constraints).build()
             WorkManager.getInstance(context)
                 .enqueueUniqueWork("contact_sync_once", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        }
+    }
+
+    override fun syncAfterChange() {
+        synchronized(lock) {
+            pendingSync?.cancel()
+            pendingSync = scope.launch {
+                delay(DELAY_AFTER_CHANGE_MS)
+                syncSoon()
+            }
         }
     }
 

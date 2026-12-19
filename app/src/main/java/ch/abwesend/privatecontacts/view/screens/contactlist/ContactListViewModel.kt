@@ -302,6 +302,9 @@ class ContactListViewModel : ViewModel() {
             logger.debug("selecting contact $contactId")
             selectedContacts.plus(contact)
         }
+        if (bulkModeSelectedContacts.isEmpty()) {
+            setBulkMode(enabled = false)
+        }
     }
 
     fun selectAllContacts() {
@@ -311,7 +314,7 @@ class ContactListViewModel : ViewModel() {
     }
 
     fun deselectAllContacts() {
-        bulkModeSelectedContacts = emptySet()
+        setBulkMode(enabled = false)
     }
 
     fun deleteContacts(contactIds: Set<ContactId>) {
