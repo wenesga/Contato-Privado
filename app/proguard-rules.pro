@@ -34,3 +34,9 @@
 # The module uses the java plugin (not com.android.library), so it has no consumerProguardFiles
 # and its symbols would otherwise be minified without a mapping entry.
 -keepnames class com.google.i18n.addressinput.** { *; }
+
+# Google Drive: a biblioteca lê os campos anotados com @Key por reflexão
+-keepattributes Signature,RuntimeVisibleAnnotations,AnnotationDefault
+-keepclassmembers class * {
+    @com.google.api.client.util.Key <fields>;
+}

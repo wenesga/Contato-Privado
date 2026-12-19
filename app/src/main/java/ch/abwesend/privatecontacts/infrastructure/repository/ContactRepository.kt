@@ -5,6 +5,7 @@
  */
 
 package ch.abwesend.privatecontacts.infrastructure.repository
+import ch.abwesend.privatecontacts.infrastructure.room.contact.ContactDeletionEntity
 import android.database.sqlite.SQLiteConstraintException
 import ch.abwesend.privatecontacts.domain.lib.coroutine.mapAsyncChunked
 import ch.abwesend.privatecontacts.domain.lib.flow.ResourceFlow
@@ -233,6 +234,9 @@ class ContactRepository : RepositoryBase(), IContactRepository {
             try {
                 database.contactDao().delete(contactIds = chunkedContactIds.map { it.uuid })
                 // ContactData and ContactGroupRelations should be deleted by cascade-delete
+                val now = System.currentTimeMillis()
+                database.contactDeletionDao()
+                    .insertAll(chunkedContactIds.map { ContactDeletionEntity(it.uuid, now) })
                 chunkedContactIds
             } catch (e: Exception) {
                 logger.error("Failed to delete ${contactIds.size} contacts", e)

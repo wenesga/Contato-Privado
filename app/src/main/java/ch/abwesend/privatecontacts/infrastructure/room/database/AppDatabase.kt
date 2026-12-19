@@ -6,6 +6,8 @@
 
 package ch.abwesend.privatecontacts.infrastructure.room.database
 
+import ch.abwesend.privatecontacts.infrastructure.room.contact.ContactDeletionDao
+import ch.abwesend.privatecontacts.infrastructure.room.contact.ContactDeletionEntity
 import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -23,7 +25,7 @@ import ch.abwesend.privatecontacts.infrastructure.room.contactimage.ContactImage
 import java.util.concurrent.atomic.AtomicBoolean
 
 @Database(
-    version = 29,
+    version = 30,
     exportSchema = true,
     entities = [
         ContactEntity::class,
@@ -31,6 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean
         ContactGroupEntity::class,
         ContactGroupRelationEntity::class,
         ContactImageEntity::class,
+        ContactDeletionEntity::class,
     ],
     autoMigrations = [
         AutoMigration(from = 18, to = 19),
@@ -44,6 +47,7 @@ import java.util.concurrent.atomic.AtomicBoolean
         AutoMigration(from = 26, to = 27),
         AutoMigration(from = 27, to = 28),
         AutoMigration(from = 28, to = 29),
+        AutoMigration(from = 29, to = 30),
     ]
 )
 @TypeConverters(AppTypeConverters::class)
@@ -56,4 +60,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun contactGroupDao(): ContactGroupDao
     abstract fun contactGroupRelationDao(): ContactGroupRelationDao
     abstract fun contactImageDao(): ContactImageDao
+    abstract fun contactDeletionDao(): ContactDeletionDao
 }

@@ -478,4 +478,11 @@
         <item quantity="many">%d contatos</item>
         <item quantity="other">%d contatos</item>
     </plurals>
+    <string name="sync_title">Sincronização</string>
+    <string name="sync_enable_label">Sincronizar secretos</string>
+    <string name="sync_enable_description">O que você mudar ou apagar aqui também muda no outro celular.</string>
+    <string name="sync_last_run">Última sincronização: %1$s</string>
+    <string name="sync_now">Sincronizar agora</string>
+    <string name="sync_error_access">Sem acesso ao Google Drive.</string>
+    <string name="sync_error_failed">A sincronização falhou. Confira a internet.</string>
 </resources>

@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.infrastructure.repository
 
+import io.mockk.mockk
 import ch.abwesend.privatecontacts.domain.model.ModelStatus.CHANGED
 import ch.abwesend.privatecontacts.domain.model.ModelStatus.NEW
 import ch.abwesend.privatecontacts.domain.model.contact.ContactIdInternal
@@ -88,7 +89,8 @@ class ContactRepositoryTest : RepositoryTestBase() {
 
         val result = runBlocking { underTest.createContact(contactId, contact) }
 
-        coVerify { contactDao.insert(contact.toEntity(contactId)) }
+        val expected = contact.toEntity(contactId).copy(modifiedAt = 0)
+        coVerify { contactDao.insert(match { it.copy(modifiedAt = 0) == expected }) }
         assertThat(result).isEqualTo(ContactSaveResult.Success)
     }
 
@@ -151,7 +153,8 @@ class ContactRepositoryTest : RepositoryTestBase() {
 
         val result = runBlocking { underTest.updateContact(contactId, contact) }
 
-        coVerify { contactDao.update(contact.toEntity(contactId)) }
+        val expected = contact.toEntity(contactId).copy(modifiedAt = 0)
+        coVerify { contactDao.update(match { it.copy(modifiedAt = 0) == expected }) }
         assertThat(result).isEqualTo(ContactSaveResult.Success)
     }
 
@@ -214,6 +217,7 @@ class ContactRepositoryTest : RepositoryTestBase() {
         val result = runBlocking { underTest.deleteContacts(listOf(contactId)) }
 
         coVerify { contactDao.delete(listOf(contactId.uuid)) }
+        coVerify { contactDeletionDao.insertAll(match { deletions -> deletions.map { it.contactId } == listOf(contactId.uuid) }) }
         assertThat(result.completelySuccessful).isTrue
     }
 

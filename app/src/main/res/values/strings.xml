@@ -490,4 +490,11 @@
         <item quantity="one">%d contact</item>
         <item quantity="other">%d contacts</item>
     </plurals>
+    <string name="sync_title">Sync between phones</string>
+    <string name="sync_enable_label">Sync secret contacts</string>
+    <string name="sync_enable_description">What you change or delete here also changes on your other phone.</string>
+    <string name="sync_last_run">Last sync: %1$s</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_error_access">No access to Google Drive.</string>
+    <string name="sync_error_failed">Sync failed. Check your internet connection.</string>
 </resources>

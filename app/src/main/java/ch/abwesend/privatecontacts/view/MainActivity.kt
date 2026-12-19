@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view
 
+import ch.abwesend.privatecontacts.domain.service.interfaces.ISyncScheduler
 import android.content.Intent
 import android.graphics.Color.TRANSPARENT
 import android.net.Uri
@@ -94,6 +95,7 @@ private const val FILE_PERMISSION_FLAG = Intent.FLAG_GRANT_READ_URI_PERMISSION
 @ExperimentalContracts
 @FlowPreview
 class MainActivity : AppCompatActivity() {
+    private val syncScheduler: ISyncScheduler by injectAnywhere()
     private val callPermissionHelper: CallPermissionHelper by injectAnywhere()
     private val contactPermissionHelper: AndroidContactPermissionHelper by injectAnywhere()
     private val callScreeningRoleHelper: CallScreeningRoleHelper by injectAnywhere()
@@ -155,6 +157,18 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
+    }
+
+    // busca as mudanças do outro aparelho ao abrir e envia as deste ao sair
+    override fun onStart() {
+        super.onStart()
+        syncScheduler.updatePeriodicSync()
+        syncScheduler.syncSoon()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        syncScheduler.syncSoon()
     }
 
     override fun onNewIntent(intent: Intent) {

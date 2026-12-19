@@ -6,6 +6,13 @@
 
 package ch.abwesend.privatecontacts.application
 
+import ch.abwesend.privatecontacts.domain.repository.IContactSyncRepository
+import ch.abwesend.privatecontacts.domain.repository.ISyncPreferences
+import ch.abwesend.privatecontacts.domain.service.interfaces.ISyncScheduler
+import ch.abwesend.privatecontacts.domain.service.sync.ContactSyncService
+import ch.abwesend.privatecontacts.infrastructure.sync.ContactSyncRepository
+import ch.abwesend.privatecontacts.infrastructure.sync.SyncPreferences
+import ch.abwesend.privatecontacts.infrastructure.sync.SyncScheduler
 import ch.abwesend.privatecontacts.domain.lib.coroutine.ApplicationScope
 import ch.abwesend.privatecontacts.domain.lib.coroutine.Dispatchers
 import ch.abwesend.privatecontacts.domain.lib.coroutine.IDispatchers
@@ -117,6 +124,12 @@ internal val koinModule = module {
     factory<PermissionService> { AndroidPermissionService() }
     factory<AccountService> { AndroidAccountService(androidContext()) }
     factory { GoogleDriveSetupService() }
+
+    // Sincronização
+    factory { ContactSyncService() }
+    factory<IContactSyncRepository> { ContactSyncRepository() }
+    single<ISyncPreferences> { SyncPreferences(androidContext()) }
+    factory<ISyncScheduler> { SyncScheduler(androidContext()) }
 
     factory<IAndroidContactLoadService> { AndroidContactLoadService() }
     factory { AndroidContactLoadService() }

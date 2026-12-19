@@ -47,9 +47,9 @@ class GoogleDriveAuthorizationRepository(private val context: Context) : IGoogle
         }.ifError { logger.error("Failed to clear Google Drive authorization", it) }
     }
 
-    override suspend fun authorize(): GoogleDriveAuthResult<IGoogleDriveRepository> = withContext(dispatchers.io) {
+    override suspend fun authorize(forSync: Boolean): GoogleDriveAuthResult<IGoogleDriveRepository> = withContext(dispatchers.io) {
         try {
-            val authorizationResult = requestAuthorization()
+            val authorizationResult = requestAuthorization(forSync)
             if (authorizationResult.hasResolution()) {
                 authorizationResult.pendingIntent
                     ?.let { GoogleDriveAuthResult.ConsentRequired(it) }
@@ -92,10 +92,11 @@ class GoogleDriveAuthorizationRepository(private val context: Context) : IGoogle
         ).setApplicationName(APP_NAME).build()
     }
 
-    private fun buildAuthorizationRequest(): AuthorizationRequest {
-        val scopes = listOf(
+    private fun buildAuthorizationRequest(forSync: Boolean): AuthorizationRequest {
+        val scopes = listOfNotNull(
             Scope(DriveScopes.DRIVE_FILE),
             Scope("email"),
+            Scope(DriveScopes.DRIVE_APPDATA).takeIf { forSync },
         )
         return AuthorizationRequest.builder().setRequestedScopes(scopes).build()
     }
@@ -105,9 +106,9 @@ class GoogleDriveAuthorizationRepository(private val context: Context) : IGoogle
      * Must be called on a background thread (uses [Tasks.await]).
      * @return the [AuthorizationResult] containing either an access token or a [android.app.PendingIntent] for consent.
      */
-    private suspend fun requestAuthorization(): AuthorizationResult = withContext(dispatchers.io) {
+    private suspend fun requestAuthorization(forSync: Boolean): AuthorizationResult = withContext(dispatchers.io) {
         val client = Identity.getAuthorizationClient(context)
-        Tasks.await(client.authorize(buildAuthorizationRequest()))
+        Tasks.await(client.authorize(buildAuthorizationRequest(forSync)))
     }
 
     private fun AuthorizationResult.extractAccessToken(): GoogleDriveAccessToken {

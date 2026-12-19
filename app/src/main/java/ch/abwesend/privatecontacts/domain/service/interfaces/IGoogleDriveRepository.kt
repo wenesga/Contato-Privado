@@ -24,4 +24,11 @@ interface IGoogleDriveRepository {
     suspend fun listAllFiles(folderId: String): List<GoogleDriveFile>
     suspend fun deleteFile(fileId: String): Boolean
     suspend fun uploadFile(folderId: String, localFile: File, mimeType: String): GoogleDriveFile?
+
+    /** arquivos da sincronização, na pasta oculta do aplicativo (exigem autorização com forSync) */
+    suspend fun listSyncFiles(): List<GoogleDriveFile>
+    suspend fun readSyncFile(fileId: String): String
+
+    /** cria o arquivo quando [fileId] é null */
+    suspend fun writeSyncFile(fileId: String?, fileName: String, content: String)
 }

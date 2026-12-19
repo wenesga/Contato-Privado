@@ -12,7 +12,7 @@ import ch.abwesend.privatecontacts.domain.model.result.generic.BinaryResult
 
 interface IGoogleDriveAuthorizationRepository {
     /** Requests initial authorization for Google Drive access. */
-    suspend fun authorize(): GoogleDriveAuthResult<IGoogleDriveRepository>
+    suspend fun authorize(forSync: Boolean = false): GoogleDriveAuthResult<IGoogleDriveRepository>
 
     /**
      * After [authorize] had returned [GoogleDriveAuthResult.ConsentRequired], the consent-dialog was shown.

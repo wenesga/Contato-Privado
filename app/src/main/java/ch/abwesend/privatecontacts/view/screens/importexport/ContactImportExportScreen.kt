@@ -1,5 +1,8 @@
 package ch.abwesend.privatecontacts.view.screens.importexport
 
+import ch.abwesend.privatecontacts.view.screens.importexport.sync.SyncCategory
+import ch.abwesend.privatecontacts.BuildConfig
+import ch.abwesend.privatecontacts.domain.util.FlavorConstants
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +45,9 @@ object ContactImportExportScreen {
                     viewModel = screenContext.settingsViewModel,
                 )
                 PeriodicBackupCategory(screenContext)
+                if (BuildConfig.FLAVOR == FlavorConstants.GOOGLE_PLAY) {
+                    SyncCategory()
+                }
             }
         }
     }

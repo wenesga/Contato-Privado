@@ -17,6 +17,8 @@ import ch.abwesend.privatecontacts.infrastructure.room.database.DatabaseHolder
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
+import io.mockk.impl.annotations.RelaxedMockK
+import ch.abwesend.privatecontacts.infrastructure.room.contact.ContactDeletionDao
 import io.mockk.junit5.MockKExtension
 import io.mockk.mockk
 import io.mockk.mockkStatic
@@ -55,6 +57,9 @@ abstract class RepositoryTestBase : TestBase() {
     @MockK
     protected lateinit var contactImageDao: ContactImageDao
 
+    @RelaxedMockK
+    protected lateinit var contactDeletionDao: ContactDeletionDao
+
     override fun setupKoinModule(module: Module) {
         super.setupKoinModule(module)
         module.single { databaseHolder }
@@ -72,6 +77,7 @@ abstract class RepositoryTestBase : TestBase() {
         every { database.contactGroupDao() } returns contactGroupDao
         every { database.contactGroupRelationDao() } returns contactGroupRelationDao
         every { database.contactImageDao() } returns contactImageDao
+        every { database.contactDeletionDao() } returns contactDeletionDao
 
         // run the transaction-block directly: a mocked database has no real transaction-support
         mockkStatic(ROOM_DATABASE_EXTENSIONS)

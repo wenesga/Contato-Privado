@@ -1,0 +1,40 @@
+/* Agenda a sincronização: uma vez agora e a cada hora. */
+package ch.abwesend.privatecontacts.infrastructure.sync
+
+import android.content.Context
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import ch.abwesend.privatecontacts.domain.repository.ISyncPreferences
+import ch.abwesend.privatecontacts.domain.service.interfaces.ISyncScheduler
+import ch.abwesend.privatecontacts.domain.util.injectAnywhere
+import java.util.concurrent.TimeUnit
+
+class SyncScheduler(private val context: Context) : ISyncScheduler {
+    private val preferences: ISyncPreferences by injectAnywhere()
+    private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+    override fun syncSoon() {
+        if (preferences.enabled) {
+            val request = OneTimeWorkRequestBuilder<ContactSyncWorker>().setConstraints(constraints).build()
+            WorkManager.getInstance(context)
+                .enqueueUniqueWork("contact_sync_once", ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        }
+    }
+
+    override fun updatePeriodicSync() {
+        val workManager = WorkManager.getInstance(context)
+        if (preferences.enabled) {
+            val request = PeriodicWorkRequestBuilder<ContactSyncWorker>(1, TimeUnit.HOURS)
+                .setConstraints(constraints)
+                .build()
+            workManager.enqueueUniquePeriodicWork("contact_sync_periodic", ExistingPeriodicWorkPolicy.KEEP, request)
+        } else {
+            workManager.cancelUniqueWork("contact_sync_periodic")
+        }
+    }
+}

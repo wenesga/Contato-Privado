@@ -35,6 +35,8 @@ data class ContactEntity(
     @ColumnInfo(defaultValue = "0")
     val isBlocked: Boolean = false,
     var fullTextSearch: String, // column optimized for full-text search
+    @ColumnInfo(defaultValue = "0")
+    val modifiedAt: Long = 0, // usado pela sincronização
 ) {
     @Ignore val id: IContactIdInternal =
         externalContactNo?.let { ContactIdCombined(rawId, it) } ?: ContactIdInternal(rawId)

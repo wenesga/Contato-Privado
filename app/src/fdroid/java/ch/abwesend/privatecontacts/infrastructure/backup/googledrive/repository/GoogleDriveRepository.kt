@@ -28,4 +28,8 @@ class GoogleDriveRepository : IGoogleDriveRepository {
     override suspend fun deleteFile(fileId: String): Boolean = false
 
     override suspend fun uploadFile(folderId: String, localFile: File, mimeType: String): GoogleDriveFile? = null
+
+    override suspend fun listSyncFiles(): List<GoogleDriveFile> = throw unsupported
+    override suspend fun readSyncFile(fileId: String): String = throw unsupported
+    override suspend fun writeSyncFile(fileId: String?, fileName: String, content: String) = throw unsupported
 }

@@ -32,6 +32,7 @@ fun IContact.toEntity(contactId: IContactIdInternal): ContactEntity {
         notes = notes,
         fullTextSearch = fullTextSearchColumn,
         isBlocked = isBlocked,
+        modifiedAt = System.currentTimeMillis(),
     )
 }
 

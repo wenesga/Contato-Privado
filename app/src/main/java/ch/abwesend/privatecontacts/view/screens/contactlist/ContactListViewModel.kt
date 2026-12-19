@@ -26,12 +26,14 @@ import ch.abwesend.privatecontacts.domain.model.contact.IContactBaseWithAccountI
 import ch.abwesend.privatecontacts.domain.model.contactgroup.IContactGroup
 import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
 import ch.abwesend.privatecontacts.domain.model.result.batch.ContactIdBatchChangeResult
+import ch.abwesend.privatecontacts.domain.model.sync.SyncResult
 import ch.abwesend.privatecontacts.domain.service.ContactExportService
 import ch.abwesend.privatecontacts.domain.service.ContactLoadService
 import ch.abwesend.privatecontacts.domain.service.ContactSaveService
 import ch.abwesend.privatecontacts.domain.service.ContactTypeChangeService
 import ch.abwesend.privatecontacts.domain.service.FullTextSearchService
 import ch.abwesend.privatecontacts.domain.service.interfaces.PermissionService
+import ch.abwesend.privatecontacts.domain.service.sync.ContactSyncService
 import ch.abwesend.privatecontacts.domain.util.injectAnywhere
 import ch.abwesend.privatecontacts.view.model.ContactListScreenState
 import ch.abwesend.privatecontacts.view.model.result.BulkContactDeleteResult
@@ -57,6 +59,7 @@ class ContactListViewModel : ViewModel() {
     private val typeChangeService: ContactTypeChangeService by injectAnywhere()
     private val exportService: ContactExportService by injectAnywhere()
     private val permissionService: PermissionService by injectAnywhere()
+    private val syncService: ContactSyncService by injectAnywhere()
 
     private var showSearch: Boolean = false
         set(value) {
@@ -168,7 +171,7 @@ class ContactListViewModel : ViewModel() {
     private val _isRefreshing = mutableStateOf(false)
     val isRefreshing: State<Boolean> = _isRefreshing
 
-    /** reload by the refresh-button: the lists stay on screen until the new ones have arrived */
+    /** reload by the refresh-button, then synchronize: the lists stay on screen until the new ones have arrived */
     fun refreshContacts() {
         if (!_isRefreshing.value) {
             _isRefreshing.value = true
@@ -176,6 +179,9 @@ class ContactListViewModel : ViewModel() {
             viewModelScope.launch {
                 delay(MINIMUM_REFRESH_MILLIS) // sem isso o giro nem chega a aparecer
                 loaded.awaitAll()
+                if (syncService.synchronize() == SyncResult.SUCCESS) {
+                    loadedTabs.map { reloadTab(it, keepList = true) }.awaitAll()
+                }
                 _isRefreshing.value = false
             }
         }

@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.infrastructure.backup.googledrive.repository
 
+import com.google.api.client.http.ByteArrayContent
 import ch.abwesend.privatecontacts.domain.lib.coroutine.IDispatchers
 import ch.abwesend.privatecontacts.domain.lib.logging.logger
 import ch.abwesend.privatecontacts.domain.model.importexport.googledrive.GoogleDriveFile
@@ -19,7 +20,6 @@ import com.google.api.client.http.FileContent
 import com.google.api.services.drive.Drive
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 import com.google.api.services.drive.model.File as DriveFile
 
@@ -27,7 +27,8 @@ class GoogleDriveRepository(private val drive: Drive) : IGoogleDriveRepository {
     private val dispatchers: IDispatchers by injectAnywhere()
 
     companion object {
-        private const val BACKUPS_FOLDER_NAME_PREFIX = "PrivateContacts_Backups"
+        private const val BACKUPS_FOLDER_NAME = "Contato Privado"
+        private const val APP_DATA_FOLDER = "appDataFolder"
         private const val FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
     }
 
@@ -62,7 +63,8 @@ class GoogleDriveRepository(private val drive: Drive) : IGoogleDriveRepository {
                     .setFields("id, name, trashed, capabilities")
                     .execute()
                     ?.let { file ->
-                        val nameMatches = file.name == folderName
+                        // pasta com o nome antigo (longo) não é reaproveitada: reativar o Drive cria a nova
+                        val nameMatches = file.name == folderName && folderName == BACKUPS_FOLDER_NAME
                         val notTrashed = file.trashed != true
                         val canWrite = file.capabilities?.canEdit == true
                         nameMatches && notTrashed && canWrite
@@ -128,8 +130,38 @@ class GoogleDriveRepository(private val drive: Drive) : IGoogleDriveRepository {
             uploaded.id?.let { id -> uploaded.name?.let { name -> GoogleDriveFile(id, name) } }
         }
 
+    override suspend fun listSyncFiles(): List<GoogleDriveFile> = withContext(dispatchers.io) {
+        drive.files().list()
+            .setSpaces(APP_DATA_FOLDER)
+            .setFields("files(id, name)")
+            .setPageSize(100)
+            .execute()
+            .files
+            .orEmpty()
+            .map { GoogleDriveFile(it.id, it.name) }
+    }
+
+    override suspend fun readSyncFile(fileId: String): String = withContext(dispatchers.io) {
+        drive.files().get(fileId).executeMediaAsInputStream().use { it.readBytes().decodeToString() }
+    }
+
+    override suspend fun writeSyncFile(fileId: String?, fileName: String, content: String) {
+        withContext(dispatchers.io) {
+            val jsonContent = ByteArrayContent("application/json", content.encodeToByteArray())
+            if (fileId == null) {
+                val metadata = DriveFile().apply {
+                    name = fileName
+                    parents = listOf(APP_DATA_FOLDER)
+                }
+                drive.files().create(metadata, jsonContent).setFields("id").execute()
+            } else {
+                drive.files().update(fileId, DriveFile(), jsonContent).setFields("id").execute()
+            }
+        }
+    }
+
     private fun createFolder(): GoogleDriveFolderInfo {
-        val folderName = "${BACKUPS_FOLDER_NAME_PREFIX}_${UUID.randomUUID()}"
+        val folderName = BACKUPS_FOLDER_NAME
         val metadata = DriveFile().apply {
             name = folderName
             mimeType = FOLDER_MIME_TYPE
