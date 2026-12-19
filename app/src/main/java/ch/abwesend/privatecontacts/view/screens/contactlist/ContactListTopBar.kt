@@ -6,6 +6,11 @@
 
 package ch.abwesend.privatecontacts.view.screens.contactlist
 
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -99,21 +104,34 @@ private fun NormalTopBar(
     modifier: Modifier = Modifier,
 ) {
     TopAppBar(
-        // só o desenho, sem o nome: os quatro botões ocupam o espaço dele
+        // ícone e nome pequenos, para caberem ao lado dos quatro botões
         title = {
-            Image(
-                painter = painterResource(id = R.drawable.app_logo),
-                contentDescription = stringResource(id = R.string.app_name),
-                modifier = Modifier.size(32.dp),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painter = painterResource(id = R.drawable.app_logo),
+                    contentDescription = null,
+                    modifier = Modifier.size(26.dp),
+                )
+                Text(
+                    text = stringResource(id = R.string.app_name),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
         },
         modifier = modifier,
         actions = {
-            RefreshIconButton(spinning = viewModel.isRefreshing.value) { viewModel.refreshContacts() }
-            ContactGroupFilterAction(viewModel = viewModel)
-            SearchIconButton { showSearch() }
-            IconButton(onClick = openSettings) {
-                Icon(Icons.Default.Settings, contentDescription = stringResource(id = R.string.screen_settings))
+            // botões um pouco mais juntos, para o nome caber inteiro
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {
+                // o filtro vem primeiro: ele some em algumas abas e os outros não mudam de lugar
+                ContactGroupFilterAction(viewModel = viewModel)
+                RefreshIconButton(spinning = viewModel.isRefreshing.value) { viewModel.refreshContacts() }
+                SearchIconButton { showSearch() }
+                IconButton(onClick = openSettings) {
+                    Icon(Icons.Default.Settings, contentDescription = stringResource(id = R.string.screen_settings))
+                }
             }
         },
         colors = appTopAppBarColors(),
