@@ -12,6 +12,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,31 +72,42 @@ import ch.abwesend.privatecontacts.view.theme.appTopAppBarColors
 import ch.abwesend.privatecontacts.view.util.createKeyboardAndFocusManager
 import kotlinx.coroutines.FlowPreview
 
+private const val TRANSITION_MILLIS = 250
+
 @FlowPreview
 @Composable
 fun ContactListTopBar(
     viewModel: ContactListViewModel,
     openSettings: () -> Unit,
 ) {
-    val screenStateState = viewModel.screenState
-
-    when (val screenState = screenStateState.value) {
-        is Normal -> NormalTopBar(
-            viewModel = viewModel,
-            showSearch = { viewModel.showSearch() },
-            openSettings = openSettings,
-        )
-        is Search -> SearchTopBar(
-            viewModel = viewModel,
-            searchText = screenState.searchText,
-            changeSearchText = { viewModel.changeSearchQuery(it) },
-            resetSearch = { viewModel.reloadContacts(resetSearch = true) }
-        )
-        is BulkMode -> BulkModeTopBar(
-            viewModel = viewModel,
-            selectedContacts = screenState.selectedContacts,
-            disableBulkMode = { viewModel.setBulkMode(enabled = false) }
-        )
+    AnimatedContent(
+        targetState = viewModel.screenState.value,
+        // só a troca de barra anima: digitar ou marcar contatos continua na mesma
+        contentKey = { it::class },
+        transitionSpec = {
+            val enter = fadeIn(tween(TRANSITION_MILLIS)) + slideInHorizontally(tween(TRANSITION_MILLIS)) { it / 8 }
+            enter togetherWith fadeOut(tween(TRANSITION_MILLIS / 2))
+        },
+        label = "topBar",
+    ) { screenState ->
+        when (screenState) {
+            is Normal -> NormalTopBar(
+                viewModel = viewModel,
+                showSearch = { viewModel.showSearch() },
+                openSettings = openSettings,
+            )
+            is Search -> SearchTopBar(
+                viewModel = viewModel,
+                searchText = screenState.searchText,
+                changeSearchText = { viewModel.changeSearchQuery(it) },
+                resetSearch = { viewModel.reloadContacts(resetSearch = true) }
+            )
+            is BulkMode -> BulkModeTopBar(
+                viewModel = viewModel,
+                selectedContacts = screenState.selectedContacts,
+                disableBulkMode = { viewModel.setBulkMode(enabled = false) }
+            )
+        }
     }
 }
 
@@ -109,7 +126,7 @@ private fun NormalTopBar(
                 Image(
                     painter = painterResource(id = R.drawable.app_logo),
                     contentDescription = null,
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.size(22.dp),
                 )
                 Text(
                     text = stringResource(id = R.string.app_name),
