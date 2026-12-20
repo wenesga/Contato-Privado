@@ -27,6 +27,8 @@ import ch.abwesend.privatecontacts.domain.model.contactgroup.IContactGroup
 import ch.abwesend.privatecontacts.domain.model.importexport.VCardVersion
 import ch.abwesend.privatecontacts.domain.model.result.batch.ContactIdBatchChangeResult
 import ch.abwesend.privatecontacts.domain.model.sync.SyncResult
+import ch.abwesend.privatecontacts.domain.model.sync.SyncStatus
+import kotlinx.coroutines.flow.Flow
 import ch.abwesend.privatecontacts.domain.service.ContactExportService
 import ch.abwesend.privatecontacts.domain.service.ContactLoadService
 import ch.abwesend.privatecontacts.domain.service.ContactSaveService
@@ -171,16 +173,21 @@ class ContactListViewModel : ViewModel() {
     private val _isRefreshing = mutableStateOf(false)
     val isRefreshing: State<Boolean> = _isRefreshing
 
+    val syncStatus: Flow<SyncStatus> by lazy { syncService.observeStatus() }
+    fun currentSyncStatus(): SyncStatus = syncService.currentStatus()
+
     /** reload by the refresh-button, then synchronize: the lists stay on screen until the new ones have arrived */
-    fun refreshContacts() {
+    fun refreshContacts(onSyncFailed: () -> Unit = {}) {
         if (!_isRefreshing.value) {
             _isRefreshing.value = true
             val loaded = loadedTabs.map { reloadTab(it, keepList = true) }
             viewModelScope.launch {
                 delay(MINIMUM_REFRESH_MILLIS) // sem isso o giro nem chega a aparecer
                 loaded.awaitAll()
-                if (syncService.synchronize() == SyncResult.SUCCESS) {
-                    loadedTabs.map { reloadTab(it, keepList = true) }.awaitAll()
+                when (syncService.synchronize()) {
+                    SyncResult.SUCCESS -> loadedTabs.map { reloadTab(it, keepList = true) }.awaitAll()
+                    SyncResult.NO_ACCESS, SyncResult.FAILED -> onSyncFailed()
+                    SyncResult.DISABLED -> Unit
                 }
                 _isRefreshing.value = false
             }

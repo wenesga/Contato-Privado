@@ -58,7 +58,6 @@ import ch.abwesend.privatecontacts.view.components.CancelIcon
 import ch.abwesend.privatecontacts.view.components.SearchIcon
 import ch.abwesend.privatecontacts.view.components.buttons.BackIconButton
 import ch.abwesend.privatecontacts.view.components.buttons.FilterIconButton
-import ch.abwesend.privatecontacts.view.components.buttons.RefreshIconButton
 import ch.abwesend.privatecontacts.view.components.buttons.SearchIconButton
 import ch.abwesend.privatecontacts.view.model.ContactListScreenState.BulkMode
 import ch.abwesend.privatecontacts.view.model.ContactListScreenState.Normal
@@ -127,7 +126,7 @@ private fun NormalTopBar(
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {
                 // o filtro vem primeiro: ele some em algumas abas e os outros não mudam de lugar
                 ContactGroupFilterAction(viewModel = viewModel)
-                RefreshIconButton(spinning = viewModel.isRefreshing.value) { viewModel.refreshContacts() }
+                SyncIndicator(viewModel)
                 SearchIconButton { showSearch() }
                 IconButton(onClick = openSettings) {
                     Icon(Icons.Default.Settings, contentDescription = stringResource(id = R.string.screen_settings))

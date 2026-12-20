@@ -55,3 +55,6 @@ data class SyncPlan(
 )
 
 enum class SyncResult { SUCCESS, DISABLED, NO_ACCESS, FAILED }
+
+/** what the sync-button of the contact list shows */
+data class SyncStatus(val enabled: Boolean, val running: Boolean, val lastSyncAt: Long, val failed: Boolean)

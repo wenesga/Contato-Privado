@@ -468,6 +468,10 @@
     <string name="release_notes_v123_1">Abrir a pasta do Drive pelas configurações.</string>
     <string name="release_notes_v123_2">Data do último backup nas configurações.</string>
     <string name="settings_category_theme">Tema</string>
+    <string name="settings_category_appearance">Aparência</string>
+    <string name="sync_button_running">Sincronizando</string>
+    <string name="sync_button_description">Sincronizar. Última em %1$s</string>
+    <string name="sync_button_failed">Não sincronizou</string>
     <string name="dark_background_label">Fundo escuro</string>
     <string name="accent_color_label">Destaque</string>
     <string name="quick_action_call">Ligar</string>

@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import ch.abwesend.privatecontacts.R
 
 enum class SettingsPage(@param:StringRes val titleRes: Int, val icon: ImageVector) {
-    THEME(R.string.settings_category_theme, Icons.Outlined.Palette),
+    THEME(R.string.settings_category_appearance, Icons.Outlined.Palette),
     DISPLAY(R.string.settings_category_ux, Icons.Outlined.Visibility),
     CALLS(R.string.settings_category_call_detection, Icons.Outlined.Call),
     ANDROID_CONTACTS(R.string.settings_category_contacts, Icons.Outlined.Contacts),

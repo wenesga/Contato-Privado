@@ -5,12 +5,17 @@ import ch.abwesend.privatecontacts.domain.lib.logging.logger
 import ch.abwesend.privatecontacts.domain.model.importexport.googledrive.GoogleDriveAuthResult
 import ch.abwesend.privatecontacts.domain.model.sync.SyncResult
 import ch.abwesend.privatecontacts.domain.model.sync.SyncSnapshot
+import ch.abwesend.privatecontacts.domain.model.sync.SyncStatus
 import ch.abwesend.privatecontacts.domain.repository.IContactSyncRepository
 import ch.abwesend.privatecontacts.domain.repository.ISyncPreferences
 import ch.abwesend.privatecontacts.domain.service.interfaces.IGoogleDriveAuthorizationRepository
 import ch.abwesend.privatecontacts.domain.service.interfaces.IGoogleDriveRepository
 import ch.abwesend.privatecontacts.domain.util.injectAnywhere
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -23,13 +28,25 @@ class ContactSyncService {
     companion object {
         private const val FILE_PREFIX = "sync-"
         private val mutex = Mutex()
+        private val running = MutableStateFlow(false) // shared: the worker synchronizes too
         private val json = Json { ignoreUnknownKeys = true }
     }
+
+    fun currentStatus(): SyncStatus = SyncStatus(
+        enabled = preferences.enabled,
+        running = running.value,
+        lastSyncAt = preferences.lastSyncAt,
+        failed = preferences.lastSyncFailed,
+    )
+
+    fun observeStatus(): Flow<SyncStatus> =
+        combine(preferences.observeChanges().onStart { emit(Unit) }, running) { _, _ -> currentStatus() }
 
     suspend fun synchronize(): SyncResult = mutex.withLock {
         if (!preferences.enabled) {
             SyncResult.DISABLED
         } else {
+            running.value = true
             try {
                 when (val authorization = authRepository.authorize(forSync = true)) {
                     is GoogleDriveAuthResult.Authorized -> synchronize(authorization.data)
@@ -40,7 +57,9 @@ class ContactSyncService {
             } catch (e: Exception) {
                 logger.warning("Contact synchronization failed", e)
                 SyncResult.FAILED
-            }
+            } finally {
+                running.value = false
+            }.also { preferences.lastSyncFailed = it != SyncResult.SUCCESS }
         }
     }
 
