@@ -5,6 +5,8 @@
 
 package ch.abwesend.privatecontacts.view.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -13,6 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.drop
+
+/** Duração da troca de aba por toque */
+private const val TAB_SWITCH_MILLIS = 380
 
 /**
  * Paginador das abas. Segue [selectedIndex] (toque na aba) e, quando o deslize termina numa página
@@ -26,7 +31,10 @@ fun rememberTabPager(selectedIndex: Int, pageCount: Int, onSettled: (Int) -> Uni
 
     LaunchedEffect(selectedIndex) {
         if (selectedIndex >= 0 && pager.currentPage != selectedIndex) {
-            pager.animateScrollToPage(selectedIndex)
+            pager.animateScrollToPage(
+                selectedIndex,
+                animationSpec = tween(durationMillis = TAB_SWITCH_MILLIS, easing = FastOutSlowInEasing),
+            )
         }
     }
     LaunchedEffect(pager) {
