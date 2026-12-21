@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
+import com.wenes.tema.IconeAutomatica
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -128,12 +128,7 @@ private fun AccentColorPicker(
                 onClick = { onSelected(accent) },
             ) {
                 if (accent == CorDestaque.AUTOMATICA) {
-                    Icon(
-                        imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = null,
-                        tint = if (isDark) Color.White else Color(0xFF1A1A1A),
-                        modifier = Modifier.size(20.dp),
-                    )
+                    IconeAutomatica(isDark)
                 }
             }
         }
