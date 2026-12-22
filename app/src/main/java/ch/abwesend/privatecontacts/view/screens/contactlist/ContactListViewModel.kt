@@ -35,6 +35,7 @@ import ch.abwesend.privatecontacts.domain.service.ContactSaveService
 import ch.abwesend.privatecontacts.domain.service.ContactTypeChangeService
 import ch.abwesend.privatecontacts.domain.service.FullTextSearchService
 import ch.abwesend.privatecontacts.domain.service.interfaces.PermissionService
+import ch.abwesend.privatecontacts.domain.service.interfaces.ISyncScheduler
 import ch.abwesend.privatecontacts.domain.service.sync.ContactSyncService
 import ch.abwesend.privatecontacts.domain.util.injectAnywhere
 import ch.abwesend.privatecontacts.view.model.ContactListScreenState
@@ -53,6 +54,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 private const val MINIMUM_REFRESH_MILLIS = 800L
+private const val ACCOUNT_SYNC_RELOAD_MILLIS = 8_000L
 
 class ContactListViewModel : ViewModel() {
     private val loadService: ContactLoadService by injectAnywhere()
@@ -62,6 +64,7 @@ class ContactListViewModel : ViewModel() {
     private val exportService: ContactExportService by injectAnywhere()
     private val permissionService: PermissionService by injectAnywhere()
     private val syncService: ContactSyncService by injectAnywhere()
+    private val syncScheduler: ISyncScheduler by injectAnywhere()
 
     private var showSearch: Boolean = false
         set(value) {
@@ -180,6 +183,8 @@ class ContactListViewModel : ViewModel() {
     fun refreshContacts(onSyncFailed: () -> Unit = {}) {
         if (!_isRefreshing.value) {
             _isRefreshing.value = true
+            syncScheduler.requestAccountContactsSync()
+            reloadAfterAccountSync()
             val loaded = loadedTabs.map { reloadTab(it, keepList = true) }
             viewModelScope.launch {
                 delay(MINIMUM_REFRESH_MILLIS) // sem isso o giro nem chega a aparecer
@@ -191,6 +196,14 @@ class ContactListViewModel : ViewModel() {
                 }
                 _isRefreshing.value = false
             }
+        }
+    }
+
+    /** the Android sync runs on its own and does not report its end: reload once more after a while */
+    private fun reloadAfterAccountSync() {
+        viewModelScope.launch {
+            delay(ACCOUNT_SYNC_RELOAD_MILLIS)
+            reloadContacts()
         }
     }
 

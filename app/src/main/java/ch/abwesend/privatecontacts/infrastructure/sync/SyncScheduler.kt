@@ -1,7 +1,10 @@
 /* Agenda a sincronização: uma vez agora e a cada hora. */
 package ch.abwesend.privatecontacts.infrastructure.sync
 
+import android.content.ContentResolver
 import android.content.Context
+import android.os.Bundle
+import android.provider.ContactsContract
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -46,6 +49,15 @@ class SyncScheduler(private val context: Context) : ISyncScheduler {
                 syncSoon()
             }
         }
+    }
+
+    override fun requestAccountContactsSync() {
+        val extras = Bundle().apply {
+            putBoolean(ContentResolver.SYNC_EXTRAS_MANUAL, true)
+            putBoolean(ContentResolver.SYNC_EXTRAS_EXPEDITED, true)
+        }
+        // conta nula: todas as contas que sincronizam contatos
+        ContentResolver.requestSync(null, ContactsContract.AUTHORITY, extras)
     }
 
     override fun updatePeriodicSync() {

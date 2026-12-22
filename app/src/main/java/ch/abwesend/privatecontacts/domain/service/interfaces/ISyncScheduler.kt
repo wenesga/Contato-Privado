@@ -7,4 +7,6 @@ interface ISyncScheduler {
     /** várias mudanças seguidas viram uma sincronização só, poucos segundos depois da última */
     fun syncAfterChange()
     fun updatePeriodicSync()
+    /** pede ao Android para sincronizar agora os contatos das contas do aparelho (Google) */
+    fun requestAccountContactsSync()
 }
