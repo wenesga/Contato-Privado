@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import ch.abwesend.privatecontacts.view.model.screencontext.IContactImportExportScreenContext
 import ch.abwesend.privatecontacts.view.routing.Screen.ImportExport
 import ch.abwesend.privatecontacts.view.screens.BaseScreen
-import ch.abwesend.privatecontacts.view.screens.importexport.PeriodicBackupCategoryComponent.PeriodicBackupCategory
 import ch.abwesend.privatecontacts.domain.settings.Settings
 import ch.abwesend.privatecontacts.view.screens.importexport.backup.AutomaticBackupComponent.AutomaticBackupCategory
 import ch.abwesend.privatecontacts.view.screens.importexport.export.ExportCategoryComponent.ExportCategory
@@ -36,18 +35,17 @@ object ContactImportExportScreen {
                     .verticalScroll(scrollState)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-                ImportCategory(screenContext.importViewModel, screenContext.permissionProvider)
-                ExportCategory(screenContext.exportViewModel, screenContext.permissionProvider)
+                if (BuildConfig.FLAVOR == FlavorConstants.GOOGLE_PLAY) {
+                    SyncCategory()
+                }
                 AutomaticBackupCategory(
                     permissionProvider = screenContext.permissionProvider,
                     settingsRepository = Settings.repository,
                     currentSettings = screenContext.settings,
                     viewModel = screenContext.settingsViewModel,
                 )
-                PeriodicBackupCategory(screenContext)
-                if (BuildConfig.FLAVOR == FlavorConstants.GOOGLE_PLAY) {
-                    SyncCategory()
-                }
+                ImportCategory(screenContext.importViewModel, screenContext.permissionProvider)
+                ExportCategory(screenContext.exportViewModel, screenContext.permissionProvider)
             }
         }
     }

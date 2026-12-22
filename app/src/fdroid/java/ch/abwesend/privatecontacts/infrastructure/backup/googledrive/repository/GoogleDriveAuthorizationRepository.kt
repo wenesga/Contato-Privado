@@ -15,10 +15,7 @@ import ch.abwesend.privatecontacts.domain.service.interfaces.IGoogleDriveAuthori
 import ch.abwesend.privatecontacts.domain.service.interfaces.IGoogleDriveRepository
 
 class GoogleDriveAuthorizationRepository(private val context: Context) : IGoogleDriveAuthorizationRepository {
-    override suspend fun clearAuthorization(): BinaryResult<Unit, Exception> =
-        ErrorResult(UnsupportedOperationException("Google Drive is not available in the F-Droid build"))
-
-    override suspend fun authorize(forSync: Boolean): GoogleDriveAuthResult<IGoogleDriveRepository> =
+    override suspend fun authorize(): GoogleDriveAuthResult<IGoogleDriveRepository> =
         GoogleDriveAuthResult.Error
 
     override suspend fun authorizeFromIntent(data: Intent?): BinaryResult<IGoogleDriveRepository, Exception> =

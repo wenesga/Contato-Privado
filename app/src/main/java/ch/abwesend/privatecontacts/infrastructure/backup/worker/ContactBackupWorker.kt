@@ -30,10 +30,8 @@ import ch.abwesend.privatecontacts.domain.model.importexport.VCardExportError
 import ch.abwesend.privatecontacts.domain.model.result.generic.ErrorResult
 import ch.abwesend.privatecontacts.domain.model.result.generic.SuccessResult
 import ch.abwesend.privatecontacts.domain.repository.IBackupMessageRepository
-import ch.abwesend.privatecontacts.domain.repository.IEncryptionRepository
 import ch.abwesend.privatecontacts.domain.repository.IFileAccessRepository
 import ch.abwesend.privatecontacts.domain.service.ContactExportService
-import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.domain.settings.Settings
 import ch.abwesend.privatecontacts.domain.util.injectAnywhere
 import ch.abwesend.privatecontacts.infrastructure.backup.repository.BackupNotificationRepository
@@ -52,7 +50,6 @@ class ContactBackupWorker(
     private val exportService: ContactExportService by injectAnywhere()
     private val backupMessageRepository: IBackupMessageRepository by injectAnywhere()
     private val fileAccessRepository: IFileAccessRepository by injectAnywhere()
-    private val encryptionRepository: IEncryptionRepository by injectAnywhere()
     private val backupNotificationRepository: BackupNotificationRepository by injectAnywhere()
 
     companion object {
@@ -116,10 +113,9 @@ class ContactBackupWorker(
 
             val vCardVersion = VCardVersion.V4 // always use v4 for backups (no loss)
             val dateString = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
-            val encryptionPassword = resolveEncryptionPassword(settings)
 
             val success = settings.backupContactScope.resolveContactTypes().mapAsync { type ->
-                exportContacts(type, dateString, vCardVersion, documentFolder, encryptionPassword)
+                exportContacts(type, dateString, vCardVersion, documentFolder)
             }.all { it }
 
             Settings.repository.lastBackupDate = LocalDate.now()
@@ -140,31 +136,11 @@ class ContactBackupWorker(
         }
     }
 
-    private suspend fun resolveEncryptionPassword(settings: ISettingsState): String? {
-        return if (!settings.backupEncryptionEnabled || settings.backupPasswordEncrypted.isEmpty()) {
-            null
-        } else {
-            when (val result = encryptionRepository.decryptPassword(settings.backupPasswordEncrypted)) {
-                is SuccessResult -> result.value
-                is ErrorResult -> {
-                    logger.warning("Failed to decrypt backup password; disabling encryption", result.error)
-                    Settings.repository.backupEncryptionEnabled = false
-                    addErrorMessage(
-                        textRes = R.string.backup_encryption_password_recovery_failed_error,
-                        severity = BackupMessageSeverity.ERROR
-                    )
-                    null
-                }
-            }
-        }
-    }
-
     private suspend fun exportContacts(
         type: ContactType,
         dateString: String,
         vCardVersion: VCardVersion,
         documentFolder: DocumentFile,
-        encryptionPassword: String?,
     ): Boolean {
         if (type == ContactType.PUBLIC && !hasAndroidContactsPermission()) {
             logger.warning("Skipping backup of public contacts: READ_CONTACTS permission not granted")
@@ -175,9 +151,8 @@ class ContactBackupWorker(
             return false
         }
 
-        val extension = if (encryptionPassword == null) ImportExportConstants.VCF_FILE_EXTENSION else ImportExportConstants.CRYPT_FILE_EXTENSION
         val fileNamePrefix = type.backupFilenamePrefix
-        val fileName = "$fileNamePrefix$dateString.$extension"
+        val fileName = "$fileNamePrefix$dateString.${ImportExportConstants.VCF_FILE_EXTENSION}"
         cleanupExistingFile(documentFolder, fileName)
 
         return exportToBackupFile(
@@ -185,7 +160,6 @@ class ContactBackupWorker(
             fileName = fileName,
             contactType = type,
             vCardVersion = vCardVersion,
-            encryptionPassword = encryptionPassword,
         )
     }
 
@@ -210,10 +184,8 @@ class ContactBackupWorker(
         fileName: String,
         contactType: ContactType,
         vCardVersion: VCardVersion,
-        encryptionPassword: String?,
     ): Boolean {
-        val mimeType = if (encryptionPassword == null) ImportExportConstants.VCF_MAIN_MIME_TYPE else ImportExportConstants.CRYPT_PRETENDING_MIME_TYPE
-        val file = folder.createFile(mimeType, fileName)
+        val file = folder.createFile(ImportExportConstants.VCF_MAIN_MIME_TYPE, fileName)
         if (file == null) {
             logger.warning("Failed to create backup file: $fileName")
             addErrorMessage(
@@ -228,7 +200,6 @@ class ContactBackupWorker(
             sourceType = contactType,
             vCardVersion = vCardVersion,
             requestPermission = false, // we already have permission for the folder
-            encryptionPassword = encryptionPassword,
         )
 
         return when (result) {

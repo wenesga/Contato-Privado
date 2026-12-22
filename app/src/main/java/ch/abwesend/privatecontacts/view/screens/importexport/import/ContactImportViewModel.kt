@@ -38,11 +38,6 @@ class ContactImportViewModel : ViewModel() {
         mutableResourceStateFlow<BinaryResult<ContactImportData, VCardImportError>>()
     val importResult: ResourceFlow<BinaryResult<ContactImportData, VCardImportError>> = _importResult
 
-    /** result of a backup validation (read + decrypt + parse, but no import) */
-    private val _validationResult =
-        mutableResourceStateFlow<BinaryResult<ContactImportPartialData.ParsedData, VCardImportError>>()
-    val validationResult: ResourceFlow<BinaryResult<ContactImportPartialData.ParsedData, VCardImportError>> = _validationResult
-
     fun selectTargetType(contactType: ContactType) {
         _targetType.value = contactType
     }
@@ -55,30 +50,6 @@ class ContactImportViewModel : ViewModel() {
         logger.debug("Resetting contact import result")
         viewModelScope.launch {
             _importResult.emitInactive()
-        }
-    }
-
-    fun resetValidationResult() {
-        logger.debug("Resetting backup validation result")
-        viewModelScope.launch {
-            _validationResult.emitInactive()
-        }
-    }
-
-    fun validateBackup(sourceFile: Uri?, decryptionPassword: String? = null) {
-        if (sourceFile == null) {
-            logger.warning("Trying to validate backup but no file is selected")
-            return
-        }
-        logger.debugLocally("Validating backup file '${sourceFile.path}'")
-        viewModelScope.launch {
-            _validationResult.withLoadingState {
-                importService.loadContacts(
-                    sourceFile = sourceFile,
-                    targetType = ContactType.SECRET,
-                    decryptionPassword = decryptionPassword,
-                )
-            }
         }
     }
 

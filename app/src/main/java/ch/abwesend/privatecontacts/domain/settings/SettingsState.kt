@@ -88,15 +88,9 @@ interface ISettingsState {
     val backupFolder: String
     val lastBackupDate: LocalDate
     val lastSuccessfulBackupDate: LocalDate
-    val backupEncryptionEnabled: Boolean
-    val backupPasswordEncrypted: String
     val numberOfBackupsToKeep: NumberOfBackupsToKeep
 
     // Google Drive Backup
-    val googleDriveBackupEnabled: Boolean
-    val googleDriveAccountEmail: String
-    val googleDriveFolderId: String
-    val googleDriveFolderName: String
 
     // Others
     val currentVersion: Int
@@ -144,14 +138,8 @@ data class SettingsState(
     override val backupFolder: String,
     override val lastBackupDate: LocalDate,
     override val lastSuccessfulBackupDate: LocalDate,
-    override val backupEncryptionEnabled: Boolean,
-    override val backupPasswordEncrypted: String,
     override val numberOfBackupsToKeep: NumberOfBackupsToKeep,
 
-    override val googleDriveBackupEnabled: Boolean,
-    override val googleDriveAccountEmail: String,
-    override val googleDriveFolderId: String,
-    override val googleDriveFolderName: String,
 
     override val currentVersion: Int,
     override val previousVersion: Int,
@@ -186,13 +174,7 @@ data class SettingsState(
             backupFolder = "",
             lastBackupDate = LocalDate.MIN,
             lastSuccessfulBackupDate = LocalDate.MIN,
-            backupEncryptionEnabled = false,
-            backupPasswordEncrypted = "",
             numberOfBackupsToKeep = NumberOfBackupsToKeep.default,
-            googleDriveBackupEnabled = false,
-            googleDriveAccountEmail = "",
-            googleDriveFolderId = "",
-            googleDriveFolderName = "",
             defaultContactType = ContactType.default,
             defaultExternalContactAccount = ContactAccount.defaultForExternal,
             defaultVCardVersion = VCardVersion.default,

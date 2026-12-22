@@ -8,8 +8,6 @@ package ch.abwesend.privatecontacts.infrastructure.backup.googledrive.repository
 
 import android.content.Context
 import android.content.Intent
-import androidx.credentials.ClearCredentialStateRequest
-import androidx.credentials.CredentialManager
 import ch.abwesend.privatecontacts.domain.lib.coroutine.IDispatchers
 import ch.abwesend.privatecontacts.domain.lib.logging.logger
 import ch.abwesend.privatecontacts.domain.model.importexport.googledrive.GoogleDriveAuthResult
@@ -40,16 +38,9 @@ class GoogleDriveAuthorizationRepository(private val context: Context) : IGoogle
         private const val APP_NAME = "PrivateContacts"
     }
 
-    override suspend fun clearAuthorization(): BinaryResult<Unit, Exception> = withContext(dispatchers.io) {
-        runCatchingAsResult {
-            CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
-            logger.debug("Google Drive authorization cleared")
-        }.ifError { logger.error("Failed to clear Google Drive authorization", it) }
-    }
-
-    override suspend fun authorize(forSync: Boolean): GoogleDriveAuthResult<IGoogleDriveRepository> = withContext(dispatchers.io) {
+    override suspend fun authorize(): GoogleDriveAuthResult<IGoogleDriveRepository> = withContext(dispatchers.io) {
         try {
-            val authorizationResult = requestAuthorization(forSync)
+            val authorizationResult = requestAuthorization()
             if (authorizationResult.hasResolution()) {
                 authorizationResult.pendingIntent
                     ?.let { GoogleDriveAuthResult.ConsentRequired(it) }
@@ -92,12 +83,8 @@ class GoogleDriveAuthorizationRepository(private val context: Context) : IGoogle
         ).setApplicationName(APP_NAME).build()
     }
 
-    private fun buildAuthorizationRequest(forSync: Boolean): AuthorizationRequest {
-        val scopes = listOfNotNull(
-            Scope(DriveScopes.DRIVE_FILE),
-            Scope("email"),
-            Scope(DriveScopes.DRIVE_APPDATA).takeIf { forSync },
-        )
+    private fun buildAuthorizationRequest(): AuthorizationRequest {
+        val scopes = listOf(Scope(DriveScopes.DRIVE_APPDATA))
         return AuthorizationRequest.builder().setRequestedScopes(scopes).build()
     }
 
@@ -106,9 +93,9 @@ class GoogleDriveAuthorizationRepository(private val context: Context) : IGoogle
      * Must be called on a background thread (uses [Tasks.await]).
      * @return the [AuthorizationResult] containing either an access token or a [android.app.PendingIntent] for consent.
      */
-    private suspend fun requestAuthorization(forSync: Boolean): AuthorizationResult = withContext(dispatchers.io) {
+    private suspend fun requestAuthorization(): AuthorizationResult = withContext(dispatchers.io) {
         val client = Identity.getAuthorizationClient(context)
-        Tasks.await(client.authorize(buildAuthorizationRequest(forSync)))
+        Tasks.await(client.authorize(buildAuthorizationRequest()))
     }
 
     private fun AuthorizationResult.extractAccessToken(): GoogleDriveAccessToken {

@@ -167,33 +167,9 @@ internal val lastSuccessfulBackupDateEntry = DateSettingsEntry(
     key = stringPreferencesKey("lastSuccessfulBackupDate"),
     defaultValue = LocalDate.MIN
 )
-internal val backupEncryptionEnabledEntry = SettingsEntry(
-    key = booleanPreferencesKey("backupEncryptionEnabled"),
-    defaultValue = defaultSettings.backupEncryptionEnabled
-)
-internal val backupPasswordEncryptedEntry = SettingsEntry(
-    key = stringPreferencesKey("backupPasswordEncrypted"),
-    defaultValue = defaultSettings.backupPasswordEncrypted
-)
 internal val numberOfBackupsToKeepEntry = EnumSettingsEntry(
     key = stringPreferencesKey("numberOfBackupsToKeep"),
     defaultValue = defaultSettings.numberOfBackupsToKeep
-)
-internal val googleDriveBackupEnabledEntry = SettingsEntry(
-    key = booleanPreferencesKey("googleDriveBackupEnabled"),
-    defaultValue = defaultSettings.googleDriveBackupEnabled
-)
-internal val googleDriveAccountEmailEntry = SettingsEntry(
-    key = stringPreferencesKey("googleDriveAccountEmail"),
-    defaultValue = defaultSettings.googleDriveAccountEmail
-)
-internal val googleDriveFolderIdEntry = SettingsEntry(
-    key = stringPreferencesKey("googleDriveFolderId"),
-    defaultValue = defaultSettings.googleDriveFolderId
-)
-internal val googleDriveFolderNameEntry = SettingsEntry(
-    key = stringPreferencesKey("googleDriveFolderName"),
-    defaultValue = defaultSettings.googleDriveFolderName
 )
 // ==========================================
 // When adding a settings entry, don't forget to extend the method `overrideSettingsWith()`

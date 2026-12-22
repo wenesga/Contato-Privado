@@ -69,15 +69,9 @@ interface SettingsRepository : ISettingsState {
     override var backupFolder: String
     override var lastBackupDate: LocalDate
     override var lastSuccessfulBackupDate: LocalDate
-    override var backupEncryptionEnabled: Boolean
-    override var backupPasswordEncrypted: String
     override var numberOfBackupsToKeep: NumberOfBackupsToKeep
 
     // Google Drive Backup
-    override var googleDriveBackupEnabled: Boolean
-    override var googleDriveAccountEmail: String
-    override var googleDriveFolderId: String
-    override var googleDriveFolderName: String
 
     // Others
     override var currentVersion: Int

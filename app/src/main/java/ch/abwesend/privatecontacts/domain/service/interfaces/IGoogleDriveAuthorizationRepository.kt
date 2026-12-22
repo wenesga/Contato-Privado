@@ -11,18 +11,12 @@ import ch.abwesend.privatecontacts.domain.model.importexport.googledrive.GoogleD
 import ch.abwesend.privatecontacts.domain.model.result.generic.BinaryResult
 
 interface IGoogleDriveAuthorizationRepository {
-    /** Requests initial authorization for Google Drive access. */
-    suspend fun authorize(forSync: Boolean = false): GoogleDriveAuthResult<IGoogleDriveRepository>
+    /** Requests access to the hidden app folder used by the sync. */
+    suspend fun authorize(): GoogleDriveAuthResult<IGoogleDriveRepository>
 
     /**
      * After [authorize] had returned [GoogleDriveAuthResult.ConsentRequired], the consent-dialog was shown.
      * Here, we handle the result from that consent flow.
      */
     suspend fun authorizeFromIntent(data: Intent?): BinaryResult<IGoogleDriveRepository, Exception>
-
-    /**
-     * Clears any cached authorization.
-     * This also means that the next [authorize] call will show the account-selection dialog.
-     */
-    suspend fun clearAuthorization(): BinaryResult<Unit, Exception>
 }

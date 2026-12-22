@@ -48,7 +48,7 @@ class ContactSyncService {
         } else {
             running.value = true
             try {
-                when (val authorization = authRepository.authorize(forSync = true)) {
+                when (val authorization = authRepository.authorize()) {
                     is GoogleDriveAuthResult.Authorized -> synchronize(authorization.data)
                     else -> SyncResult.NO_ACCESS
                 }

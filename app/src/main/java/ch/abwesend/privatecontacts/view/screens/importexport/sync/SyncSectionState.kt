@@ -37,7 +37,7 @@ class SyncSectionState {
         errorRes = null
         if (value) {
             busy = true
-            val authorization = runCatching { authRepository.authorize(forSync = true) }.getOrNull()
+            val authorization = runCatching { authRepository.authorize() }.getOrNull()
             busy = false
             when (authorization) {
                 is GoogleDriveAuthResult.Authorized -> activate()
@@ -71,7 +71,7 @@ class SyncSectionState {
     suspend fun synchronizeNow() {
         val result = runSynchronization()
         if (result == SyncResult.NO_ACCESS || result == SyncResult.FAILED) {
-            val authorization = runCatching { authRepository.authorize(forSync = true) }.getOrNull()
+            val authorization = runCatching { authRepository.authorize() }.getOrNull()
             if (authorization is GoogleDriveAuthResult.ConsentRequired) {
                 consentRequest = authorization.pendingIntent
             }

@@ -1,6 +1,6 @@
 /*
- * Backup automático: frequência, pasta, quantos guardar, criptografia, Google Drive e o botão de fazer
- * o backup agora. Fica na tela de Backup (Importar e Exportar), junto com a importação e a exportação.
+ * Backup automático: frequência, pasta, quantos guardar, e o botão de fazer o backup agora.
+ * Fica na tela de Backup (Importar e Exportar), junto com a importação e a exportação.
  */
 
 package ch.abwesend.privatecontacts.view.screens.importexport.backup
@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import ch.abwesend.privatecontacts.BuildConfig
 import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.domain.lib.logging.logger
 import ch.abwesend.privatecontacts.domain.model.backup.BackupContactScope
@@ -35,7 +34,6 @@ import ch.abwesend.privatecontacts.domain.model.backup.BackupFrequency
 import ch.abwesend.privatecontacts.domain.model.backup.NumberOfBackupsToKeep
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.domain.settings.SettingsRepository
-import ch.abwesend.privatecontacts.domain.util.FlavorConstants
 import ch.abwesend.privatecontacts.view.components.RefreshIcon
 import ch.abwesend.privatecontacts.view.model.ResDropDownOption
 import ch.abwesend.privatecontacts.view.permission.IPermissionProvider
@@ -142,22 +140,6 @@ object AutomaticBackupComponent {
 
         SettingsEntryDivider()
 
-        BackupEncryptionField(
-            settingsRepository = settingsRepository,
-            encryptionEnabled = currentSettings.backupEncryptionEnabled,
-            viewModel = viewModel,
-        )
-
-        @Suppress("SimplifyBooleanWithConstants", "KotlinConstantConditions")
-        if (BuildConfig.FLAVOR == FlavorConstants.GOOGLE_PLAY) {
-            SettingsEntryDivider()
-            GoogleDriveBackupSubSection(
-                currentSettings = currentSettings,
-                viewModel = viewModel,
-            )
-        }
-
-        SettingsEntryDivider()
         LastSuccessfulBackup(currentSettings.lastSuccessfulBackupDate)
         TriggerBackupButton(
             backupFolder = currentSettings.backupFolder,
