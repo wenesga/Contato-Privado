@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.R
@@ -60,6 +61,8 @@ import ch.abwesend.privatecontacts.view.screens.contactedit.ContactEditScreenCon
 import ch.abwesend.privatecontacts.view.theme.GlobalModifiers
 import ch.abwesend.privatecontacts.view.theme.appTopAppBarColors
 import ch.abwesend.privatecontacts.view.util.collectWithEffect
+import ch.abwesend.privatecontacts.view.util.hideKeyboard
+import ch.abwesend.privatecontacts.view.util.isKeyboardVisible
 import kotlin.contracts.ExperimentalContracts
 
 @ExperimentalFoundationApi
@@ -69,6 +72,7 @@ object ContactEditScreen {
     fun Screen(screenContext: IContactEditScreenContext) {
         val viewModel = screenContext.contactEditViewModel
         val selectedContact = viewModel.selectedContact
+        val view = LocalView.current
 
         var showDiscardConfirmationDialog: Boolean by remember { mutableStateOf(false) }
         var savingErrors: List<ContactChangeError> by remember { mutableStateOf(emptyList()) }
@@ -128,9 +132,13 @@ object ContactEditScreen {
                 }
 
                 BackHandler {
-                    // trigger discard-changes logic
-                    onDiscard(screenContext) {
-                        showDiscardConfirmationDialog = true
+                    if (view.isKeyboardVisible()) {
+                        view.hideKeyboard()
+                    } else {
+                        // trigger discard-changes logic
+                        onDiscard(screenContext) {
+                            showDiscardConfirmationDialog = true
+                        }
                     }
                 }
             }
@@ -146,15 +154,22 @@ object ContactEditScreen {
     ) {
         @StringRes val title = if (contact.isNew) R.string.screen_contact_edit_create
         else R.string.screen_contact_edit
+        val view = LocalView.current
 
         TopAppBar(
             title = { Text(text = stringResource(id = title)) },
             navigationIcon = {
-                BackIconButton { onDiscard(screenContext, showDiscardConfirmationDialog) }
+                BackIconButton {
+                    view.hideKeyboard()
+                    onDiscard(screenContext, showDiscardConfirmationDialog)
+                }
             },
             actions = {
                 PrimaryButton(
-                    onClick = { onSave(screenContext.contactEditViewModel, contact) },
+                    onClick = {
+                        view.hideKeyboard()
+                        onSave(screenContext.contactEditViewModel, contact)
+                    },
                     modifier = Modifier.padding(end = 12.dp),
                 ) {
                     Text(text = stringResource(id = R.string.save))
