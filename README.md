@@ -29,8 +29,7 @@ Outros recursos:
 - Devolver contatos para a agenda do Android
 - Importar e exportar no formato VCF
 - Backup automático em uma pasta à sua escolha, de contatos secretos e públicos
-- Backup criptografado com senha
-- Backup no Google Drive (recomendamos guardar lá só backup criptografado)
+- Sincronização dos contatos secretos entre celulares pelo Google Drive
 - Bloqueio do aplicativo por biometria
 - Disfarce: o nome e o ícone mudam para os de uma calculadora
 
@@ -84,12 +83,11 @@ Valores iniciais, que você pode trocar na hora.
 - _Relatórios de erro anônimos_ (só na versão da Google Play): usa o Crashlytics do Google, sem dados sensíveis. Pode ser desligado.
 
 ### Backup
+- _Sincronização_: mantém os contatos secretos iguais entre os seus celulares.
 - _Importar_ e _Exportar_: contatos em arquivo VCF.
 - _Frequência_: desativado, diário, semanal ou mensal.
 - _Quais contatos_: secretos, públicos ou todos.
 - _Pasta_: onde os arquivos são gravados. É preciso escolher uma antes de o backup automático rodar.
-- _Criptografar_: protege o arquivo com uma senha e usa a extensão `.vcf.crypt`. **Se você esquecer a senha, não há como recuperar o backup.**
-- _Google Drive_: envia os próximos backups para uma pasta do seu Drive. Use junto com a criptografia. Cada aparelho pode criar a própria pasta.
 
 ## Detalhes técnicos
 
@@ -104,7 +102,7 @@ Como os contatos secretos não são sincronizados com o Google, o backup deles �
 
 O backup do Android (Google One) cobre a pasta privada dos aplicativos, inclusive o banco dos contatos secretos. O Google afirma que esses backups são criptografados de ponta a ponta. Quem não confia nisso pode desativar o backup do Google no celular.
 
-O aplicativo também tem o próprio backup automático. Na versão criptografada, o conteúdo usa AES-256-GCM, com uma chave derivada da senha por PBKDF2 (310.000 iterações e sal aleatório). A senha nunca é guardada em texto puro: ela é cifrada com uma chave do Android KeyStore.
+O aplicativo também tem o próprio backup automático, em arquivos VCF na pasta que você escolher.
 
 ### Identificação de chamadas
 Como o telefone do sistema não lê os contatos secretos, uma ligação deles aparece como número desconhecido. O recurso experimental registra o aplicativo para ser avisado das ligações e comparar o número com os contatos secretos. O funcionamento depende do fabricante, e alguns aplicativos de telefone cobrem o aviso.
