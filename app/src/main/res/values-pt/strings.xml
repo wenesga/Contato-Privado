@@ -29,8 +29,6 @@
     <string name="search">Pesquisar</string>
     <string name="back">Voltar</string>
     <string name="edit">Editar</string>
-    <string name="done">Concluir</string>
-    <string name="important">Importante</string>
     <string name="expand">Expandir</string>
     <string name="add">Adicionar</string>
     <string name="copied_to_clipboard">Copiado</string>
@@ -312,7 +310,7 @@
 
     <string name="import_title">Importar</string>
     <string name="import_contacts">Importar contatos</string>
-    <string name="replace_existing_contacts_label">Substituir iguais</string>
+    <string name="replace_existing_contacts_label">Substituir duplicados</string>
     <string name="replace_existing_contacts_description">Substitui contatos com o mesmo nome e ID.</string>
     <string name="import_contacts_as">Importar como</string>
     <string name="import_contacts_progress">Importando contatos</string>
@@ -355,10 +353,10 @@
     <string name="backup_frequency_monthly">Mensal</string>
     <string name="backup_contact_type_label">Contatos no backup</string>
     <string name="backup_contact_type_all">Todos</string>
-    <string name="backup_contact_type_secret">Só secretos</string>
-    <string name="backup_contact_type_public">Só públicos</string>
-    <string name="backup_folder_label">Pasta do backup</string>
-    <string name="backup_number_to_keep_label">Backups guardados</string>
+    <string name="backup_contact_type_secret">Secretos</string>
+    <string name="backup_contact_type_public">Públicos</string>
+    <string name="backup_folder_label">Pasta de backup</string>
+    <string name="backup_number_to_keep_label">Quantidade de backups</string>
     <string name="backup_delete_old_failed_warning">Erro ao excluir backups antigos</string>
     <string name="backup_number_to_keep_all">Todos</string>
     <string name="backup_number_to_keep_5">5</string>
@@ -370,7 +368,7 @@
     <string name="backup_folder_place_phone">Celular</string>
     <string name="backup_folder_selected">Pasta selecionada</string>
     <string name="backup_folder_select">Escolher pasta</string>
-    <string name="backup_trigger_once_label">Fazer agora</string>
+    <string name="backup_trigger_once_label">Fazer backup agora</string>
     <string name="backup_trigger_once_announcement">O backup começa em 10 s</string>
     <string name="backup_notification_channel_name">Serviço de backup</string>
     <string name="backup_notification_channel_description">Avisos durante o backup</string>
@@ -424,7 +422,6 @@
     <string name="release_notes_v84_2">Pequenas correções.</string>
     <string name="release_notes_v85">Traduções para alemão, italiano, espanhol e francês.</string>
     <string name="release_notes_v87">Contatos públicos em qualquer conta do aparelho.</string>
-    <string name="release_notes_v90">Bloqueio de números desconhecidos.</string>
     <string name="release_notes_v93">Backup automático.</string>
     <string name="release_notes_v101">Backup criptografado.</string>
     <string name="release_notes_v102_1">Limpeza automática de backups antigos.</string>
@@ -454,9 +451,13 @@
     </plurals>
     <string name="sync_title">Sincronização</string>
     <string name="sync_enable_label">Sincronizar secretos</string>
-    <string name="sync_enable_description">O que você mudar ou apagar aqui também muda no outro celular.</string>
+    <string name="sync_enable_description">Mudanças e exclusões valem em todos os aparelhos.</string>
     <string name="sync_last_run">Última sincronização: %1$s</string>
     <string name="sync_now">Sincronizar agora</string>
     <string name="sync_error_access">Sem acesso ao Google Drive.</string>
     <string name="sync_error_failed">A sincronização falhou. Confira a internet.</string>
+    <string name="backup_options_label">Opções de backup</string>
+    <string name="backup_file_title">Arquivo</string>
+    <string name="backup_summary_all">todos os backups</string>
+    <string name="backup_summary_count">%d backups</string>
 </resources>

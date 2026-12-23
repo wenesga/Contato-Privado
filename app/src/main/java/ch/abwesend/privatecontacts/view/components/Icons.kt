@@ -37,14 +37,6 @@ fun CancelIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SaveIcon() {
-    Icon(
-        imageVector = Icons.Default.Save,
-        contentDescription = stringResource(id = R.string.save),
-    )
-}
-
-@Composable
 fun SearchIcon() {
     Icon(
         imageVector = Icons.Default.Search,
@@ -85,46 +77,12 @@ fun EditIcon(modifier: Modifier = Modifier) {
     )
 }
 
-@Composable
-fun DoneIcon(tint: Color = Color.Green) {
-    Icon(
-        imageVector = Icons.Default.Done,
-        contentDescription = stringResource(id = R.string.done),
-        tint = tint,
-    )
-}
-
-@Composable
-fun ExclamationIcon(tint: Color = Color.Red) {
-    Icon(
-        imageVector = Icons.Default.PriorityHigh,
-        contentDescription = stringResource(id = R.string.important),
-        tint = tint,
-    )
-}
-
 /** The 3-dot icon for settings / more actions */
 @Composable
 fun MoreActionsIcon() {
     Icon(
         imageVector = Icons.Default.MoreVert,
         contentDescription = stringResource(id = R.string.edit)
-    )
-}
-
-@Composable
-fun ExpandIcon() {
-    Icon(
-        imageVector = Icons.Default.Expand,
-        contentDescription = stringResource(id = R.string.expand),
-    )
-}
-
-@Composable
-fun CompressIcon() {
-    Icon(
-        imageVector = Icons.Default.Compress,
-        contentDescription = stringResource(id = R.string.expand),
     )
 }
 

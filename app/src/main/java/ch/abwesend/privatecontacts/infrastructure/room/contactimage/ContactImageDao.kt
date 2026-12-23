@@ -30,9 +30,6 @@ interface ContactImageDao {
     @Delete
     suspend fun delete(data: ContactImageEntity)
 
-    @Query("DELETE FROM ContactImageEntity WHERE contactId = :contactId")
-    suspend fun deleteImage(contactId: UUID)
-
     @Delete
     suspend fun deleteAll(data: List<ContactImageEntity>)
 }

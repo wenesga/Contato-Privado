@@ -5,17 +5,12 @@
 
 package ch.abwesend.privatecontacts.view.screens.importexport.backup
 
-import androidx.compose.foundation.layout.heightIn
-import com.wenes.tema.relevoBotao
+import androidx.compose.foundation.layout.height
+import ch.abwesend.privatecontacts.view.screens.importexport.shared.ImportExportScreenComponents
+import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsAction
+import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsPadding
 import android.widget.Toast
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,14 +29,12 @@ import ch.abwesend.privatecontacts.domain.model.backup.BackupFrequency
 import ch.abwesend.privatecontacts.domain.model.backup.NumberOfBackupsToKeep
 import ch.abwesend.privatecontacts.domain.settings.ISettingsState
 import ch.abwesend.privatecontacts.domain.settings.SettingsRepository
-import ch.abwesend.privatecontacts.view.components.RefreshIcon
 import ch.abwesend.privatecontacts.view.model.ResDropDownOption
 import ch.abwesend.privatecontacts.view.permission.IPermissionProvider
 import ch.abwesend.privatecontacts.view.routing.Screen.Settings as SettingsScreen
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsCategory
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsDropDown
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsEntryDivider
-import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsLabel
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -88,29 +81,9 @@ object AutomaticBackupComponent {
         currentSettings: ISettingsState,
         viewModel: SettingsViewModel,
     ) {
-        val contactScopeOptions = remember {
-            BackupContactScope.entries.map {
-                ResDropDownOption(
-                    labelRes = it.label,
-                    value = it
-                )
-            }
-        }
         var requestPermissionsFor: BackupContactScope? by remember { mutableStateOf(null) }
 
-        SettingsDropDown(
-            label = R.string.backup_contact_type_label,
-            description = null,
-            value = currentSettings.backupContactScope,
-            options = contactScopeOptions,
-            onValueChanged = {
-                if (!it.permissionRequired) {
-                    settingsRepository.backupContactScope = it
-                } else {
-                    requestPermissionsFor = it
-                }
-            },
-        )
+        var showOptions: Boolean by remember { mutableStateOf(false) }
 
         val targetScope = requestPermissionsFor
         if (targetScope != null) {
@@ -127,70 +100,59 @@ object AutomaticBackupComponent {
 
         SettingsEntryDivider()
 
-        val numberOfBackupsToKeepOptions = remember {
-            NumberOfBackupsToKeep.entries.map { ResDropDownOption(labelRes = it.label, value = it) }
+        val scopeText = stringResource(currentSettings.backupContactScope.label)
+        val keptText = if (currentSettings.numberOfBackupsToKeep == NumberOfBackupsToKeep.ALL) {
+            stringResource(R.string.backup_summary_all)
+        } else {
+            stringResource(R.string.backup_summary_count, currentSettings.numberOfBackupsToKeep.maxCount)
         }
-        SettingsDropDown(
-            label = R.string.backup_number_to_keep_label,
-            description = null,
-            value = currentSettings.numberOfBackupsToKeep,
-            options = numberOfBackupsToKeepOptions,
-            onValueChanged = { settingsRepository.numberOfBackupsToKeep = it },
-        )
+        SettingsAction(
+            label = stringResource(R.string.backup_options_label),
+            summary = "$scopeText, $keptText",
+        ) { showOptions = true }
 
         SettingsEntryDivider()
 
-        LastSuccessfulBackup(currentSettings.lastSuccessfulBackupDate)
-        TriggerBackupButton(
-            backupFolder = currentSettings.backupFolder,
-            viewModel = viewModel,
-        )
-    }
+        LastBackupAndTrigger(currentSettings, viewModel)
 
-    @Composable
-    private fun LastSuccessfulBackup(date: LocalDate) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            SettingsLabel(labelRes = R.string.backup_last_run_label)
-            Text(
-                text = formatLastBackupRun(date = date, neverRunText = stringResource(R.string.backup_last_run_never)),
-                style = MaterialTheme.typography.bodyMedium,
+        if (showOptions) {
+            BackupOptionsDialog(
+                settingsRepository = settingsRepository,
+                currentSettings = currentSettings,
+                onScopeSelected = {
+                    if (!it.permissionRequired) {
+                        settingsRepository.backupContactScope = it
+                    } else {
+                        requestPermissionsFor = it
+                    }
+                },
+                onClose = { showOptions = false },
             )
         }
     }
 
     @Composable
-    private fun TriggerBackupButton(
-        backupFolder: String,
-        viewModel: SettingsViewModel,
-    ) {
+    private fun LastBackupAndTrigger(currentSettings: ISettingsState, viewModel: SettingsViewModel) {
         val context = LocalContext.current
-        val backupFolderSelected = remember(backupFolder) {
-            backupFolder.isNotBlank()
-        }
+        val lastRun = formatLastBackupRun(
+            date = currentSettings.lastSuccessfulBackupDate,
+            neverRunText = stringResource(R.string.backup_last_run_never),
+        )
 
-        Row(
-            horizontalArrangement = Arrangement.End,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            Button(
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.heightIn(min = 48.dp).relevoBotao(RoundedCornerShape(12.dp), backupFolderSelected),
-                enabled = backupFolderSelected,
+        SettingsPadding {
+            Text(
+                text = "${stringResource(R.string.backup_last_run_label)}: $lastRun",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            ImportExportScreenComponents.ActionButton(
+                text = stringResource(R.string.backup_trigger_once_label),
+                enabled = currentSettings.backupFolder.isNotBlank(),
                 onClick = {
                     viewModel.triggerOneTimeBackup()
-                    Toast.makeText(
-                        context,
-                        R.string.backup_trigger_once_announcement,
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            ) {
-                RefreshIcon()
-                Spacer(modifier = Modifier.padding(end = 5.dp))
-                Text(text = stringResource(id = R.string.backup_trigger_once_label))
-            }
+                    Toast.makeText(context, R.string.backup_trigger_once_announcement, Toast.LENGTH_LONG).show()
+                },
+            )
         }
     }
 

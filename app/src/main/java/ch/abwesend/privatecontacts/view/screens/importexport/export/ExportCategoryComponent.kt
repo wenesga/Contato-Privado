@@ -6,6 +6,10 @@
 
 package ch.abwesend.privatecontacts.view.screens.importexport.export
 
+import androidx.compose.foundation.layout.Arrangement
+import ch.abwesend.privatecontacts.view.components.dialogs.BottomCardDialog
+import ch.abwesend.privatecontacts.view.components.dialogs.DialogButton
+import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsAction
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,36 +52,12 @@ import kotlin.contracts.ExperimentalContracts
 
 @ExperimentalContracts
 object ExportCategoryComponent {
+    /** linha "Exportar contatos": o diálogo junta as opções e o seletor de arquivo fica fora dele */
     @Composable
-    fun ExportCategory(viewModel: ContactExportViewModel, permissionProvider: IPermissionProvider) {
-        ImportExportScreenComponents.ImportExportCategory(title = R.string.export_title) {
-            ExportCategoryContent(viewModel = viewModel, permissionProvider = permissionProvider)
-        }
-
-        ProgressAndResultHandler(viewModel = viewModel)
-    }
-
-    @Composable
-    private fun ExportCategoryContent(viewModel: ContactExportViewModel, permissionProvider: IPermissionProvider) {
-        val selectedType = viewModel.sourceType.value
-
-        ContactTypeField(
-            labelRes = R.string.contact_type_to_export,
-            selectedType = selectedType,
-            showExplanation = false,
-        ) { newType -> viewModel.selectSourceType(newType) }
-
-        VCardVersionField(selectedVersion = viewModel.vCardVersion.value) { newVersion ->
-            viewModel.selectVCardVersion(newVersion)
-        }
-
-        ExportButton(viewModel, permissionProvider)
-    }
-
-    @Composable
-    private fun ExportButton(viewModel: ContactExportViewModel, permissionProvider: IPermissionProvider) {
+    fun ExportEntry(viewModel: ContactExportViewModel, permissionProvider: IPermissionProvider) {
         val sourceType = viewModel.sourceType.value
         val vCardVersion = viewModel.vCardVersion.value
+        var showOptions: Boolean by remember { mutableStateOf(false) }
 
         val defaultFileName = createDefaultFileName(sourceType = sourceType, vCardVersion)
         val exportAction = rememberActionWithContactPermission(permissionProvider)
@@ -89,22 +69,46 @@ object ExportCategoryComponent {
             onFileSelected = { targetFile -> viewModel.exportContacts(targetFile, sourceType, vCardVersion) },
         )
 
-        exportAction.VisibleComponent()
+        SettingsAction(label = stringResource(R.string.export_contacts)) { showOptions = true }
 
-        ImportExportScreenComponents.ActionButton(
-            onClick = {
-                exportAction.executeAction(sourceType.androidPermissionRequired) {
-                    showFilePickerErrorDialog = !launcher.launch()
+        if (showOptions) {
+            BottomCardDialog(
+                title = stringResource(R.string.export_contacts),
+                onDismiss = { showOptions = false },
+                dismissButton = DialogButton(label = stringResource(R.string.cancel)) { showOptions = false },
+                confirmButton = DialogButton(label = stringResource(R.string.export_title)) {
+                    showOptions = false
+                    exportAction.executeAction(sourceType.androidPermissionRequired) {
+                        showFilePickerErrorDialog = !launcher.launch()
+                    }
+                },
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                ) {
+                    ContactTypeField(
+                        labelRes = R.string.contact_type_to_export,
+                        selectedType = sourceType,
+                        showExplanation = false,
+                    ) { newType -> viewModel.selectSourceType(newType) }
+
+                    VCardVersionField(selectedVersion = vCardVersion) { newVersion ->
+                        viewModel.selectVCardVersion(newVersion)
+                    }
                 }
-            },
-            text = stringResource(id = R.string.export_contacts),
-        )
+            }
+        }
+
+        exportAction.VisibleComponent()
 
         if (showFilePickerErrorDialog) {
             OkDialog(title = R.string.unexpected_error, text = R.string.file_picker_error) {
                 showFilePickerErrorDialog = false
             }
         }
+
+        ProgressAndResultHandler(viewModel = viewModel)
     }
 
     @Composable

@@ -34,8 +34,6 @@
     <string name="search">Search</string>
     <string name="back">Back</string>
     <string name="edit">Edit</string>
-    <string name="done">Done</string>
-    <string name="important">Important</string>
     <string name="expand">Expand</string>
     <string name="add">Add</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
@@ -436,7 +434,6 @@
     <string name="release_notes_v84_2">Small bugfixes.</string>
     <string name="release_notes_v85">Added translations for German, Italian, Spanish and French.</string>
     <string name="release_notes_v87">Added the option to store public contacts in all accounts which are registered on the device. Previously, only Google-Accounts and the local phone contacts were possible.</string>
-    <string name="release_notes_v90">Added the option to block all incoming calls from unknown numbers. Both private and public contacts are considered for this.</string>
     <string name="release_notes_v93">Added the option of automatic, periodic backups in the settings.</string>
     <string name="release_notes_v101">Added the possibility to encrypt periodic backups.</string>
     <string name="release_notes_v102_1">Old, periodic backups can now be cleaned up automatically by the app.</string>
@@ -464,11 +461,15 @@
         <item quantity="one">%d contact</item>
         <item quantity="other">%d contacts</item>
     </plurals>
-    <string name="sync_title">Sync between phones</string>
+    <string name="sync_title">Sync between devices</string>
     <string name="sync_enable_label">Sync secret contacts</string>
-    <string name="sync_enable_description">What you change or delete here also changes on your other phone.</string>
+    <string name="sync_enable_description">Changes and deletions apply to all your devices.</string>
     <string name="sync_last_run">Last sync: %1$s</string>
     <string name="sync_now">Sync now</string>
     <string name="sync_error_access">No access to Google Drive.</string>
     <string name="sync_error_failed">Sync failed. Check your internet connection.</string>
+    <string name="backup_options_label">Backup options</string>
+    <string name="backup_file_title">File</string>
+    <string name="backup_summary_all">all backups</string>
+    <string name="backup_summary_count">%d backups</string>
 </resources>

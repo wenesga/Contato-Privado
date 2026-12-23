@@ -1,11 +1,12 @@
 /* Seção "Sincronização" da tela Backup. Só desenha; o estado fica em SyncSectionState. */
 package ch.abwesend.privatecontacts.view.screens.importexport.sync
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import ch.abwesend.privatecontacts.view.screens.importexport.shared.ImportExportScreenComponents
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +20,6 @@ import ch.abwesend.privatecontacts.R
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsCategory
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsCheckbox
 import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsPadding
-import com.wenes.tema.relevoBotao
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
@@ -67,14 +67,12 @@ fun SyncCategory() {
                     text = stringResource(R.string.sync_last_run, lastSync),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Button(
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.relevoBotao(RoundedCornerShape(12.dp)),
+                Spacer(modifier = Modifier.height(12.dp))
+                ImportExportScreenComponents.ActionButton(
+                    text = stringResource(R.string.sync_now),
                     enabled = !sectionState.busy,
                     onClick = { coroutineScope.launch { sectionState.synchronizeNow() } },
-                ) {
-                    Text(stringResource(R.string.sync_now))
-                }
+                )
             }
         }
     }

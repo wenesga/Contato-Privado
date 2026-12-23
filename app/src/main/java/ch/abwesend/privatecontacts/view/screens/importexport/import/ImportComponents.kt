@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.R
@@ -55,13 +54,12 @@ object ImportComponents {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(id = R.string.replace_existing_contacts_label),
-                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
                     text = stringResource(id = R.string.replace_existing_contacts_description),
-                    fontStyle = FontStyle.Italic,
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Switch(
@@ -82,11 +80,11 @@ object ImportComponents {
         ContactTypeField(
             labelRes = R.string.import_contacts_as,
             selectedType = targetType,
+            showExplanation = false,
             onValueChanged = onTargetTypeChanged
         )
 
         if (targetType.accountSelectionRequired) {
-            Spacer(modifier = Modifier.height(5.dp))
             AccountSelectionDropDownField(
                 selectedAccount = selectedAccount,
                 onValueChanged = onTargetAccountChanged

@@ -13,8 +13,6 @@ val ColorScheme.selectedElement: Color
 
 object AppColors {
     val greyText = Color(0xFF7A7F8A)
-    val greyBackground = Color(0xFFBBBBBB)
     val goodGreen = Color(0xFF257E5E)
     val dangerRed = Color(0xFFC0392B)
-    val transparent = Color.Transparent
 }

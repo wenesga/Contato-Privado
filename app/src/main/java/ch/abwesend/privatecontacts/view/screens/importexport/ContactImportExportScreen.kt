@@ -1,5 +1,10 @@
 package ch.abwesend.privatecontacts.view.screens.importexport
 
+import ch.abwesend.privatecontacts.R
+import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsCategory
+import ch.abwesend.privatecontacts.view.screens.settings.SettingsComponents.SettingsEntryDivider
+import ch.abwesend.privatecontacts.view.screens.importexport.export.ExportCategoryComponent.ExportEntry
+import ch.abwesend.privatecontacts.view.screens.importexport.import.ImportCategoryComponent.ImportEntry
 import ch.abwesend.privatecontacts.view.screens.importexport.sync.SyncCategory
 import ch.abwesend.privatecontacts.BuildConfig
 import ch.abwesend.privatecontacts.domain.util.FlavorConstants
@@ -17,8 +22,6 @@ import ch.abwesend.privatecontacts.view.routing.Screen.ImportExport
 import ch.abwesend.privatecontacts.view.screens.BaseScreen
 import ch.abwesend.privatecontacts.domain.settings.Settings
 import ch.abwesend.privatecontacts.view.screens.importexport.backup.AutomaticBackupComponent.AutomaticBackupCategory
-import ch.abwesend.privatecontacts.view.screens.importexport.export.ExportCategoryComponent.ExportCategory
-import ch.abwesend.privatecontacts.view.screens.importexport.import.ImportCategoryComponent.ImportCategory
 import kotlin.contracts.ExperimentalContracts
 
 @ExperimentalContracts
@@ -44,8 +47,11 @@ object ContactImportExportScreen {
                     currentSettings = screenContext.settings,
                     viewModel = screenContext.settingsViewModel,
                 )
-                ImportCategory(screenContext.importViewModel, screenContext.permissionProvider)
-                ExportCategory(screenContext.exportViewModel, screenContext.permissionProvider)
+                SettingsCategory(titleRes = R.string.backup_file_title) {
+                    ImportEntry(screenContext.importViewModel, screenContext.permissionProvider)
+                    SettingsEntryDivider()
+                    ExportEntry(screenContext.exportViewModel, screenContext.permissionProvider)
+                }
             }
         }
     }

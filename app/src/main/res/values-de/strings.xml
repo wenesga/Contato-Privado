@@ -36,8 +36,6 @@
     <string name="search">Suchen</string>
     <string name="back">Zurück</string>
     <string name="edit">Bearbeiten</string>
-    <string name="done">Fertig</string>
-    <string name="important">Wichtig</string>
     <string name="expand">Erweitern</string>
     <string name="add">Hinzufügen</string>
     <string name="copied_to_clipboard">In Zwischenablage kopiert</string>
@@ -425,7 +423,6 @@
     <string name="release_notes_v84_2">Kleine Fehlerbehebungen.</string>
     <string name="release_notes_v85">Übersetzungen für Deutsch, Französisch, Italienisch und Spanisch hinzugefügt.</string>
     <string name="release_notes_v87">Es wurde die Option hinzugefügt, öffentliche Kontakte in allen auf dem Gerät registrierten Konten zu speichern. Bisher wurden nur Google-Konten und lokale Telefonkontakte unterstützt.</string>
-    <string name="release_notes_v90">Es wurde die Option hinzugefügt, alle eingehenden Anrufe von unbekannten Nummern zu blockieren. Dabei werden sowohl private als auch öffentliche Kontakte berücksichtigt.</string>
     <string name="release_notes_v93">Die Option wurde hinzugefügt, periodische Backups zu planen.</string>
     <string name="release_notes_v101">Die Möglichkeit wurde hinzugefügt, periodische Backups zu verschlüsseln.</string>
     <string name="release_notes_v102_1">Alte, periodische Backups können jetzt automatisch von der App bereinigt werden.</string>
@@ -438,4 +435,8 @@
     <string name="release_notes_v122">Geheime Kontakte können jetzt als blockiert markiert werden, um alle Anrufe von ihnen zu unterdrücken.</string>
     <string name="release_notes_v123_1">Der konfigurierte Google-Drive-Sicherungsordner kann jetzt direkt aus den Einstellungen für regelmäßige Sicherungen geöffnet werden.</string>
     <string name="release_notes_v123_2">In den Einstellungen für regelmäßige Sicherungen wird jetzt das Datum der letzten Sicherung angezeigt.</string>
+    <string name="backup_options_label">Backup-Optionen</string>
+    <string name="backup_file_title">Datei</string>
+    <string name="backup_summary_all">alle Backups</string>
+    <string name="backup_summary_count">%d Backups</string>
 </resources>

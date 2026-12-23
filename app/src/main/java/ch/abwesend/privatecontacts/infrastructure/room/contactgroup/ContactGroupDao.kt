@@ -18,9 +18,6 @@ interface ContactGroupDao {
     @Query("SELECT * FROM ContactGroupEntity ORDER BY name ASC")
     fun getAll(): List<ContactGroupEntity>
 
-    @Query("SELECT * FROM ContactGroupEntity WHERE name = :groupName")
-    suspend fun getGroup(groupName: String): ContactGroupEntity
-
     @Query("SELECT * FROM ContactGroupEntity WHERE name in (:groupNames)")
     suspend fun getGroups(groupNames: List<String>): List<ContactGroupEntity>
 

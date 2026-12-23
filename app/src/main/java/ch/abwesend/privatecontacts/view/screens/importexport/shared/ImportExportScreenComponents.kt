@@ -2,7 +2,6 @@ package ch.abwesend.privatecontacts.view.screens.importexport.shared
 
 import ch.abwesend.privatecontacts.view.components.dialogs.DialogText
 import com.wenes.tema.relevoBotao
-import com.wenes.tema.CartaoPadrao
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import ch.abwesend.privatecontacts.view.components.dialogs.BottomCardDialog
@@ -26,38 +25,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import ch.abwesend.privatecontacts.R
-import ch.abwesend.privatecontacts.view.components.CustomCard
 import ch.abwesend.privatecontacts.view.components.dialogs.OkDialog
-import ch.abwesend.privatecontacts.view.components.text.SectionTitle
 
 object ImportExportScreenComponents {
 
-    /** Título fora do cartão, campos dentro dele com folga de 16 dp. */
-    @Composable
-    fun ImportExportCategory(@StringRes title: Int, content: @Composable () -> Unit) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(id = title),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
-            )
-            CartaoPadrao(Modifier.fillMaxWidth()) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(16.dp),
-                ) { content() }
-            }
-        }
-    }
-
     /** Botão principal da ação do cartão: largura toda, 48 dp, cor de destaque. */
     @Composable
-    fun ActionButton(onClick: () -> Unit, text: String) {
+    fun ActionButton(onClick: () -> Unit, text: String, enabled: Boolean = true) {
         Button(
             onClick = onClick,
+            enabled = enabled,
             shape = RoundedCornerShape(12.dp),
             colors = corBotao(),
-            modifier = Modifier.fillMaxWidth().height(48.dp).relevoBotao(RoundedCornerShape(12.dp)),
+            modifier = Modifier.fillMaxWidth().height(48.dp).relevoBotao(RoundedCornerShape(12.dp), enabled),
         ) { Text(text = text, textAlign = TextAlign.Center) }
     }
 

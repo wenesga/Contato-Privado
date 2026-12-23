@@ -6,7 +6,6 @@
 
 package ch.abwesend.privatecontacts.domain.lib.logging
 
-import ch.abwesend.privatecontacts.domain.util.Constants
 import java.util.LinkedList
 
 const val MAX_LENGTH = 1000
@@ -22,8 +21,4 @@ object LogCache {
             }
             true
         }.getOrNull() ?: false
-
-    fun getLog(): String = latestLogs.joinToString(Constants.linebreak) { (level, message) ->
-        "${level.name}: $message"
-    }
 }

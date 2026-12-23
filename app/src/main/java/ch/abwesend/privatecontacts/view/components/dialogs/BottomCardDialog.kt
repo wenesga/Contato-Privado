@@ -135,6 +135,7 @@ fun BottomCardDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(12.dp)
+                        .swipeDownToDismiss(enabled = dismissible, onDismiss = ::dismiss)
                         // clicks on the card must not reach the scrim
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },

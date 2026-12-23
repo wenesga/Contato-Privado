@@ -6,6 +6,7 @@
 
 package ch.abwesend.privatecontacts.view.screens.settings
 
+import androidx.compose.foundation.layout.heightIn
 import com.wenes.tema.CartaoPadrao
 import ch.abwesend.privatecontacts.view.components.inputs.DropDownField
 import androidx.annotation.StringRes
@@ -73,6 +74,28 @@ object SettingsComponents {
                 depois = Modifier.animateContentSize(animationSpec = tween(durationMillis = 320)),
             ) {
                 Column(content = content)
+            }
+        }
+    }
+
+    /** linha que abre um diálogo */
+    @Composable
+    fun SettingsAction(label: String, summary: String? = null, onClick: () -> Unit) {
+        Column(
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text(text = label, style = MaterialTheme.typography.bodyLarge)
+            summary?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

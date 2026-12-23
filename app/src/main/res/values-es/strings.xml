@@ -36,8 +36,6 @@
     <string name="search">Buscar</string>
     <string name="back">Atrás</string>
     <string name="edit">Editar</string>
-    <string name="done">Hecho</string>
-    <string name="important">Importante</string>
     <string name="expand">Expandir</string>
     <string name="add">Añadir</string>
     <string name="copied_to_clipboard">Copiado al portapapeles</string>
@@ -424,7 +422,6 @@
     <string name="release_notes_v84_2">Pequeñas correcciones de errores.</string>
     <string name="release_notes_v85">Se han añadido traducciones al español, alemán, italiano y francés.</string>
     <string name="release_notes_v87">Se ha añadido la opción de almacenar contactos públicos en todas las cuentas registradas en el dispositivo. Anteriormente, solo era posible hacerlo en las cuentas de Google y en los contactos locales del teléfono.</string>
-    <string name="release_notes_v90">Se ha añadido la opción de bloquear todas las llamadas entrantes de números desconocidos. Para ello se tienen en cuenta tanto los contactos privados como los públicos.</string>
     <string name="release_notes_v93">Se ha añadido la posibilidad de copias de seguridad automáticas y periódicas en los ajustes.</string>
     <string name="release_notes_v101">Se ha añadido la posibilidad de cifrar las copias de seguridad periódicas.</string>
     <string name="release_notes_v102_1">Las copias de seguridad periódicas antiguas ahora pueden ser limpiadas automáticamente por la app.</string>
@@ -437,4 +434,8 @@
     <string name="release_notes_v122">Se ha añadido la opción de marcar contactos secretos como bloqueados para suprimir todas sus llamadas.</string>
     <string name="release_notes_v123_1">La carpeta configurada para las copias de seguridad de Google Drive ahora se puede abrir directamente desde los ajustes de copias de seguridad periódicas.</string>
     <string name="release_notes_v123_2">Los ajustes de copias de seguridad periódicas ahora muestran la fecha de la última copia de seguridad.</string>
+    <string name="backup_options_label">Opciones de la copia</string>
+    <string name="backup_file_title">Archivo</string>
+    <string name="backup_summary_all">todas las copias</string>
+    <string name="backup_summary_count">%d copias</string>
 </resources>

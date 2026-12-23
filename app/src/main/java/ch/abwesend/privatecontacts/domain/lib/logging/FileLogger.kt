@@ -128,19 +128,5 @@ class FileLogger(
                 }
             }
         }
-
-        fun exportLogFile(context: Context, fileUri: Uri) {
-            val logFile = getLogFile(context)
-
-            if (logFile.exists()) {
-                context.contentResolver.openOutputStream(fileUri)?.use { outputStream ->
-                    logFile.inputStream().use { inputStream ->
-                        inputStream.copyTo(outputStream)
-                    }
-                }
-            } else {
-                throw FileNotFoundException("Log file for today does not exist.")
-            }
-        }
     }
 }

@@ -16,9 +16,6 @@ object Constants {
     val doubleLinebreak: String
         get() = linebreak + linebreak
 
-    val filePathSeparator: String
-        get() = File.separator
-
     /** chunk-size for "expensive" operations run in parallel; e.g. database access) */
     const val defaultChunkSize: Int = 100
 }

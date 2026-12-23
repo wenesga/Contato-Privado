@@ -22,8 +22,4 @@ object Settings {
     suspend fun nextOrDefault(): ISettingsState {
         return repository.nextSettings() ?: current
     }
-
-    fun restoreDefaultSettings() {
-        repository.overrideSettingsWith(SettingsState.defaultSettings)
-    }
 }

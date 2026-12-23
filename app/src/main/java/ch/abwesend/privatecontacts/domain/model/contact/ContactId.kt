@@ -40,9 +40,4 @@ data class ContactIdCombined(
 ) : IContactIdCombined {
     // TODO store separately to allow a different lookupKey?
     override val lookupKey: String get() = uuid.toString()
-
-    companion object {
-        fun randomInternal(contactNo: Long): ContactIdCombined =
-            ContactIdCombined(uuid = UUID.randomUUID(), contactNo = contactNo)
-    }
 }

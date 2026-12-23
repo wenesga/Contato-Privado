@@ -36,8 +36,6 @@
     <string name="search">Cerca</string>
     <string name="back">Indietro</string>
     <string name="edit">Modifica</string>
-    <string name="done">Fatto</string>
-    <string name="important">Importante</string>
     <string name="expand">Espandi</string>
     <string name="add">Aggiungi</string>
     <string name="copied_to_clipboard">Copiato negli appunti</string>
@@ -425,7 +423,6 @@
     <string name="release_notes_v84_2">Correzioni di bug minori.</string>
     <string name="release_notes_v85">Aggiunte le traduzioni per italiano, tedesco, spagnolo e francese.</string>
     <string name="release_notes_v87">Aggiunta l\'opzione per memorizzare i contatti pubblici in tutti gli account registrati sul dispositivo. In precedenza erano supportati solo gli account Google e i contatti telefonici locali.</string>
-    <string name="release_notes_v90">Aggiunta l\'opzione per bloccare tutte le chiamate in arrivo da numeri sconosciuti. Per questa decisione vengono presi in considerazione sia i contatti privati che quelli pubblici.</string>
     <string name="release_notes_v93">Aggiunta l\'opzione di backup automatici e periodici.</string>
     <string name="release_notes_v101">Aggiunta la possibilità di cifrare i backup periodici.</string>
     <string name="release_notes_v102_1">I vecchi backup periodici possono ora essere eliminati automaticamente dall\'app.</string>
@@ -438,4 +435,8 @@
     <string name="release_notes_v122">Aggiunta la possibilità di contrassegnare i contatti segreti come bloccati per sopprimere tutte le loro chiamate.</string>
     <string name="release_notes_v123_1">La cartella configurata per i backup di Google Drive ora può essere aperta direttamente dalle impostazioni dei backup periodici.</string>
     <string name="release_notes_v123_2">Le impostazioni dei backup periodici ora mostrano la data dell’ultimo backup.</string>
+    <string name="backup_options_label">Opzioni di backup</string>
+    <string name="backup_file_title">File</string>
+    <string name="backup_summary_all">tutti i backup</string>
+    <string name="backup_summary_count">%d backup</string>
 </resources>

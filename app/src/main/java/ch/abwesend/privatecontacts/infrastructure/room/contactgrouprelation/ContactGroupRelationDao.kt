@@ -17,9 +17,6 @@ interface ContactGroupRelationDao {
     @Query("SELECT * FROM ContactGroupRelationEntity WHERE contactId = :contactId")
     suspend fun getRelationsForContact(contactId: UUID): List<ContactGroupRelationEntity>
 
-    @Query("SELECT * FROM ContactGroupRelationEntity WHERE contactGroupName = :groupName")
-    suspend fun getRelationsForContactGroup(groupName: String): List<ContactGroupRelationEntity>
-
     @Query("SELECT * FROM ContactGroupRelationEntity WHERE contactGroupName IN (:groupNames)")
     suspend fun getRelationsForContactGroups(groupNames: Collection<String>): List<ContactGroupRelationEntity>
 

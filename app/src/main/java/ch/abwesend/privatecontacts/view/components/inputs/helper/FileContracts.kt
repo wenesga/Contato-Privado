@@ -35,16 +35,6 @@ class CreateFileContract(mimeType: String) : ActivityResultContracts.CreateDocum
     }
 }
 
-/**
- * Same das [OpenFileContract] just for opening a folder
- */
-class OpenFolderContract(private val readOnly: Boolean = true) : ActivityResultContracts.OpenDocumentTree() {
-    override fun createIntent(context: Context, input: Uri?): Intent {
-        return super.createIntent(context, input).apply {
-            addFlags(getFlagsForFile(readOnly))
-        }
-    }
-}
 
 private fun getFlagsForFile(readOnly: Boolean): Int =
     (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION).let {
