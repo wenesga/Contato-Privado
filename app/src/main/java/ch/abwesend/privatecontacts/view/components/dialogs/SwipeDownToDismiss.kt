@@ -4,6 +4,7 @@
 
 package ch.abwesend.privatecontacts.view.components.dialogs
 
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.Orientation
@@ -25,11 +26,17 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 private const val DISMISS_FRACTION = 0.3f
 private const val DISMISS_VELOCITY = 1500f
 private const val RETURN_DURATION_MS = 250
+private const val LEAVE_DURATION_MS = 220
+
+/** more than the height: the card has a margin below it */
+private const val OFF_SCREEN_FACTOR = 1.5f
+private const val REOPEN_AFTER_MS = 500L
 
 @Composable
 fun Modifier.swipeDownToDismiss(enabled: Boolean, onDismiss: () -> Unit): Modifier {
@@ -45,10 +52,17 @@ fun Modifier.swipeDownToDismiss(enabled: Boolean, onDismiss: () -> Unit): Modifi
 
     suspend fun settle(velocity: Float) {
         val dismiss = dragged > height * DISMISS_FRACTION || (dragged > 0f && velocity > DISMISS_VELOCITY)
+        // the card starts moving as soon as the finger lets go, without stopping first
+        val target = if (dismiss) height * OFF_SCREEN_FACTOR else 0f
+        val duration = if (dismiss) LEAVE_DURATION_MS else RETURN_DURATION_MS
+        animate(dragged, target, animationSpec = tween(duration, easing = LinearOutSlowInEasing)) { value, _ ->
+            dragged = value
+        }
         if (dismiss) {
             currentOnDismiss()
-        } else {
-            animate(dragged, 0f, animationSpec = tween(RETURN_DURATION_MS)) { value, _ -> dragged = value }
+            // only reached if the caller keeps the dialog open
+            delay(REOPEN_AFTER_MS)
+            dragged = 0f
         }
     }
 
