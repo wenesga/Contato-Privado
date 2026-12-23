@@ -6,13 +6,6 @@
 
 package ch.abwesend.privatecontacts.view.components.dialogs
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,25 +28,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-private const val ENTER_DURATION_MS = 320
-private const val EXIT_DURATION_MS = 220
+private const val SCRIM_ALPHA = 0.5f
+private const val REOPEN_AFTER_MS = 500L
 
 data class DialogButton(
     val label: String,
@@ -73,15 +71,16 @@ fun BottomCardDialog(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val currentOnDismiss by rememberUpdatedState(onDismiss)
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
+    val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+    val sheet = remember { SheetState(screenHeight) }
+    LaunchedEffect(Unit) { sheet.enter() }
 
     fun animateOut(afterwards: () -> Unit) {
         coroutineScope.launch {
-            visible = false
-            delay(EXIT_DURATION_MS.toLong())
+            sheet.leave()
             afterwards()
-            visible = true // only has an effect if the caller keeps the dialog open
+            delay(REOPEN_AFTER_MS)
+            sheet.enter() // only reached if the caller keeps the dialog open
         }
     }
 
@@ -90,12 +89,6 @@ fun BottomCardDialog(
             animateOut { currentOnDismiss() }
         }
     }
-
-    val scrimAlpha by animateFloatAsState(
-        targetValue = if (visible) 0.5f else 0f,
-        animationSpec = tween(durationMillis = if (visible) ENTER_DURATION_MS else EXIT_DURATION_MS),
-        label = "dialogScrim",
-    )
 
     Dialog(
         onDismissRequest = ::dismiss,
@@ -109,22 +102,23 @@ fun BottomCardDialog(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = scrimAlpha))
+                    .drawBehind { drawRect(Color.Black.copy(alpha = SCRIM_ALPHA * sheet.visibleFraction)) }
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
                         onClick = ::dismiss,
                     )
             )
-            AnimatedVisibility(
-                visible = visible,
-                enter = slideInVertically(dialogSpring()) { it },
-                exit = slideOutVertically(tween(EXIT_DURATION_MS, easing = FastOutSlowInEasing)) { it },
+            Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .onSizeChanged { sheet.height = it.height.toFloat().coerceAtLeast(1f) }
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .imePadding(),
+                    .imePadding()
+                    .padding(12.dp)
+                    .swipeDownToDismiss(sheet, enabled = dismissible, onDismiss = ::dismiss)
+                    .offset { IntOffset(0, sheet.offset.roundToInt()) },
             ) {
                 Surface(
                     shape = RoundedCornerShape(28.dp),
@@ -132,8 +126,6 @@ fun BottomCardDialog(
                     shadowElevation = 6.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(12.dp)
-                        .swipeDownToDismiss(enabled = dismissible, onDismiss = ::dismiss)
                         // clicks on the card must not reach the scrim
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
