@@ -6,6 +6,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 _Private Contacts_ stores contacts that should be invisible to other apps. "Secret" contacts live in a local Room database; "public" contacts live in the standard Android ContactsProvider. The app can read/edit both types.
 
+## Sync between phones
+
+- `domain/model/sync/SyncModel.kt` - sync file format
+- `domain/service/sync/ContactSyncMerger.kt` - merge rules (pure)
+- `domain/service/sync/ContactSyncService.kt` - one sync round through the hidden Drive app folder
+- `infrastructure/sync/` - database access, preferences, worker, scheduler
+- `infrastructure/room/contact/ContactDeletionEntity.kt` - deletion records
+- `view/screens/importexport/sync/` - section on the Backup screen
+- `view/screens/importexport/backup/BackupOptionsDialog.kt` - backup options dialog
+- `view/components/dialogs/SwipeDownToDismiss.kt` - swipe down closes the bottom dialog
+- `view/screens/contactlist/SyncIndicator.kt` - sync button on the top bar of the list
+
 ## Build & Test Commands
 
 ```bash
