@@ -10,8 +10,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -53,6 +51,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private const val ENTER_DURATION_MS = 320
 private const val EXIT_DURATION_MS = 220
 
 data class DialogButton(
@@ -94,7 +93,7 @@ fun BottomCardDialog(
 
     val scrimAlpha by animateFloatAsState(
         targetValue = if (visible) 0.5f else 0f,
-        animationSpec = tween(durationMillis = 260),
+        animationSpec = tween(durationMillis = if (visible) ENTER_DURATION_MS else EXIT_DURATION_MS),
         label = "dialogScrim",
     )
 
@@ -119,9 +118,8 @@ fun BottomCardDialog(
             )
             AnimatedVisibility(
                 visible = visible,
-                enter = slideInVertically(tween(320, easing = FastOutSlowInEasing)) { it } + fadeIn(tween(200)),
-                exit = slideOutVertically(tween(EXIT_DURATION_MS, easing = FastOutSlowInEasing)) { it } +
-                    fadeOut(tween(180)),
+                enter = slideInVertically(dialogSpring()) { it },
+                exit = slideOutVertically(tween(EXIT_DURATION_MS, easing = FastOutSlowInEasing)) { it },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .statusBarsPadding()

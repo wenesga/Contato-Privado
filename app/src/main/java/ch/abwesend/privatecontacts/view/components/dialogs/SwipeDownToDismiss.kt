@@ -6,7 +6,7 @@ package ch.abwesend.privatecontacts.view.components.dialogs
 
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -23,26 +22,24 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-private const val DISMISS_FRACTION = 0.3f
-private const val DISMISS_VELOCITY = 1500f
-private const val RETURN_DURATION_MS = 250
-private const val LEAVE_DURATION_MS = 220
+private val DISMISS_DISTANCE = 100.dp
+private const val DISMISS_VELOCITY = 1200f
 
-/** more than the height: the card has a margin below it */
-private const val OFF_SCREEN_FACTOR = 1.5f
-private const val REOPEN_AFTER_MS = 500L
+/** The bounce of the dialog, both when it comes in and when it returns */
+fun <T> dialogSpring() = spring<T>(dampingRatio = 0.65f, stiffness = 400f)
 
 @Composable
 fun Modifier.swipeDownToDismiss(enabled: Boolean, onDismiss: () -> Unit): Modifier {
     var dragged by remember { mutableFloatStateOf(0f) }
-    var height by remember { mutableIntStateOf(0) }
     val currentOnDismiss by rememberUpdatedState(onDismiss)
+    val distance = with(LocalDensity.current) { DISMISS_DISTANCE.toPx() }
 
     fun dragBy(delta: Float): Float {
         val before = dragged
@@ -50,19 +47,12 @@ fun Modifier.swipeDownToDismiss(enabled: Boolean, onDismiss: () -> Unit): Modifi
         return dragged - before
     }
 
+    // on dismiss the card stays where it is: the exit animation of the dialog continues from there
     suspend fun settle(velocity: Float) {
-        val dismiss = dragged > height * DISMISS_FRACTION || (dragged > 0f && velocity > DISMISS_VELOCITY)
-        // the card starts moving as soon as the finger lets go, without stopping first
-        val target = if (dismiss) height * OFF_SCREEN_FACTOR else 0f
-        val duration = if (dismiss) LEAVE_DURATION_MS else RETURN_DURATION_MS
-        animate(dragged, target, animationSpec = tween(duration, easing = LinearOutSlowInEasing)) { value, _ ->
-            dragged = value
-        }
-        if (dismiss) {
+        if (dragged > distance || velocity > DISMISS_VELOCITY) {
             currentOnDismiss()
-            // only reached if the caller keeps the dialog open
-            delay(REOPEN_AFTER_MS)
-            dragged = 0f
+        } else {
+            animate(dragged, 0f, animationSpec = dialogSpring()) { value, _ -> dragged = value }
         }
     }
 
@@ -85,7 +75,6 @@ fun Modifier.swipeDownToDismiss(enabled: Boolean, onDismiss: () -> Unit): Modifi
 
     return if (enabled) {
         this
-            .onSizeChanged { height = it.height }
             .nestedScroll(scrollConnection)
             .draggable(
                 orientation = Orientation.Vertical,
